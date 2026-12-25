@@ -197,11 +197,22 @@ class HabitBookTest {
         val book = HabitBook(kept)
         book.use(lift = true)
         assertTrue(book.habits.isEmpty())
-        for (split in listOf(false, true)) {
-            book.use(lift = true, split = split, wide = true)
+        for (split in listOf(false, true)) for (landscape in listOf(false, true)) {
+            book.use(lift = true, split = split, landscape = landscape, wide = true)
             // Forty touches are half trusted.
             assertEquals(0.1f, book.habits.offset("a").dx, 0.001f)
         }
+    }
+
+    @Test
+    fun aMoveCutShortKeepsWhatItMoved() {
+        val kept = Kept("habits-lift" to learned("a").encode())
+        HabitBook.settle(kept, wide = true)
+        kept.values.remove(HabitBook.SETTLED)
+        HabitBook.settle(kept, wide = true)
+        val book = HabitBook(kept)
+        book.use(lift = true, wide = true)
+        assertFalse(book.habits.isEmpty())
     }
 
     @Test
