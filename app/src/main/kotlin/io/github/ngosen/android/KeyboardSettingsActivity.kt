@@ -17,7 +17,7 @@ import io.github.ngosen.keyboard.Layouts
 import io.github.ngosen.keyboard.SoundSet
 import io.github.ngosen.keyboard.Vibration
 
-/** What a key does when touched: vibration, sound, and what holding it gives. */
+/** What a key does when touched: vibration, sound, its letter popping up, and what holding it gives. */
 internal class KeyboardSettingsActivity : SettingsPage() {
     private var showLevel = {}
     private var showSounds = {}
@@ -56,6 +56,7 @@ internal class KeyboardSettingsActivity : SettingsPage() {
         markHeadings(R.id.hold_heading)
 
         showLevel = vibrateLevel()
+        bindSwitch(R.id.row_preview, R.id.switch_preview, prefs.keyPreview) { prefs.keyPreview = it }
         bindSwitch(R.id.row_hold_symbols, R.id.switch_hold_symbols, prefs.holdSymbols) { prefs.holdSymbols = it }
         holdTime()
         bindSwitch(R.id.row_vibrate, R.id.switch_vibrate, prefs.vibrate) {

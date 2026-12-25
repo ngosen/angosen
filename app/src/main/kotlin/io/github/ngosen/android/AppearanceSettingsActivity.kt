@@ -121,7 +121,6 @@ internal class AppearanceSettingsActivity : SettingsPage(), KeyboardView.Listene
             showRaise()
         }
         tabs.onOpen = ::showDock
-        bindSwitch(R.id.row_preview, R.id.switch_preview, prefs.keyPreview) { prefs.keyPreview = it }
         // The blur needs Android 12; before it there is nothing to choose.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             glassChoices()
