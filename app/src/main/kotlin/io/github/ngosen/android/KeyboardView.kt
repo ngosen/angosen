@@ -251,11 +251,13 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             sounds?.down(k.key, geometry?.layout ?: layout)
         }
 
-        // A pad's keys are wide enough to see past the finger, and a bubble that wide covers the field.
+        // A pad's keys, and a tablet's sideways, are wide enough to see past the finger, and a bubble
+        // that wide covers the field.
         override fun pressed(k: PlacedKey, label: String) {
             // A waiting character may have slid here: the key drawn pressed changes with it.
             invalidate()
-            if (previewEnabled && !Layouts.isPad(layout)) showPreview(k, label)
+            val largeKeys = Layouts.isPad(layout) || !floating && resources.tabletSideways()
+            if (previewEnabled && !largeKeys) showPreview(k, label)
         }
 
         override fun lifted(k: PlacedKey, held: Boolean) {

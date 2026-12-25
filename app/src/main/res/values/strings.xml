@@ -385,7 +385,7 @@
     <string name="emoji_suggest_summary">Emoji khớp với chữ hiện cạnh nút mặt cười. Chạm khi đang gõ thì thay chữ, chạm sau dấu cách thì thêm vào sau.</string>
     <string name="emoji_offer_swap">Thay chữ bằng emoji %1$s</string>
     <string name="emoji_offer_add">Thêm emoji %1$s sau chữ</string>
-    <string name="preview_summary">Hiện chữ lớn phía trên ngón tay để biết mình chạm trúng phím nào. Không hiện ở ô mật khẩu.</string>
+    <string name="preview_summary">Hiện chữ lớn phía trên ngón tay để biết mình chạm trúng phím nào. Không hiện ở ô mật khẩu. Máy tính bảng xoay ngang không phóng to, vì phím đã lớn.</string>
 
     <string name="learn_words">Học chữ bạn gõ</string>
     <string name="learn_words_summary">Nhớ chữ và cụm chữ bạn hay gõ để gợi ý sát hơn. Khi tắt, bàn phím thôi học chữ mới nhưng chữ đã học vẫn được gợi ý.</string>

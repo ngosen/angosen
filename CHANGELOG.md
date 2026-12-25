@@ -7,6 +7,7 @@
   unfolded phones.
 - On a tablet held sideways the keys are taller, fill the width and are arranged like an iPad's,
   with Tab, Caps Lock and Shift on both sides. They no longer start split; the tool grid splits them.
+  Letters no longer pop up over a touched key there.
 - Key height is set separately for upright and sideways.
 - A word fixed as a typo no longer teaches the keyboard where its keys are touched.
 - "Quên thói quen chạm" makes the keyboard forget where your fingers land.
