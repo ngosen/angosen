@@ -3,7 +3,7 @@ Code adapted into the app's native library.
 
 VietTelex swipe decoder (geometry), https://github.com/ptrinh/VietTelex at 8bb1b50d
 Licence: MIT
-Adapted into core-jni/src/swipe.rs.
+Adapted into bamboo-rs/src/swipe.rs of the Ngó Sen core, which the native library holds.
 
 MIT License
 
