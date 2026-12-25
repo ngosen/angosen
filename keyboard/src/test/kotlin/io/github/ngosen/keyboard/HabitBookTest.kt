@@ -190,29 +190,19 @@ class HabitBookTest {
     }
 
     @Test
-    fun aTabletsOldHabitsMoveToItsOwnKeyAsFewTouches() {
+    fun aWideScreenStartsFromTheOldHabitsAsFewTouches() {
         val many = TouchHabits().apply { repeat(900) { learn("a", 0.2f, 0f) } }.encode()
         val kept = Kept("habits-lift" to many, "habits-lift-split" to many)
         HabitBook.settle(kept, wide = true)
         val book = HabitBook(kept)
+        // The outer screen of a foldable may be where they were learned.
         book.use(lift = true)
-        assertTrue(book.habits.isEmpty())
+        assertEquals(0.2f * 900 / 940, book.habits.offset("a").dx, 0.001f)
         for (split in listOf(false, true)) for (landscape in listOf(false, true)) {
             book.use(lift = true, split = split, landscape = landscape, wide = true)
             // Forty touches are half trusted.
             assertEquals(0.1f, book.habits.offset("a").dx, 0.001f)
         }
-    }
-
-    @Test
-    fun aMoveCutShortKeepsWhatItMoved() {
-        val kept = Kept("habits-lift" to learned("a").encode())
-        HabitBook.settle(kept, wide = true)
-        kept.values.remove(HabitBook.SETTLED)
-        HabitBook.settle(kept, wide = true)
-        val book = HabitBook(kept)
-        book.use(lift = true, wide = true)
-        assertFalse(book.habits.isEmpty())
     }
 
     @Test

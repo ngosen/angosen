@@ -129,20 +129,16 @@ class HabitBook(private val store: Store) {
         /**
          * Once, before the first [HabitBook] on [store]: habits a [wide] screen learned while all
          * screens shared a key start both of its ways of holding, as few touches, since the two
-         * are mixed in them. A phone's stay where they are.
+         * are mixed in them. The old ones stay: a foldable may have learned them on its outer screen.
          */
         fun settle(store: Store, wide: Boolean) {
             if (store.read(SETTLED) != null) return
             if (wide) {
                 for (lift in listOf(false, true)) for (split in listOf(false, true)) {
-                    val old = key(lift, split = split)
-                    val habits = TouchHabits.decode(store.read(old) ?: continue)
-                    // Emptied by a move cut short before it was marked done.
-                    if (habits.isEmpty()) continue
+                    val habits = TouchHabits.decode(store.read(key(lift, split = split)) ?: continue)
                     for (landscape in listOf(false, true)) {
                         store.write(key(lift, split = split, landscape = landscape, wide = true), habits.capped(FEW).encode())
                     }
-                    store.write(old, TouchHabits().encode())
                 }
             }
             store.write(SETTLED, "1")
