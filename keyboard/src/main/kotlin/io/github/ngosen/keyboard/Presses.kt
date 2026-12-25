@@ -221,6 +221,9 @@ class Presses(
     // Its key was felt and heard as the finger landed, not when it is played.
     private var felt = false
 
+    // How long ago the finger being played landed: its holds count from then.
+    private var late = 0L
+
     private val pairRested = object : Runnable {
         override fun run() {
             val s = second ?: return
@@ -403,7 +406,7 @@ class Presses(
      * waiting for their lift act now. That may switch the page, so find the key afterwards.
      */
     fun landing(onKeys: Boolean = true) {
-        settlePair()
+        if (onKeys) settlePair()
         // On the trackpad another finger types nothing: on the keys it starts or ends a selection.
         if (tracking) {
             if (onKeys) {
@@ -487,8 +490,10 @@ class Presses(
         landing()
         if (!there) return
         felt = true
+        late = (timers.now() - s.ms).coerceAtLeast(0)
         press(s.id, s.x + s.dx, s.y + s.dy, s.ms)
         felt = false
+        late = 0
         for (p in s.path) move(s.id, p.x + s.dx, p.y + s.dy, p.ms)
     }
 
@@ -760,7 +765,7 @@ class Presses(
                 timers.post(repeatBackspace, REPEAT_START_MS)
             }
             KeyKind.SPACE -> {
-                timers.post(startTracking, TRACKPAD_HOLD_MS)
+                timers.post(startTracking, (TRACKPAD_HOLD_MS - late).coerceAtLeast(0))
                 pending += id
             }
             KeyKind.ENTER -> {
@@ -788,7 +793,7 @@ class Presses(
         alts = offered
         altKey = k
         altPointer = id
-        timers.post(showAlternates, holdMs)
+        timers.post(showAlternates, (holdMs - late).coerceAtLeast(0))
     }
 
     /** The waiting character's finger is at ([x], [y]): past the slop it takes the character under it. */

@@ -1325,6 +1325,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
                 val i = event.actionIndex
+                if (gapFingers.remove(event.getPointerId(i))) gapPinch = null
                 // Android 13 takes one finger back this way (a palm); its character must not write.
                 if (presses.onLift && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                     event.flags and MotionEvent.FLAG_CANCELED != 0

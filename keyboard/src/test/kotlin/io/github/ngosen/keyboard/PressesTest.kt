@@ -1761,4 +1761,27 @@ class PressesTest {
         apart(s, l, 60f)
         assertEquals(listOf("spread"), out.done)
     }
+
+    @Test
+    fun aHoldKeptBackCountsFromItsLanding() {
+        pair(a, space)
+        clock.advance(349)
+        assertEquals(listOf("text a"), out.done)
+        clock.advance(1)
+        assertEquals(listOf("text a", "trackpad"), out.done)
+        presses.cancel()
+        pair(a, b)
+        clock.advance(presses.holdMs - 1)
+        assertEquals(false, presses.altsShown)
+        clock.advance(1)
+        assertTrue(presses.altsShown)
+    }
+
+    @Test
+    fun aThumbRestingBelowTheKeysDoesNotEndThePair() {
+        pair(s, l)
+        presses.landing(onKeys = false)
+        apart(s, l, 60f)
+        assertEquals(listOf("spread"), out.done)
+    }
 }
