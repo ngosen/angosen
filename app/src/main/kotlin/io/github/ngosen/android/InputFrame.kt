@@ -1717,6 +1717,10 @@ class InputFrame(
     private fun suggestionStrip(): View {
         val strip = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
+            // Aligned, it measures the words at a passing width first, and a word held down would move.
+            isBaselineAligned = false
+            // The keys are not mirrored in any language, and the words stand over them.
+            layoutDirection = LAYOUT_DIRECTION_LTR
             gravity = Gravity.CENTER_VERTICAL
             setPaddingRelative(0, 0, dp(4), 0)
         }

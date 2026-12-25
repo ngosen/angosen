@@ -105,7 +105,7 @@ class EnglishWords(lines: Sequence<String>) {
     }
 
     companion object {
-        const val MOST = 3
+        const val MOST = 5
 
         /** Words of one beginning, more than which are not sorted. */
         private const val MANY = 200
