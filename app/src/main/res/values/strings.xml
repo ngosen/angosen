@@ -639,7 +639,7 @@
 
     <!-- Góp nét vuốt: sentences to swipe, and the strokes kept from it. -->
     <string name="swipe_typing">Gõ vuốt</string>
-    <string name="swipe_typing_summary">Thử nghiệm. Rê ngón qua các chữ không dấu rồi nhấc tay để viết cả từ, dấu tự thêm.</string>
+    <string name="swipe_typing_summary">Rê ngón qua các chữ không dấu rồi nhấc tay để viết cả từ, dấu tự thêm.</string>
     <string name="swipe_marks_note">Chạm phím dấu ngay sau đó để đổi dấu, chạm phím xoá để bỏ cả từ.</string>
     <string name="swipe_split_note">Khi bàn phím chia đôi thì chưa gõ vuốt được. Tắt chia đôi trong lưới công cụ trên bàn phím để vuốt.</string>
     <string name="swipe_practice">Góp nét vuốt</string>

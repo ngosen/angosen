@@ -8,7 +8,6 @@
 
 [![PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial-1f6e5c)](LICENSE)
 ![Android](https://img.shields.io/badge/Android-8%2B-1f6e5c)
-![Trạng thái](https://img.shields.io/badge/tr%E1%BA%A1ng%20th%C3%A1i-%C4%91ang%20th%E1%BB%AD%20nghi%E1%BB%87m-c9a96e)
 
 [Tính năng](#tinh-nang) · [Riêng tư](#rieng-tu) · [Tải và cài đặt](#tai-va-cai-dat) · [Tự build](#tu-build) · [Báo lỗi](#bao-loi)
 
@@ -18,7 +17,7 @@
 
 Ngó Sen cho Android dùng chung lõi gõ với [Ngó Sen trên Linux](https://github.com/ngosen/ngosen). Bàn phím chạy trên Android 8 trở lên.
 
-Dự án đang trong giai đoạn thử nghiệm. Bản APK có trên GitHub. Ngó Sen chưa có trên Google Play.
+Bản APK có trên GitHub. Ngó Sen chưa có trên Google Play.
 
 <table>
   <tr>
@@ -63,7 +62,7 @@ Dự án đang trong giai đoạn thử nghiệm. Bản APK có trên GitHub. Ng
 - **Gõ tắt.** Gõ `đc`, `ko`, `cx` rồi dấu cách sẽ ra `được`, `không`, `cũng`. Mặc định bật. Bạn có thể thêm chữ tắt của mình và tắt từng chữ có sẵn. Đặt `vn` là `Việt Nam` thì gõ `Vn` ra `Việt Nam`, gõ `VN` ra `VIỆT NAM`.
 - **Học chữ bạn gõ.** Bàn phím nhớ những chữ và cụm chữ bạn hay dùng. Bạn có thể thêm tên riêng hoặc xoá từng chữ đã học.
 - **Sao lưu ra tệp.** Trong trang **Sao lưu** của phần cài đặt, bạn có thể lưu cài đặt, gõ tắt và giao diện tự tạo kèm ảnh nền vào một tệp, rồi dùng **Khôi phục từ tệp…** để chọn phần muốn lấy lại. Bật **Kèm chữ đã học** để lưu thêm chữ đã học và emoji bạn đã chọn cho từng chữ. Chữ đã học cũng lưu riêng được thành tệp dùng chung với Ngó Sen trên máy tính.
-- **Gõ vuốt.** Rê ngón qua các chữ không dấu rồi nhấc tay để gõ cả từ. Chạm phím dấu ngay sau đó để đổi dấu. Gõ vuốt đang được thử nghiệm, mặc định tắt và chưa dùng được khi chia đôi bàn phím.
+- **Gõ vuốt.** Rê ngón qua các chữ không dấu rồi nhấc tay để gõ cả từ. Chạm phím dấu ngay sau đó để đổi dấu. Gõ vuốt mặc định tắt và chưa dùng được khi chia đôi bàn phím.
 
 ### 2. Tiện tay trên điện thoại
 
@@ -198,6 +197,6 @@ Có thể xem mã nguồn, nguồn dữ liệu và toàn văn giấy phép trong
 
 Ngó Sen is a Vietnamese keyboard for Android 8 and later.
 
-It shares its typing core with [Ngó Sen for Linux](https://github.com/ngosen/ngosen) and supports Telex, VNI, word suggestions, typo correction, custom themes and experimental swipe typing.
+It shares its typing core with [Ngó Sen for Linux](https://github.com/ngosen/ngosen) and supports Telex, VNI, word suggestions, typo correction, custom themes and swipe typing.
 
-The project is under active development. Under the [PolyForm Noncommercial License 1.0.0](LICENSE) and [NOTICE.md](NOTICE.md), anyone can use the app for free, including at work, and can view, modify, and share the source for noncommercial purposes. Selling the app or its code, or including either in a commercial product or service, requires prior written permission from the copyright holder. The trial APK is available on [GitHub](https://github.com/ngosen/angosen/releases/latest). Ngó Sen is not yet on Google Play. Build instructions are available [above](#tu-build).
+The project is under active development. Under the [PolyForm Noncommercial License 1.0.0](LICENSE) and [NOTICE.md](NOTICE.md), anyone can use the app for free, including at work, and can view, modify, and share the source for noncommercial purposes. Selling the app or its code, or including either in a commercial product or service, requires prior written permission from the copyright holder. The APK is available on [GitHub](https://github.com/ngosen/angosen/releases/latest). Ngó Sen is not yet on Google Play. Build instructions are available [above](#tu-build).
