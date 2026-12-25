@@ -7,10 +7,12 @@ import android.media.SoundPool
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Process
+import android.os.SystemClock
 import io.github.ngosen.keyboard.Clip
 import io.github.ngosen.keyboard.Key
 import io.github.ngosen.keyboard.KeyVoice
 import io.github.ngosen.keyboard.Layout
+import io.github.ngosen.keyboard.SoundPace
 import io.github.ngosen.keyboard.SoundSet
 import java.io.IOException
 
@@ -64,6 +66,7 @@ internal class KeySounds(private val context: Context) {
         // Touched only on the thread.
         private var pool: SoundPool? = null
         private val clips = HashMap<Clip, Int>()
+        private val pace = SoundPace()
 
         fun load(wanted: SoundSet) {
             handler.post {
@@ -74,6 +77,7 @@ internal class KeySounds(private val context: Context) {
 
         fun play(clip: Clip, gain: Float, phone: Boolean) {
             handler.post {
+                if (!pace.starts(SystemClock.uptimeMillis())) return@post
                 if (phone) {
                     audio?.playSoundEffect(EFFECTS[clip] ?: AudioManager.FX_KEYPRESS_STANDARD, gain)
                 } else {
