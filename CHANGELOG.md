@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Swipe typing works in a browser's address bar, for searches. A web address there is left alone.
+
 ## 0.9.1 - 2026-12-25
 
 - Swipe typing is no longer labelled experimental; it stays off by default.
