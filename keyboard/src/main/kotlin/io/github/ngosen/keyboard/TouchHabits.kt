@@ -14,6 +14,9 @@ class TouchHabits {
 
     fun isEmpty() = keys.isEmpty()
 
+    /** The keys touched. */
+    val letters: Set<String> get() = keys.keys
+
     /** How many touches taught these habits, as far as they are counted. */
     val touches get() = keys.values.sumOf { it.n }
 

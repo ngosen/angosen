@@ -276,6 +276,19 @@ class HabitBookTest {
     }
 
     @Test
+    fun aRestoreThatWroteOverASaveIsPutRight() {
+        val kept = Kept()
+        val book = HabitBook(kept)
+        repeat(60) { book.habits.learn("a", -0.2f, 0f) }
+        book.changed()
+        book.save()
+        kept.values["habits"] = habits(40)
+        book.restored()
+        book.save()
+        assertEquals(60, TouchHabits.decode(kept.values.getValue("habits")).touches)
+    }
+
+    @Test
     fun forgettingReachesEveryKeyHabitsAreKeptUnder() {
         val each = listOf("", "-left", "-right", "-float", "-land", "-wide", "-wide-land", "-split", "-split-wide", "-split-wide-land")
         assertEquals(

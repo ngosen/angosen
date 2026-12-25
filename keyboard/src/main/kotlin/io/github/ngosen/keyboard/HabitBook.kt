@@ -78,7 +78,14 @@ class HabitBook(private val store: Store) {
     fun restored() {
         for (key in loaded.keys.toList()) {
             val held = loaded.remove(key)!!
-            if (load(key).touches > held.touches) changed -= key else loaded[key] = held
+            val stored = load(key)
+            if (stored.touches > held.touches) {
+                changed -= key
+            } else {
+                loaded[key] = held
+                // The restore may have written over a save made while it was comparing.
+                if (stored.touches < held.touches) changed += key
+            }
         }
         habits = load(current)
     }
