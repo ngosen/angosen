@@ -61,7 +61,7 @@ Bản APK có trên GitHub. Ngó Sen chưa có trên Google Play.
 - **Tự thêm dấu.** Gõ `toi di hoc` → `tôi đi học`. Tính năng này mặc định tắt, chữ có dấu vẫn hiện trên thanh gợi ý để bạn chọn.
 - **Gõ tắt.** Gõ `đc`, `ko`, `cx` rồi dấu cách sẽ ra `được`, `không`, `cũng`. Mặc định bật. Bạn có thể thêm chữ tắt của mình và tắt từng chữ có sẵn. Đặt `vn` là `Việt Nam` thì gõ `Vn` ra `Việt Nam`, gõ `VN` ra `VIỆT NAM`.
 - **Học chữ bạn gõ.** Bàn phím nhớ những chữ và cụm chữ bạn hay dùng. Bạn có thể thêm tên riêng hoặc xoá từng chữ đã học.
-- **Sao lưu ra tệp.** Trong trang **Sao lưu** của phần cài đặt, bạn có thể lưu cài đặt, gõ tắt và giao diện tự tạo kèm ảnh nền vào một tệp, rồi dùng **Khôi phục từ tệp…** để chọn phần muốn lấy lại. Bật **Kèm chữ đã học** để lưu thêm chữ đã học và emoji bạn đã chọn cho từng chữ. Chữ đã học cũng lưu riêng được thành tệp dùng chung với Ngó Sen trên máy tính.
+- **Sao lưu ra tệp.** Trong trang **Sao lưu** của phần cài đặt, bạn có thể lưu cài đặt, gõ tắt, giao diện tự tạo kèm ảnh nền và thói quen chạm vào một tệp, rồi dùng **Khôi phục từ tệp…** để chọn phần muốn lấy lại. Bật **Kèm chữ đã học** để lưu thêm chữ đã học và emoji bạn đã chọn cho từng chữ. Chữ đã học cũng lưu riêng được thành tệp dùng chung với Ngó Sen trên máy tính.
 - **Gõ vuốt.** Rê ngón qua các chữ không dấu rồi nhấc tay để gõ cả từ. Chạm phím dấu ngay sau đó để đổi dấu. Gõ vuốt mặc định tắt và chưa dùng được khi chia đôi bàn phím.
 
 ### 2. Tiện tay trên điện thoại
@@ -87,6 +87,8 @@ Bản APK có trên GitHub. Ngó Sen chưa có trên Google Play.
 ## 🔒 Riêng tư
 
 Ngó Sen không xin quyền `INTERNET`. Chữ đã học chỉ được lưu trên máy, trừ khi bạn chọn sao lưu ra tệp hoặc kèm vào bản sao lưu của Android. Bản sao lưu đó nằm trong tài khoản Google của bạn, được mã hoá bằng khoá màn hình và tắt được trong cài đặt. Bạn có thể tắt học chữ hoặc xoá những chữ bàn phím đã học trong cài đặt.
+
+Bàn phím nhớ ngón tay bạn hay chạm lệch về phía nào trên từng phím để nhận đúng phím hơn. Dữ liệu này chỉ nằm trên máy và trong tệp bạn tự sao lưu (không có trong bản sao lưu của Android), xoá được bằng **Quên thói quen chạm** ở trang **Học chữ bạn gõ** trong cài đặt.
 
 Trong ô mật khẩu, Ngó Sen không học chữ, không giữ nội dung vừa sao chép và không đưa ra gợi ý riêng. Android vẫn có thể hiện gợi ý điền tự động của hệ thống. Bàn phím không ghi log chữ hay phím bạn gõ.
 

@@ -31,6 +31,11 @@ data class BackupContents(
     /** The emoji picked for words, as [EmojiPicks] stores them. */
     val picks: String? = null,
     val themes: BackupThemes? = null,
+    /**
+     * Where the fingers land, from [HabitBook.forBackup]. Only in a file the user saves: the copy
+     * Android keeps says it holds settings and shortcuts, and this could tell who is typing.
+     */
+    val touch: Map<String, String>? = null,
     /** Only in a copy Android keeps: a file the user picked must not turn sending to Google on. */
     val auto: AutoChoice? = null,
 )
@@ -50,8 +55,8 @@ data class BackupThemes(val all: List<OwnTheme>, val worn: Int)
  * calling the file damaged.
  */
 object BackupFile {
-    // 2: themes and their photos, and the choices about the automatic copy.
-    const val VERSION = 2
+    // 2: themes and their photos, and the choices about the automatic copy. 3: touch habits.
+    const val VERSION = 3
 
     enum class Why { NOT_BACKUP, NEWER, DAMAGED, TOO_LARGE }
 
@@ -74,13 +79,14 @@ object BackupFile {
     private const val THEMES = "themes"
     private const val PHOTO = "photo-"
     private const val AUTO = "auto"
+    private const val TOUCH = "touch"
 
     private const val MB = 1 shl 20
 
     /** The most bytes each part may unpack to. The learned words': what the core reads. */
     private val limits = mapOf(
         INFO to MB / 16, SETTINGS to MB / 4, SHORTHAND to MB, SHORTCUTS to 8 * MB, LEARNED to 32 * MB, PICKS to MB,
-        THEMES to MB / 16, AUTO to MB / 16,
+        THEMES to MB / 16, AUTO to MB / 16, TOUCH to MB / 16,
     )
 
     /** The most bytes of one photo; the app's own copies are far smaller. */
@@ -105,14 +111,17 @@ object BackupFile {
             // Read back first, as the keyboard does: a line it cannot use is not worth carrying.
             contents.picks?.let { PICKS to EmojiPicks(it).encode() },
             contents.themes?.let { THEMES to themeLines(it) },
+            contents.touch?.let { t -> TOUCH to lines(t.map { (key, habits) -> listOf(key, habits) }) },
             contents.auto?.let { a ->
                 AUTO to lines(listOfNotNull(a.on?.let { listOf(ON, it.toString()) }, a.words?.let { listOf(WORDS, it.toString()) }))
             },
         )
         val photos = contents.themes?.all.orEmpty().map { it.photo }
+        // The oldest format that has the parts, so an older app still reads what it can.
+        val format = if (contents.touch != null) VERSION else 2
         val info = lines(
             listOf(
-                listOf("format", VERSION.toString()), listOf("app", contents.app), listOf("model", contents.model),
+                listOf("format", format.toString()), listOf("app", contents.app), listOf("model", contents.model),
                 listOf("date", contents.date), listOf("parts") + parts.map { it.first } + photos.map { "$PHOTO$it" },
             ),
         )
@@ -189,6 +198,15 @@ object BackupFile {
                 EmojiPicks(text).encode()
             },
             themes = themes,
+            touch = parts[TOUCH]?.let { text ->
+                once(pairs(text).filter { (key, _) -> key in HabitBook.ALL_KEYS }).mapValues { (_, saved) ->
+                    val habits = TouchHabits.decode(saved)
+                    // Keys no keyboard has would stay for good, and could fill later backups past their limit.
+                    if (habits.isEmpty() || habits.letters.any { it.length != 1 || it[0] !in 'a'..'z' }) damaged()
+                    // Whatever the file claims, it must not outweigh what the phone goes on to learn.
+                    habits.capped(HabitBook.FEW).encode()
+                }
+            },
             auto = parts[AUTO]?.let { text ->
                 val choices = once(pairs(text).map { (key, on) -> key to (on.toBooleanStrictOrNull() ?: damaged()) })
                 AutoChoice(choices[ON], choices[WORDS])

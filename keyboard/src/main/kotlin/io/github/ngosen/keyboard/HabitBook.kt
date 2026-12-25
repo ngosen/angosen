@@ -64,10 +64,30 @@ class HabitBook(private val store: Store) {
         changed.clear()
     }
 
-    /** Forgets every mode's habits held here; the store's copies are removed by whoever forgot. */
-    fun forget() {
-        for (h in loaded.values) h.forget()
+    /** The store's habits were forgotten: drops those held here too, or saving them would undo it. */
+    fun forgotten() {
+        loaded.clear()
         changed.clear()
+        habits = load(current)
+    }
+
+    /**
+     * Habits were restored to the store: takes up those that know more than the ones held here,
+     * which may have learned since they were last saved.
+     */
+    fun restored() {
+        for (key in loaded.keys.toList()) {
+            val held = loaded.remove(key)!!
+            val stored = load(key)
+            if (stored.touches > held.touches) {
+                changed -= key
+            } else {
+                loaded[key] = held
+                // The restore may have written over a save made while it was comparing.
+                if (stored.touches < held.touches) changed += key
+            }
+        }
+        habits = load(current)
     }
 
     // A damaged value must not stop the keyboard from starting.
@@ -142,6 +162,27 @@ class HabitBook(private val store: Store) {
                 }
             }
             store.write(SETTLED, "1")
+        }
+
+        /** What a backup file carries of [store]: by key, as few touches each. */
+        fun forBackup(store: Store): Map<String, String> = ALL_KEYS.mapNotNull { key ->
+            val habits = TouchHabits.decode(store.read(key) ?: "")
+            if (habits.isEmpty()) null else key to habits.capped(FEW).encode()
+        }.toMap()
+
+        /**
+         * Takes [saved], from [forBackup], into [store], but where the phone has learned as much
+         * itself. Whether any was taken. The keys keep a phone's habits off a tablet's keyboard.
+         */
+        fun restore(store: Store, saved: Map<String, String>): Boolean {
+            var taken = false
+            for ((key, text) in saved) {
+                val mine = TouchHabits.decode(store.read(key) ?: "")
+                if (key !in ALL_KEYS || TouchHabits.decode(text).touches <= mine.touches) continue
+                store.write(key, text)
+                taken = true
+            }
+            return taken
         }
     }
 }

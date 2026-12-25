@@ -84,7 +84,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
     private lateinit var chooser: KeyChooser
     private lateinit var learner: TouchLearner
     private lateinit var learned: LearnedWords<CoreStore>
-    private var forgetListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
+    private var habitsListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
     private var clipboard: ClipboardManager? = null
 
     // An OnBackInvokedCallback (API 33) while a copy is selected; Any so older versions load.
@@ -184,15 +184,20 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         // Read ahead, so the first keyboard opens on it.
         prefs.photo?.let { Photos.load(this, it.version) {} }
         touchStore = TouchStore(this)
-        HabitBook.settle(touchStore, wide())
         book = HabitBook(touchStore)
         chooser = KeyChooser(book.habits)
         learner = TouchLearner(book.habits)
-        forgetListener = touchStore.onForget {
-            book.forget()
-            learner.reset()
-            keyboard?.unlearn()
-        }
+        habitsListener = touchStore.listen(
+            onForgotten = {
+                book.forgotten()
+                useHabits()
+                keyboard?.unlearn()
+            },
+            onRestored = {
+                book.restored()
+                useHabits()
+            },
+        )
         learned = Learned.words(this)
         // Suggestions on screen may come from what was just forgotten.
         learned.onForgotten = onForgotten
@@ -286,7 +291,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
     override fun onDestroy() {
         destroyed = true
         chips?.drop()
-        forgetListener?.let { touchStore.unlisten(it) }
+        habitsListener?.let { touchStore.unlisten(it) }
         clipboard?.removePrimaryClipChangedListener(clipListener)
         if (Clips.shown === pictureShown) Clips.shown = null
         if (learned.onForgotten === onForgotten) learned.onForgotten = null
@@ -1063,15 +1068,18 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         // One thumb lands otherwise than two: keys kept to a side learn apart, as a small board's do.
         // The window's width: just docked, the keys still have the small board's.
         val width = host?.width?.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
-        if (book.use(lift, kb.handFor(width), kb.floating, kb.splitFor(width), landscape(), wide())) {
-            chooser = KeyChooser(book.habits)
-            // Switched within a field (a password one too): the field's say on learning still holds.
-            val enabled = learner.enabled
-            learner = TouchLearner(book.habits).also { it.enabled = enabled }
-            kb.chooser = chooser
-            kb.learner = learner
-        }
+        if (book.use(lift, kb.handFor(width), kb.floating, kb.splitFor(width), landscape(), wide())) useHabits()
         kb.onLift = lift
+    }
+
+    /** The keys choose by, and teach, the habits the book has in use now. */
+    private fun useHabits() {
+        chooser = KeyChooser(book.habits)
+        // Switched within a field (a password one too): the field's say on learning still holds.
+        val enabled = learner.enabled
+        learner = TouchLearner(book.habits).also { it.enabled = enabled }
+        keyboard?.chooser = chooser
+        keyboard?.learner = learner
     }
 
     private fun wide() = KeyboardFit.splitAtFirst(resources.configuration.smallestScreenWidthDp)

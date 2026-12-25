@@ -14,6 +14,12 @@ class TouchHabits {
 
     fun isEmpty() = keys.isEmpty()
 
+    /** The keys touched. */
+    val letters: Set<String> get() = keys.keys
+
+    /** How many touches taught these habits, as far as they are counted. */
+    val touches get() = keys.values.sumOf { it.n }
+
     /** Records a touch on [key] at ([dx], [dy]) key sizes from its centre. */
     fun learn(key: String, dx: Float, dy: Float) {
         // A touch this far out was more likely a slip that went unnoticed than a habit.
@@ -39,8 +45,6 @@ class TouchHabits {
             (s.dy * trust).coerceIn(-MAX_SHIFT, MAX_SHIFT),
         )
     }
-
-    fun forget() = keys.clear()
 
     /** The same habits, none counting for more than [most] touches, so new ones soon outweigh them. */
     fun capped(most: Int) = TouchHabits().also {

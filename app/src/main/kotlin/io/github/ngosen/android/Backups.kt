@@ -11,6 +11,7 @@ import android.provider.OpenableColumns
 import io.github.ngosen.keyboard.BackupContents
 import io.github.ngosen.keyboard.BackupFile
 import io.github.ngosen.keyboard.BackupThemes
+import io.github.ngosen.keyboard.HabitBook
 import io.github.ngosen.keyboard.Shortcut
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -26,7 +27,7 @@ import java.util.concurrent.Executors
  * the phone or leaving while a file is written must not stop it halfway. Main thread only.
  */
 internal object Backups {
-    enum class Part { SETTINGS, SHORTCUTS, THEMES, WORDS }
+    enum class Part { SETTINGS, SHORTCUTS, THEMES, TOUCH, WORDS }
 
     /** A file read and checked, before the user says what to take from it. */
     class Found(val contents: BackupContents, val phrases: Int, val myWords: Int) {
@@ -37,6 +38,7 @@ internal object Backups {
             Part.SETTINGS.takeIf { contents.settings != null || contents.shorthand != null },
             Part.SHORTCUTS.takeIf { !contents.shortcuts.isNullOrEmpty() },
             Part.THEMES.takeIf { !contents.themes?.all.isNullOrEmpty() },
+            Part.TOUCH.takeIf { !contents.touch.isNullOrEmpty() },
             Part.WORDS.takeIf { phrases > 0 || myWords > 0 || !contents.picks.isNullOrEmpty() },
         )
 
@@ -60,8 +62,17 @@ internal object Backups {
         class Asking(val found: Found) : State
         data class Refused(val why: Why) : State
 
-        /** [kept]: shortcuts the phone had already with another text; [left]: themes there was no room for. */
-        data class Restored(val done: Set<Part>, val missed: Set<Part>, val kept: Int, val left: Int) : State
+        /**
+         * [kept]: shortcuts the phone had already with another text; [left]: themes there was no room
+         * for; [ownTouch]: the phone knows its user's touches better than the file did.
+         */
+        data class Restored(
+            val done: Set<Part>,
+            val missed: Set<Part>,
+            val kept: Int,
+            val left: Int,
+            val ownTouch: Boolean = false,
+        ) : State
     }
 
     var state: State = State.Idle
@@ -97,7 +108,7 @@ internal object Backups {
         }
     }
 
-    /** Saves to [uri], a file made for it, the settings and shortcuts, and with [words] what was learned. */
+    /** Saves to [uri], a file made for it, the settings, shortcuts, themes and touch habits, and with [words] the words learned. */
     fun save(context: Context, uri: Uri, words: Boolean) {
         if (busy) return
         val app = context.applicationContext
@@ -159,6 +170,8 @@ internal object Backups {
                 themes.mapIndexed { i, theme -> theme.copy(photo = i + 1) },
                 worn = themes.indexOf(prefs.theme) + 1,
             ),
+            // None learned yet: without the part an older app can read the file too.
+            touch = HabitBook.forBackup(TouchStore(app)).ifEmpty { null },
         )
         val missed = setOfNotNull(
             Part.SHORTCUTS.takeIf { shortcuts == null },
@@ -368,6 +381,7 @@ internal object Backups {
             }
             if (!saved || !fits) missed += Part.SHORTCUTS
         }
+        val ownTouch = Part.TOUCH in parts && !TouchStore(app).restore(found.contents.touch.orEmpty())
         if (Part.SETTINGS in parts) {
             // Plain keys there are plain keys here, whatever this phone wears.
             val wear = if (found.contents.themes?.worn == 0) 0 else themes.worn
@@ -376,6 +390,7 @@ internal object Backups {
             if (set) settingsTaken++
             if (!switched || !set) missed += Part.SETTINGS
         }
-        return State.Restored(parts - missed - setOfNotNull(Part.THEMES.takeIf { themes.none }), missed, kept, themes.left)
+        val nothingNew = setOfNotNull(Part.THEMES.takeIf { themes.none }, Part.TOUCH.takeIf { ownTouch })
+        return State.Restored(parts - missed - nothingNew, missed, kept, themes.left, ownTouch)
     }
 }

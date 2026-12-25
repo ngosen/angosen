@@ -59,12 +59,4 @@ class TouchHabitsTest {
         }
     }
 
-    @Test
-    fun forgettingClearsEverything() {
-        val h = TouchHabits()
-        repeat(300) { h.learn("a", 0.2f, 0.2f) }
-        h.forget()
-        assertTrue(h.isEmpty())
-        assertEquals("1;", h.encode())
-    }
 }
