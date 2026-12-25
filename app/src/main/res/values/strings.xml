@@ -506,7 +506,7 @@
     <string name="backup_part_themes">giao diện tự tạo</string>
     <string name="backup_themes_left">Số giao diện chưa thêm được: %1$d, vì máy giữ tối đa 10 cái.</string>
     <string name="backup_part_touch">thói quen chạm</string>
-    <string name="backup_touch_kept">Giữ thói quen chạm của máy này vì bàn phím đã quen tay bạn hơn trong tệp.</string>
+    <string name="backup_touch_kept">Giữ thói quen chạm của máy này vì bàn phím đã quen tay bạn rồi.</string>
     <string name="backup_part_words">chữ đã học</string>
     <string name="section_forget">Xoá</string>
     <string name="learn_off_title">Tắt học chữ</string>
