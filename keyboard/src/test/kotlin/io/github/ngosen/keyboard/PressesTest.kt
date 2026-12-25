@@ -1668,6 +1668,14 @@ class PressesTest {
     }
 
     @Test
+    fun aPairAtRestIsTypingFromThenOn() {
+        pair(s, l)
+        assertTrue(presses.pairing)
+        clock.advance(400)
+        assertEquals(false, presses.pairing)
+    }
+
+    @Test
     fun aPinchGivenUpHalfWayWritesNothingAndASmallDriftTypes() {
         pair(s, l)
         apart(s, l, 25f)

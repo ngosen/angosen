@@ -4,6 +4,7 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.graphics.RectF
+import android.os.Build
 import android.view.MotionEvent
 import android.view.animation.DecelerateInterpolator
 import io.github.ngosen.keyboard.Pinch
@@ -37,6 +38,12 @@ class Shaping(private val host: FloatHost, private val frame: InputFrame, privat
 
     // They were taken for a pinch: the keys see no more of them.
     private var carrying = false
+
+    // The keys kept the two back: once they let them type, it is no pinch any more.
+    private var paired = false
+
+    // The gesture began while the keys were not where they are drawn.
+    private var ignored = false
     private var gestureMs = 0L
 
     private var step: Step? = null
@@ -55,9 +62,10 @@ class Shaping(private val host: FloatHost, private val frame: InputFrame, privat
             MotionEvent.ACTION_DOWN -> {
                 pinch = null
                 carrying = false
+                ignored = run != null && step != null
                 gestureMs = event.eventTime
             }
-            MotionEvent.ACTION_POINTER_DOWN -> if (!carrying) {
+            MotionEvent.ACTION_POINTER_DOWN -> if (!carrying && !ignored) {
                 val pair = pinches && event.pointerCount == 2 && step == null && from == null &&
                     event.eventTime - gestureMs <= Pinch.TOGETHER_MS && frame.pinchable && !host.dragging
                 pinch = if (!pair) null else {
@@ -69,10 +77,10 @@ class Shaping(private val host: FloatHost, private val frame: InputFrame, privat
             MotionEvent.ACTION_MOVE -> if (moved(event) && !carrying) begin(cancelKeys)
             MotionEvent.ACTION_POINTER_UP, MotionEvent.ACTION_UP -> {
                 if (event.getPointerId(i) == first || event.getPointerId(i) == second) {
-                    if (carrying) {
-                        moved(event)
-                        letGo(done >= Pinch.TAKEN)
-                    }
+                    // The lift may be the first place far enough.
+                    val palm = palm(event)
+                    if (moved(event) && !carrying && !palm) begin(cancelKeys)
+                    if (carrying) letGo(!palm && done >= Pinch.TAKEN)
                     pinch = null
                 }
             }
@@ -81,8 +89,16 @@ class Shaping(private val host: FloatHost, private val frame: InputFrame, privat
                 pinch = null
             }
         }
-        return carrying
+        return carrying || ignored
     }
+
+    /** Called right after the keys saw the second finger land. */
+    fun landed() {
+        paired = frame.keyboard.pairing
+    }
+
+    private fun palm(event: MotionEvent) =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && event.flags and MotionEvent.FLAG_CANCELED != 0
 
     private fun moved(event: MotionEvent): Boolean {
         val p = pinch ?: return false
@@ -103,6 +119,10 @@ class Shaping(private val host: FloatHost, private val frame: InputFrame, privat
     }
 
     private fun begin(cancelKeys: () -> Unit) {
+        if (paired && !frame.keyboard.pairing) {
+            pinch = null
+            return
+        }
         val spread = pinch?.spread() ?: return
         // A swipe or a hold may have begun since the fingers landed.
         val s = if (frame.pinchable) listener.pinchStep(spread) else null

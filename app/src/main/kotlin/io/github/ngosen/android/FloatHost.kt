@@ -122,7 +122,10 @@ class FloatHost(
             super.dispatchTouchEvent(cancel)
             cancel.recycle()
         }
-        return taken || super.dispatchTouchEvent(event)
+        if (taken) return true
+        val used = super.dispatchTouchEvent(event)
+        if (event.actionMasked == MotionEvent.ACTION_POINTER_DOWN) shaping.landed()
+        return used
     }
 
     /** Where a docked board goes on its way to float, under the fingers' [middle] if they carry it; from the window's bottom. */

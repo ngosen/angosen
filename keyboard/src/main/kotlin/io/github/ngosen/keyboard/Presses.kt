@@ -505,6 +505,9 @@ class Presses(
         for (p in s.path) move(s.id, p.x + s.dx, p.y + s.dy, p.ms)
     }
 
+    /** Whether two fingers are kept back until they show whether they type. */
+    val pairing get() = second != null
+
     /** One of the two lifted, or they stopped: two keys, unless they were clearly pinching. */
     private fun endPair() {
         val s = second ?: return

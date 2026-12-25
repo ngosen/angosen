@@ -659,6 +659,9 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     /** Whether two fingers may be about to pinch the keyboard into another shape: see [FloatHost]. */
     var pinches by presses::pinches
 
+    /** Whether two fingers are held back, as they may pinch. */
+    val pairing get() = presses.pairing
+
     /** Whether the fingers down now do nothing a pinch would break into. */
     val pinchable get() = !presses.tracking && !presses.altsShown && presses.swipe == null && !Layouts.isPad(layout)
 
