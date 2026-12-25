@@ -18,7 +18,7 @@ import io.github.ngosen.keyboard.EmojiList
 /**
  * Học chữ bạn gõ: the learning switch, the new words learned (searchable, each forgotten with
  * one tap), the user's own words, the corrections learned, and
- * forgetting everything. The store opens here when the keyboard has not opened it yet;
+ * forgetting everything, or where the fingers land. The store opens here when the keyboard has not opened it yet;
  * every read and change runs on its worker, in turn with the keyboard's saves.
  */
 internal class LearnSettingsActivity : SettingsPage() {
@@ -301,6 +301,15 @@ internal class LearnSettingsActivity : SettingsPage() {
                 R.string.learned_forget_title, R.string.learned_forget_message, R.string.learned_forget_yes,
                 R.string.learned_forget_no, ::forgetNow,
             )
+        }
+        bindLink(R.id.row_touch_forget) {
+            confirm(
+                R.string.touch_forget_title, R.string.touch_forget_message, R.string.learned_forget_yes,
+                R.string.learned_forget_no,
+            ) {
+                TouchStore(this).forget()
+                showNote(note, R.string.touch_forgotten)
+            }
         }
     }
 

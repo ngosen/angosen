@@ -42,6 +42,11 @@ class TouchHabits {
 
     fun forget() = keys.clear()
 
+    /** The same habits, none counting for more than [most] touches, so new ones soon outweigh them. */
+    fun capped(most: Int) = TouchHabits().also {
+        for ((key, s) in keys) it.keys[key] = Seen(s.dx, s.dy, minOf(s.n, most))
+    }
+
     /** A short string for preferences: a version, then `key:dx,dy,n` per key. */
     fun encode(): String = VERSION + ";" + keys.entries.joinToString(";") { (k, s) -> "$k:${s.dx},${s.dy},${s.n}" }
 

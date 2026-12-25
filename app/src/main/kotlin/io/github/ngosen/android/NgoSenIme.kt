@@ -184,6 +184,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         // Read ahead, so the first keyboard opens on it.
         prefs.photo?.let { Photos.load(this, it.version) {} }
         touchStore = TouchStore(this)
+        HabitBook.settle(touchStore, wide())
         book = HabitBook(touchStore)
         chooser = KeyChooser(book.habits)
         learner = TouchLearner(book.habits)
@@ -1062,7 +1063,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         // One thumb lands otherwise than two: keys kept to a side learn apart, as a small board's do.
         // The window's width: just docked, the keys still have the small board's.
         val width = host?.width?.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
-        if (book.use(lift, kb.handFor(width), kb.floating, kb.splitFor(width))) {
+        if (book.use(lift, kb.handFor(width), kb.floating, kb.splitFor(width), landscape(), wide())) {
             chooser = KeyChooser(book.habits)
             // Switched within a field (a password one too): the field's say on learning still holds.
             val enabled = learner.enabled

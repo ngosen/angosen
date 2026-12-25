@@ -151,13 +151,80 @@ class HabitBookTest {
     }
 
     @Test
-    fun forgettingReachesEveryKeyHabitsAreKeptUnder() {
+    fun eachScreenAndHoldKeepsItsOwnKey() {
+        fun keys(split: Boolean) = listOf(false, true).flatMap { wide ->
+            listOf(false, true).map { HabitBook.key(true, split = split, landscape = it, wide = wide) }
+        }
         assertEquals(
-            listOf(
-                "habits", "habits-left", "habits-right", "habits-float", "habits-split",
-                "habits-lift", "habits-lift-left", "habits-lift-right", "habits-lift-float", "habits-lift-split",
-            ),
-            HabitBook.ALL_KEYS,
+            listOf("habits-lift", "habits-lift-land", "habits-lift-wide", "habits-lift-wide-land"),
+            keys(split = false),
         )
+        // The second is the key a phone's split habits always had.
+        assertEquals(
+            listOf("habits-lift-split", "habits-lift-split", "habits-lift-split-wide", "habits-lift-split-wide-land"),
+            keys(split = true),
+        )
+    }
+
+    @Test
+    fun theFloatingBoardAndOneHandAreTheSameHoweverTheScreenIsHeld() {
+        for (wide in listOf(false, true)) for (landscape in listOf(false, true)) {
+            assertEquals("habits-lift-float", HabitBook.key(true, floating = true, landscape = landscape, wide = wide))
+            assertEquals(
+                "habits-lift-left",
+                HabitBook.key(true, KeyboardFit.Hand.LEFT, landscape = landscape, wide = wide),
+            )
+        }
+    }
+
+    @Test
+    fun turningThePhoneAndBackFindsTheUprightHabits() {
+        val book = HabitBook(Kept())
+        book.use(lift = true)
+        val upright = book.habits
+        upright.learn("a", 0.2f, 0f)
+        assertTrue(book.use(lift = true, landscape = true))
+        assertTrue(book.habits.isEmpty())
+        assertTrue(book.use(lift = true))
+        assertSame(upright, book.habits)
+    }
+
+    @Test
+    fun aWideScreenStartsFromTheOldHabitsAsFewTouches() {
+        val many = TouchHabits().apply { repeat(900) { learn("a", 0.2f, 0f) } }.encode()
+        val kept = Kept("habits-lift" to many, "habits-lift-split" to many)
+        HabitBook.settle(kept, wide = true)
+        val book = HabitBook(kept)
+        // The outer screen of a foldable may be where they were learned.
+        book.use(lift = true)
+        assertEquals(0.2f * 900 / 940, book.habits.offset("a").dx, 0.001f)
+        for (split in listOf(false, true)) for (landscape in listOf(false, true)) {
+            book.use(lift = true, split = split, landscape = landscape, wide = true)
+            // Forty touches are half trusted.
+            assertEquals(0.1f, book.habits.offset("a").dx, 0.001f)
+        }
+    }
+
+    @Test
+    fun oldHabitsAreSettledOnlyOnce() {
+        // A foldable first used folded keeps its habits when it opens later.
+        val kept = Kept("habits-lift" to learned("a").encode())
+        HabitBook.settle(kept, wide = false)
+        HabitBook.settle(kept, wide = true)
+        val book = HabitBook(kept)
+        book.use(lift = true)
+        assertEquals(learned("a").offset("a"), book.habits.offset("a"))
+        book.use(lift = true, wide = true)
+        assertTrue(book.habits.isEmpty())
+    }
+
+    @Test
+    fun forgettingReachesEveryKeyHabitsAreKeptUnder() {
+        val each = listOf("", "-left", "-right", "-float", "-land", "-wide", "-wide-land", "-split", "-split-wide", "-split-wide-land")
+        assertEquals(
+            listOf("habits", "habits-lift").flatMap { mode -> each.map { mode + it } }.toSet(),
+            HabitBook.ALL_KEYS.toSet(),
+        )
+        assertEquals(HabitBook.ALL_KEYS.distinct(), HabitBook.ALL_KEYS)
     }
 }
