@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.1 - 2026-12-25
 
 - Swipe typing is no longer labelled experimental; it stays off by default.
 - The keyboard learns where your fingers land separately when held sideways, and on tablets and
