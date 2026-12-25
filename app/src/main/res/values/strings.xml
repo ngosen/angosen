@@ -450,7 +450,7 @@
     <string name="auto_ask_settings">Bật, không kèm</string>
     <string name="auto_ask_no">Không bật</string>
     <string name="backup_section_file">Lưu ra tệp</string>
-    <string name="backup_always">Cài đặt, gõ tắt và giao diện tự tạo</string>
+    <string name="backup_always">Cài đặt, gõ tắt, giao diện tự tạo và thói quen chạm</string>
     <string name="backup_always_summary">Luôn có trong tệp, kèm ảnh nền của giao diện.</string>
     <string name="backup_words">Kèm chữ đã học</string>
     <string name="backup_words_summary">Chữ và cụm ngắn bạn hay gõ, có thể có tên riêng. Không lưu nguyên câu.</string>
@@ -493,6 +493,8 @@
     <string name="backup_take_themes_summary">Thêm vào những giao diện đang có, kèm ảnh nền. Cái giống hệt thì bỏ qua.</string>
     <string name="backup_take_words">Chữ đã học: %1$d cụm chữ, %2$d chữ của bạn</string>
     <string name="backup_take_words_summary">Gộp vào chữ đang có. Chữ ít gặp nhất có thể bị quên bớt, không hoàn tác được.</string>
+    <string name="backup_take_touch">Thói quen chạm</string>
+    <string name="backup_take_touch_summary">Giúp bàn phím quen tay bạn ngay. Thói quen trên điện thoại không áp dụng cho máy tính bảng, và ngược lại.</string>
     <string name="backup_restore_yes">Khôi phục</string>
     <string name="backup_restore_no">Huỷ</string>
     <!-- Parts of a backup, from the backup_part strings: cài đặt, gõ tắt. -->
@@ -503,6 +505,8 @@
     <string name="backup_part_shortcuts">gõ tắt</string>
     <string name="backup_part_themes">giao diện tự tạo</string>
     <string name="backup_themes_left">Số giao diện chưa thêm được: %1$d, vì máy giữ tối đa 10 cái.</string>
+    <string name="backup_part_touch">thói quen chạm</string>
+    <string name="backup_touch_kept">Giữ thói quen chạm của máy này vì bàn phím đã quen tay bạn hơn trong tệp.</string>
     <string name="backup_part_words">chữ đã học</string>
     <string name="section_forget">Xoá</string>
     <string name="learn_off_title">Tắt học chữ</string>
@@ -545,7 +549,7 @@
     <string name="touch_forget">Quên thói quen chạm</string>
     <string name="touch_forget_summary">Bàn phím nhớ ngón tay bạn hay chạm lệch về phía nào của mỗi phím để nhận đúng phím hơn.</string>
     <string name="touch_forget_title">Quên thói quen chạm?</string>
-    <string name="touch_forget_message">Bàn phím sẽ học lại từ đầu chỗ ngón tay bạn hay chạm. Chữ đã học vẫn giữ nguyên.</string>
+    <string name="touch_forget_message">Bàn phím sẽ học lại từ đầu chỗ ngón tay bạn hay chạm. Chữ đã học vẫn giữ nguyên.\n\nTệp sao lưu bạn đã lưu thì không đổi.</string>
     <string name="touch_forgotten">Đã quên thói quen chạm</string>
     <string name="learned_forgetting">Đang quên…</string>
     <string name="learned_forgotten">Đã quên chữ đã học</string>

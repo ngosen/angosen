@@ -80,6 +80,27 @@
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/part_touch"
+            style="@style/Settings.CardRow"
+            android:paddingHorizontal="24dp">
+
+            <CheckBox
+                style="@style/Settings.RowControl"
+                android:layout_marginEnd="12dp" />
+
+            <LinearLayout style="@style/Settings.RowText">
+
+                <TextView
+                    style="@style/Settings.RowTitle"
+                    android:tag="title" />
+
+                <TextView
+                    style="@style/Settings.RowSummary"
+                    android:text="@string/backup_take_touch_summary" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/part_words"
             style="@style/Settings.CardRow"
             android:paddingHorizontal="24dp">

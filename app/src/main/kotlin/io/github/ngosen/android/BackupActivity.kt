@@ -152,6 +152,7 @@ internal class BackupActivity : SettingsPage() {
             names(state.done)?.let { getString(R.string.backup_restored, it) },
             if (state.kept > 0) getString(R.string.backup_kept, state.kept) else null,
             if (state.left > 0) getString(R.string.backup_themes_left, state.left) else null,
+            if (state.ownTouch) getString(R.string.backup_touch_kept) else null,
             names(state.missed)?.let { getString(R.string.backup_missed, it) },
         ).joinToString(" ")
     }
@@ -162,6 +163,7 @@ internal class BackupActivity : SettingsPage() {
                 Part.SETTINGS -> R.string.backup_part_settings
                 Part.SHORTCUTS -> R.string.backup_part_shortcuts
                 Part.THEMES -> R.string.backup_part_themes
+                Part.TOUCH -> R.string.backup_part_touch
                 Part.WORDS -> R.string.backup_part_words
             },
         )
@@ -179,6 +181,7 @@ internal class BackupActivity : SettingsPage() {
             Triple(Part.SETTINGS, R.id.part_settings, getString(R.string.backup_take_settings)),
             Triple(Part.SHORTCUTS, R.id.part_shortcuts, getString(R.string.backup_take_shortcuts, found.contents.shortcuts?.size ?: 0)),
             Triple(Part.THEMES, R.id.part_themes, getString(R.string.backup_take_themes, found.contents.themes?.all?.size ?: 0)),
+            Triple(Part.TOUCH, R.id.part_touch, getString(R.string.backup_take_touch)),
             Triple(Part.WORDS, R.id.part_words, getString(R.string.backup_take_words, found.phrases, found.myWords)),
         ).filter { (part, id, _) ->
             (part in found.parts).also { if (!it) view.findViewById<View>(id).visibility = View.GONE }

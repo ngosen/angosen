@@ -89,13 +89,14 @@ class HabitBookTest {
     fun forgottenHabitsAreNotSavedBackWhenTheKeyboardHides() {
         val kept = Kept(HabitBook.CHUAN to learned("a").encode(), HabitBook.LIFT to learned("s").encode())
         val book = HabitBook(kept)
-        val chuan = book.habits
         book.use(lift = true)
         book.habits.learn("d", 0.1f, 0f)
         book.changed()
-        book.forget()
+        for (key in HabitBook.ALL_KEYS) kept.values.remove(key)
+        book.reload()
         book.save()
-        assertTrue(chuan.isEmpty())
+        assertTrue(book.habits.isEmpty())
+        book.use(lift = false)
         assertTrue(book.habits.isEmpty())
         assertTrue(kept.writes.isEmpty())
     }
@@ -216,6 +217,45 @@ class HabitBookTest {
         assertEquals(learned("a").offset("a"), book.habits.offset("a"))
         book.use(lift = true, wide = true)
         assertTrue(book.habits.isEmpty())
+    }
+
+    private fun habits(times: Int, dx: Float = 0.2f) =
+        TouchHabits().apply { repeat(times) { learn("a", dx, 0f) } }.encode()
+
+    @Test
+    fun aBackupCarriesEveryLearnedSetAsFewTouches() {
+        val kept = Kept("habits-lift" to habits(900), "habits-lift-land" to habits(3), "habits-lift-float" to "9;bad", "habits-lift-wide" to "1;")
+        val saved = HabitBook.forBackup(kept)
+        assertEquals(setOf("habits-lift", "habits-lift-land"), saved.keys)
+        assertEquals(40, TouchHabits.decode(saved.getValue("habits-lift")).touches)
+        assertEquals(3, TouchHabits.decode(saved.getValue("habits-lift-land")).touches)
+    }
+
+    @Test
+    fun aRestoreFillsOnlyWhatThePhoneKnowsLess() {
+        val kept = Kept("habits-lift" to habits(41, dx = 0.1f), "habits-lift-land" to habits(5, dx = 0.1f))
+        val saved = mapOf("habits-lift" to habits(40), "habits-lift-land" to habits(40), "habits-lift-split" to habits(40), "other" to habits(40))
+        assertTrue(HabitBook.restore(kept, saved))
+        assertEquals(habits(41, dx = 0.1f), kept.values["habits-lift"])
+        assertEquals(habits(40), kept.values["habits-lift-land"])
+        assertEquals(habits(40), kept.values["habits-lift-split"])
+        assertFalse("other" in kept.values)
+        // The same file again finds nothing to do.
+        assertFalse(HabitBook.restore(kept, saved))
+    }
+
+    @Test
+    fun aKeyboardInUseTakesTheRestoredHabitsAndDoesNotWriteOverThem() {
+        val kept = Kept()
+        val book = HabitBook(kept)
+        book.use(lift = true)
+        book.habits.learn("a", -0.2f, 0f)
+        book.changed()
+        HabitBook.restore(kept, mapOf("habits-lift" to habits(40)))
+        book.reload()
+        book.save()
+        assertEquals(0.1f, book.habits.offset("a").dx, 0.001f)
+        assertEquals(habits(40), kept.values["habits-lift"])
     }
 
     @Test

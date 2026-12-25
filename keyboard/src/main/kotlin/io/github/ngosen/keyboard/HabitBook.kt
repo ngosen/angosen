@@ -64,10 +64,14 @@ class HabitBook(private val store: Store) {
         changed.clear()
     }
 
-    /** Forgets every mode's habits held here; the store's copies are removed by whoever forgot. */
-    fun forget() {
-        for (h in loaded.values) h.forget()
+    /**
+     * Reads the habits again after the store's were forgotten or restored. All held here are
+     * dropped, the changed ones too: saving those would undo it. [habits] is another object after.
+     */
+    fun reload() {
+        loaded.clear()
         changed.clear()
+        habits = load(current)
     }
 
     // A damaged value must not stop the keyboard from starting.
@@ -142,6 +146,27 @@ class HabitBook(private val store: Store) {
                 }
             }
             store.write(SETTLED, "1")
+        }
+
+        /** What a backup file carries of [store]: by key, as few touches each. */
+        fun forBackup(store: Store): Map<String, String> = ALL_KEYS.mapNotNull { key ->
+            val habits = TouchHabits.decode(store.read(key) ?: "")
+            if (habits.isEmpty()) null else key to habits.capped(FEW).encode()
+        }.toMap()
+
+        /**
+         * Takes [saved], from [forBackup], into [store], but where the phone has learned as much
+         * itself. Whether any was taken. The keys keep a phone's habits off a tablet's keyboard.
+         */
+        fun restore(store: Store, saved: Map<String, String>): Boolean {
+            var taken = false
+            for ((key, text) in saved) {
+                val mine = TouchHabits.decode(store.read(key) ?: "")
+                if (key !in ALL_KEYS || TouchHabits.decode(text).touches <= mine.touches) continue
+                store.write(key, text)
+                taken = true
+            }
+            return taken
         }
     }
 }

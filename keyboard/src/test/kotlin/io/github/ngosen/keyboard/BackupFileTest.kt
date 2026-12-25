@@ -15,6 +15,7 @@ import java.io.IOException
 import java.io.InputStream
 import java.lang.management.ManagementFactory
 import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 class BackupFileTest {
@@ -33,6 +34,7 @@ class BackupFileTest {
         picks = "vui\t😄\nbuồn\t😢",
         themes = BackupThemes(listOf(OwnTheme(1, 0.25f, 1f, 1.7f, 40, KeyTint.VIOLET, KeyColours.DARK), OwnTheme(2)), worn = 2),
         auto = AutoChoice(on = true, words = null),
+        touch = mapOf("habits-lift" to "1;a:0.125,-0.25,12;b:0.0,0.0,40", "habits-lift-land" to "1;c:0.5,0.0,1"),
     )
     private val photos = mapOf(1 to byteArrayOf(1, 2, 3), 2 to ByteArray(300) { it.toByte() })
 
@@ -85,7 +87,7 @@ class BackupFileTest {
     fun aPartNotSavedIsNotAnEmptyOne() {
         val none = BackupContents("1", "m", "d")
         assertEquals(Read.Contents(none), read(bytes(none)))
-        val empty = none.copy(settings = emptyMap(), shorthand = emptyMap(), shortcuts = emptyList(), learned = "", picks = "", themes = BackupThemes(emptyList(), 0), auto = AutoChoice(null, null))
+        val empty = none.copy(settings = emptyMap(), shorthand = emptyMap(), shortcuts = emptyList(), learned = "", picks = "", themes = BackupThemes(emptyList(), 0), touch = emptyMap(), auto = AutoChoice(null, null))
         assertEquals(Read.Contents(empty), read(bytes(empty)))
     }
 
@@ -100,8 +102,28 @@ class BackupFileTest {
 
     @Test
     fun aNewerFileAsksForAnUpdateWhateverItHolds() {
-        assertRefused(Why.NEWER, zip(info("voices", format = "3"), "voices" to "?"))
-        assertRefused(Why.NEWER, zip("info" to "format\t3\n"))
+        assertRefused(Why.NEWER, zip(info("voices", format = "4"), "voices" to "?"))
+        assertRefused(Why.NEWER, zip("info" to "format\t4\n"))
+    }
+
+    @Test
+    fun onlyAFileWithTouchHabitsNeedsTheNewestFormat() {
+        fun format(contents: BackupContents) = ZipInputStream(ByteArrayInputStream(bytes(contents))).use {
+            it.nextEntry
+            it.readBytes().decodeToString().lineSequence().first()
+        }
+        assertEquals("format\t3", format(all))
+        assertEquals("format\t2", format(all.copy(touch = null)))
+    }
+
+    @Test
+    fun touchHabitsMustBeHabitsAndNeverCountForMuch() {
+        fun touch(text: String) = read(zip(info("touch", format = "3"), "touch" to text))
+        val got = touch("habits-lift\t1;a:0.1,0.0,1000\nhabits-new\t?\n") as Read.Contents
+        assertEquals(mapOf("habits-lift" to "1;a:0.1,0.0,40"), got.contents.touch)
+        for (bad in listOf("habits-lift\n", "habits-lift\t\n", "habits-lift\t1;a:9,0,1\n", "habits\t1;a:0,0,1\nhabits\t1;a:0,0,1\n")) {
+            assertEquals(bad, Read.Refused(Why.DAMAGED), touch(bad))
+        }
     }
 
     @Test
