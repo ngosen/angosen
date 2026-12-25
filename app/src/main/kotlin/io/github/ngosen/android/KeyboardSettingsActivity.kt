@@ -176,6 +176,9 @@ internal class KeyboardSettingsActivity : SettingsPage() {
         radioRows(
             mapOf(
                 SoundSet.PHONE to (R.id.row_sound_phone to R.id.radio_sound_phone),
+                SoundSet.FULL to (R.id.row_sound_full to R.id.radio_sound_full),
+                SoundSet.CRISP to (R.id.row_sound_crisp to R.id.radio_sound_crisp),
+                SoundSet.SOFT to (R.id.row_sound_soft to R.id.radio_sound_soft),
                 SoundSet.CREAM to (R.id.row_sound_cream to R.id.radio_sound_cream),
                 SoundSet.HOLY_PANDA to (R.id.row_sound_holy_panda to R.id.radio_sound_holy_panda),
                 SoundSet.ALPACA to (R.id.row_sound_alpaca to R.id.radio_sound_alpaca),

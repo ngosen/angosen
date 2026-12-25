@@ -1,15 +1,16 @@
 package io.github.ngosen.keyboard
 
-/** Whose sounds the keys make: the phone's own, or a recorded keyboard kept under [folder]. */
+/** Whose sounds the keys make: the phone's own, ours or a recorded keyboard's kept under [folder]. */
 enum class SoundSet(val folder: String?) {
-    PHONE(null), CREAM("cream"), HOLY_PANDA("holypanda"), ALPACA("alpaca"), TOPRE("topre");
+    PHONE(null), FULL("dam"), CRISP("danh"), SOFT("dem"),
+    CREAM("cream"), HOLY_PANDA("holypanda"), ALPACA("alpaca"), TOPRE("topre");
 
     companion object {
         fun named(name: String?): SoundSet = entries.firstOrNull { it.name == name } ?: PHONE
     }
 }
 
-/** The recordings a set has: letters by the row they were made on, the top one first. */
+/** The sounds a set has: letters by the row they were recorded on, the top one first. */
 enum class Clip(val file: String) {
     ROW0("row0"), ROW1("row1"), ROW2("row2"), ROW3("row3"), ROW4("row4"),
     SPACE("space"), BACKSPACE("backspace"), ENTER("enter"),

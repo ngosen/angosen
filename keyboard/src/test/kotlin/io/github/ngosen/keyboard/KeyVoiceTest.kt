@@ -1,5 +1,6 @@
 package io.github.ngosen.keyboard
 
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -37,6 +38,16 @@ class KeyVoiceTest {
         assertEquals(0f, KeyVoice.loudness(0), 0f)
         assertEquals(0.25f, KeyVoice.loudness(50), 1e-6f)
         assertEquals(1f, KeyVoice.loudness(130), 0f)
+    }
+
+    @Test
+    fun everySetHasEveryClip() {
+        val sounds = File("../app/src/main/assets/sounds")
+        val wanted = Clip.entries.map { "${it.file}.wav" }.toSet()
+        for (set in SoundSet.entries) {
+            val folder = set.folder ?: continue
+            assertEquals(folder, wanted, File(sounds, folder).list().orEmpty().toSet())
+        }
     }
 
     @Test

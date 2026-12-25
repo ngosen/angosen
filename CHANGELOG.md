@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Three key sounds of our own, "Đầm", "Đanh" and "Đệm": short knocks with more body than the recorded keyboards.
+
 ## 0.9.2 - 2026-12-25
 
 - With automatic marks off, a whole word typed without marks now offers its marks anywhere in a sentence, not
