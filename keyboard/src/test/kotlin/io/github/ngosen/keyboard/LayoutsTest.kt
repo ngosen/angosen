@@ -45,4 +45,30 @@ class LayoutsTest {
         assertTrue(KeyKind.PHONE_SYMBOLS in phone)
         assertTrue(KeyKind.PHONE in symbols)
     }
+
+    private val pages = listOf(Layouts.LETTERS, Layouts.LETTERS_WITH_DIGITS, Layouts.SYMBOLS, Layouts.MORE_SYMBOLS)
+
+    @Test
+    fun aTabletPageIsThePhonesWithTheSameCharactersAndRows() {
+        fun chars(l: Layout) = l.rows.flatMap { it.keys }.filter { it.kind == KeyKind.CHAR }.map { it.text }
+        for (p in pages) {
+            val t = Layouts.onTablet(p)
+            assertTrue(t !== p && t.page === p && p.page === p)
+            assertEquals(12.4f, t.units, 1e-3f)
+            // A page with more rows would change the keyboard's height.
+            assertEquals(p.rows.size, t.rows.size)
+            assertTrue(chars(t).containsAll(chars(p)))
+            assertEquals(chars(t).size, chars(t).toSet().size)
+            val kinds = t.rows.flatMap { it.keys }.map { it.kind }
+            for (k in listOf(KeyKind.BACKSPACE, KeyKind.ENTER, KeyKind.SPACE, KeyKind.TAB)) assertEquals(1, kinds.count { it == k })
+        }
+        for (p in pads) assertTrue(Layouts.onTablet(p) === p)
+    }
+
+    @Test
+    fun holdingALetterOffersTheSameOnATablet() {
+        for (p in pages) for (k in p.rows.flatMap { it.keys }) {
+            assertEquals(Alternates.of(k, p, k.text), Alternates.of(k, Layouts.onTablet(p), k.text))
+        }
+    }
 }

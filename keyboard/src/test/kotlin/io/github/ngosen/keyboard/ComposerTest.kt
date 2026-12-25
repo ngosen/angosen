@@ -3961,4 +3961,17 @@ class ComposerTest {
         typeAll(c, "Vu")
         assertEquals("not where a word begins", 2, engine.notes.size)
     }
+
+    @Test
+    fun endingTheWordLeavesItAsShownAndTheNextLetterStartsAfresh() {
+        val f = FakeField("anh ")
+        val c = started(f)
+        typeAll(c, "vie")
+        c.endWord()
+        assertEquals("anh vie", f.text)
+        assertFalse(c.slipFixed)
+        f.text += "\t"
+        c.text("a")
+        assertEquals("anh vie\ta", f.text)
+    }
 }

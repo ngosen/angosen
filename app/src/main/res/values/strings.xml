@@ -125,14 +125,16 @@
     <string name="glass_set_note">Men gốm cần nền đặc. Chọn lại một màu bàn phím ở trên là nền trong mờ dùng được.</string>
     <string name="glass_photo_note">Ảnh của bạn thay cho nền trong mờ. Chọn lại một màu bàn phím ở trên là dùng được.</string>
     <string name="section_height">Chiều cao phím</string>
+    <string name="section_way">Chỉnh cho</string>
+    <string name="section_both_ways">Cho cả hai chiều</string>
     <string name="height_lowest">Rất thấp</string>
     <string name="height_low">Thấp</string>
     <string name="height_normal">Vừa</string>
     <string name="height_default_summary">Mặc định</string>
     <string name="height_tall">Cao</string>
     <string name="height_tallest">Rất cao</string>
-    <string name="section_width">Bề ngang khi xoay ngang</string>
-    <string name="width_summary">Chỉ đổi khi xoay ngang máy. Phím rộng hơn dễ chạm trúng hơn; chiều cao giữ nguyên.</string>
+    <string name="section_width">Bề ngang bàn phím</string>
+    <string name="width_summary">Phím rộng hơn dễ chạm trúng hơn; chiều cao giữ nguyên.</string>
     <string name="width_narrow">Gọn</string>
     <string name="width_medium">Hơi rộng</string>
     <string name="width_wide">Rộng</string>
@@ -288,16 +290,17 @@
     <string name="one_hand_off">Tắt</string>
     <string name="one_hand_left">Bên trái</string>
     <string name="one_hand_right">Bên phải</string>
-    <string name="one_hand_summary">Phím thu hẹp, dồn về một bên cho ngón cái với tới. Chỉ khi cầm dọc trên điện thoại.</string>
+    <string name="one_hand_summary">Phím thu hẹp, dồn về một bên cho ngón cái với tới. Chỉ có trên điện thoại.</string>
     <string name="one_hand_on">Bàn phím một tay</string>
     <string name="one_hand_expand">Bàn phím đầy đủ</string>
     <string name="one_hand_to_left">Dồn phím sang trái</string>
     <string name="one_hand_to_right">Dồn phím sang phải</string>
-    <string name="raise_portrait">Khi cầm dọc</string>
-    <string name="raise_landscape">Khi xoay ngang</string>
+    <string name="raise_label">Độ nâng</string>
+    <string name="raise_portrait">Cầm dọc</string>
+    <string name="raise_landscape">Xoay ngang</string>
     <string name="raise_value">Mức %1$d</string>
     <string name="raise_description">Độ nâng bàn phím</string>
-    <string name="raise_summary">Thêm một dải trống dưới hàng phím cách để ngón cái với tới dễ hơn. Chạm vào dải này không gõ. Cầm dọc và xoay ngang chỉnh riêng.</string>
+    <string name="raise_summary">Thêm một dải trống dưới hàng phím cách để ngón cái với tới dễ hơn. Chạm vào dải này không gõ.</string>
     <string name="raise_reset">Đặt lại mặc định</string>
 
     <string name="voice_google">Bàn phím giọng nói của Google</string>
@@ -314,6 +317,8 @@
     <string name="glass_preview_note">Phía sau bàn phím xem trước chỉ là hình mẫu. Khi gõ, nền cho thấy ứng dụng đang mở.</string>
     <string name="preview_strip">Xem trước · kéo nút trên thanh để đổi chỗ</string>
     <string name="preview_strip_emoji">Xem trước bảng emoji</string>
+    <string name="preview_strip_sideways">Xem trước khi xoay ngang, thu nhỏ</string>
+    <string name="preview_strip_upright">Xem trước khi cầm dọc, thu nhỏ</string>
     <string name="preview_strip_hidden">Xem trước bàn phím</string>
     <string name="preview_show">Hiện bàn phím xem trước</string>
     <string name="preview_hide">Ẩn bàn phím xem trước</string>
@@ -383,7 +388,7 @@
     <string name="emoji_suggest_summary">Emoji khớp với chữ hiện cạnh nút mặt cười. Chạm khi đang gõ thì thay chữ, chạm sau dấu cách thì thêm vào sau.</string>
     <string name="emoji_offer_swap">Thay chữ bằng emoji %1$s</string>
     <string name="emoji_offer_add">Thêm emoji %1$s sau chữ</string>
-    <string name="preview_summary">Hiện chữ lớn phía trên ngón tay để biết mình chạm trúng phím nào. Không hiện ở ô mật khẩu.</string>
+    <string name="preview_summary">Hiện chữ lớn phía trên ngón tay để biết mình chạm trúng phím nào. Không hiện ở ô mật khẩu. Máy tính bảng xoay ngang không phóng to, vì phím đã lớn.</string>
 
     <string name="learn_words">Học chữ bạn gõ</string>
     <string name="learn_words_summary">Nhớ chữ và cụm chữ bạn hay gõ để gợi ý sát hơn. Khi tắt, bàn phím thôi học chữ mới nhưng chữ đã học vẫn được gợi ý.</string>
@@ -649,6 +654,8 @@
     <!-- Góp nét vuốt: sentences to swipe, and the strokes kept from it. -->
     <string name="swipe_typing">Gõ vuốt</string>
     <string name="swipe_typing_summary">Rê ngón qua các chữ không dấu rồi nhấc tay để viết cả từ, dấu tự thêm.</string>
+    <string name="swipe_floating">Gõ vuốt trên bàn phím nổi</string>
+    <string name="swipe_floating_summary">Bàn phím nổi nhỏ gọn, vuốt bằng một ngón cái nhanh hơn chạm từng phím.</string>
     <string name="swipe_marks_note">Chạm phím dấu ngay sau đó để đổi dấu, chạm phím xoá để bỏ cả từ.</string>
     <string name="swipe_split_note">Khi bàn phím chia đôi thì chưa gõ vuốt được. Tắt chia đôi trong lưới công cụ trên bàn phím để vuốt.</string>
     <string name="swipe_practice">Góp nét vuốt</string>

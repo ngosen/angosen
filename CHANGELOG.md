@@ -5,6 +5,14 @@
 - Swipe typing is no longer labelled experimental; it stays off by default.
 - The keyboard learns where your fingers land separately when held sideways, and on tablets and
   unfolded phones.
+- On a tablet held sideways the keys are taller, fill the width and are arranged like an iPad's,
+  with Tab, Caps Lock and Shift on both sides. They no longer start split; the tool grid splits them.
+  Letters no longer pop up over a touched key there.
+- The floating keyboard is smaller, within reach of one thumb, and swipe typing is on there from
+  the start; a switch of its own turns it off.
+- "Phóng to chữ khi chạm" moved from the appearance page to "Khi chạm phím".
+- Key height is set separately for upright and sideways. The sizes for either way can be set
+  without turning the phone, with a small picture of the keys that way.
 - A word fixed as a typo no longer teaches the keyboard where its keys are touched.
 - "Quên thói quen chạm" makes the keyboard forget where your fingers land.
 - A backup file now carries where your fingers land. Version 0.9.0 cannot open files saved by

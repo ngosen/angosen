@@ -47,4 +47,12 @@ class KeyHeightTest {
     fun theOldDefaultIsStillAChoice() {
         assertEquals(40, KeyHeight.fromId("low").let { it.rowDp - it.gapDp })
     }
+
+    @Test
+    fun aTabletsRowsAreTallerInTheSameSteps() {
+        assertEquals(86f, KeyHeight.NORMAL.rowDp(tablet = true), 0.01f)
+        assertEquals(59f, KeyHeight.NORMAL.rowDp(tablet = false), 0.01f)
+        val rows = KeyHeight.entries.map { it.rowDp(tablet = true) }
+        assertEquals(rows.sorted(), rows)
+    }
 }

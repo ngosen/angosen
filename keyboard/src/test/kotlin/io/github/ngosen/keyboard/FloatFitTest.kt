@@ -9,9 +9,9 @@ class FloatFitTest {
 
     @Test
     fun widthFollowsTheShortSideWithinItsBounds() {
-        assertEquals(345.24f, FloatFit.widthDp(411f), 0.01f)
-        assertEquals(320f, FloatFit.widthDp(360f), 0f)
-        assertEquals(380f, FloatFit.widthDp(800f), 0f)
+        assertEquals(295.92f, FloatFit.widthDp(411f), 0.01f)
+        assertEquals(280f, FloatFit.widthDp(360f), 0f)
+        assertEquals(320f, FloatFit.widthDp(800f), 0f)
     }
 
     @Test

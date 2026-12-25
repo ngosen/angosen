@@ -28,7 +28,12 @@ enum class KeyHeight(val id: String, val rowDp: Int, val gapDp: Int) {
      */
     fun gapPx(rowPx: Float, density: Float): Float = minOf(gapDp * density, rowPx * gapDp / rowDp)
 
+    /** The row in dp on a [tablet] held sideways, where the default is an iPad's 16 mm rows on 11 inches. */
+    fun rowDp(tablet: Boolean): Float = if (tablet) rowDp * TABLET_ROW_DP / DEFAULT.rowDp else rowDp.toFloat()
+
     companion object {
+        private const val TABLET_ROW_DP = 86f
+
         val DEFAULT = NORMAL
 
         fun fromId(id: String?): KeyHeight = entries.firstOrNull { it.id == id } ?: DEFAULT

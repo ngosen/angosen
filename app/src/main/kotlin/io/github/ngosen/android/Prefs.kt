@@ -32,7 +32,17 @@ internal class Prefs(private val context: Context) {
 
     init {
         keepOldDefaults()
+        keepOneHeight()
         keepOnlyPhoto()
+    }
+
+    /** One height once served both ways of holding the phone: sideways starts from it, then goes its own way. */
+    private fun keepOneHeight() {
+        if (prefs.contains(HEIGHTS_APART)) return
+        val edit = prefs.edit().putBoolean(HEIGHTS_APART, true)
+        val old = prefs.getString(KEY_HEIGHT, null)
+        if (old != null && !prefs.contains(KEY_HEIGHT_LANDSCAPE)) edit.putString(KEY_HEIGHT_LANDSCAPE, old)
+        edit.apply()
     }
 
     /** Test builds kept a single photo in settings of its own: it becomes the first theme. */
@@ -72,9 +82,13 @@ internal class Prefs(private val context: Context) {
         get() = Method.fromId(prefs.getString(METHOD, null))
         set(value) = prefs.edit().putString(METHOD, value.id).apply()
 
-    var keyHeight: KeyHeight
-        get() = KeyHeight.fromId(prefs.getString(KEY_HEIGHT, null))
-        set(value) = prefs.edit().putString(KEY_HEIGHT, value.id).apply()
+    /** How tall the keys are, kept apart for upright and sideways: the hands hold it otherwise. */
+    fun keyHeight(landscape: Boolean): KeyHeight = KeyHeight.fromId(prefs.getString(heightKey(landscape), null))
+
+    fun setKeyHeight(landscape: Boolean, value: KeyHeight) =
+        prefs.edit().putString(heightKey(landscape), value.id).apply()
+
+    private fun heightKey(landscape: Boolean) = if (landscape) KEY_HEIGHT_LANDSCAPE else KEY_HEIGHT
 
     /** The font on the keys. */
     var keyFont: KeyFont
@@ -86,10 +100,12 @@ internal class Prefs(private val context: Context) {
         get() = EmojiSize.fromId(prefs.getString(EMOJI_SIZE, null))
         set(value) = prefs.edit().putString(EMOJI_SIZE, value.id).apply()
 
-    /** How wide the keys spread sideways. */
-    var sidewaysWidth: SidewaysWidth
-        get() = SidewaysWidth.fromId(prefs.getString(SIDEWAYS_WIDTH, null))
-        set(value) = prefs.edit().putString(SIDEWAYS_WIDTH, value.id).apply()
+    /** How wide the keys spread sideways, a [tablet]'s apart: its default is the whole width. */
+    fun sidewaysWidth(tablet: Boolean): SidewaysWidth =
+        SidewaysWidth.fromId(prefs.getString(if (tablet) TABLET_WIDTH else SIDEWAYS_WIDTH, null), tablet)
+
+    fun setSidewaysWidth(tablet: Boolean, value: SidewaysWidth) =
+        prefs.edit().putString(if (tablet) TABLET_WIDTH else SIDEWAYS_WIDTH, value.id).apply()
 
     /** Lift of the keyboard in dp, kept apart for upright and sideways. */
     fun raiseDp(landscape: Boolean): Int =
@@ -378,12 +394,16 @@ internal class Prefs(private val context: Context) {
 
     /**
      * Whether the keys stand in two halves where they fit: at first on a [wide] screen only
-     * ([KeyboardFit.splitAtFirst]). A phone's choice is kept apart, as a foldable is both.
+     * ([KeyboardFit.splitAtFirst]), and not on a [tablet] held sideways. A phone's choice is kept
+     * apart, as a foldable is both, and so is that tablet's.
      */
-    fun split(wide: Boolean): Boolean = prefs.getBoolean(if (wide) SPLIT else SPLIT_PHONE, wide)
+    fun split(wide: Boolean, tablet: Boolean = false): Boolean =
+        prefs.getBoolean(splitKey(wide, tablet), wide && !tablet)
 
-    fun setSplit(wide: Boolean, value: Boolean) =
-        prefs.edit().putBoolean(if (wide) SPLIT else SPLIT_PHONE, value).apply()
+    fun setSplit(wide: Boolean, tablet: Boolean, value: Boolean) =
+        prefs.edit().putBoolean(splitKey(wide, tablet), value).apply()
+
+    private fun splitKey(wide: Boolean, tablet: Boolean) = if (tablet) SPLIT_TABLET else if (wide) SPLIT else SPLIT_PHONE
 
     /** Where the floating board stands, kept apart for each way the phone is held. */
     fun floatSpot(landscape: Boolean): FloatFit.Spot =
@@ -401,6 +421,11 @@ internal class Prefs(private val context: Context) {
     var swipeTyping: Boolean
         get() = prefs.getBoolean(SWIPE_TYPING, false)
         set(value) = prefs.edit().putBoolean(SWIPE_TYPING, value).apply()
+
+    /** The same over the floating board, whose keys are small and one thumb's: on from the start. */
+    var swipeFloating: Boolean
+        get() = prefs.getBoolean(SWIPE_FLOATING, true)
+        set(value) = prefs.edit().putBoolean(SWIPE_FLOATING, value).apply()
 
     /** The practice screen keeps the strokes swiped there; off until the user turns it on. */
     var swipeSaving: Boolean
@@ -438,11 +463,13 @@ internal class Prefs(private val context: Context) {
         EMOJI_SUGGEST to emojiSuggest,
         LEARN_WORDS to learnWords,
         SWIPE_TYPING to swipeTyping,
+        SWIPE_FLOATING to swipeFloating,
         AUTO_CAPS to autoCaps,
         DOUBLE_SPACE to doubleSpacePeriod,
         HOLD_SYMBOLS to holdSymbols,
         HOLD_MS to holdMs,
-        KEY_HEIGHT to keyHeight.id,
+        KEY_HEIGHT to keyHeight(landscape = false).id,
+        KEY_HEIGHT_LANDSCAPE to keyHeight(landscape = true).id,
         KEY_FONT to keyFont.id,
         LABEL_PERCENT to labelPercent,
         EMOJI_SIZE to emojiSize.id,
@@ -462,9 +489,11 @@ internal class Prefs(private val context: Context) {
         KEY_SOUND_VOLUME to keySoundVolume,
         RAISE_PORTRAIT to raiseDp(landscape = false),
         RAISE_LANDSCAPE to raiseDp(landscape = true),
-        SIDEWAYS_WIDTH to sidewaysWidth.id,
+        SIDEWAYS_WIDTH to sidewaysWidth(tablet = false).id,
+        TABLET_WIDTH to sidewaysWidth(tablet = true).id,
         SPLIT to split(wide = true),
         SPLIT_PHONE to split(wide = false),
+        SPLIT_TABLET to split(wide = true, tablet = true),
         ONE_HAND to oneHand.id,
         ONE_HAND_SIDE to oneHandSide.id,
     )
@@ -489,6 +518,10 @@ internal class Prefs(private val context: Context) {
                 is String -> edit.putString(key.name, value)
             }
         }
+        // A file from before the two heights went apart holds the one for both.
+        if (KEY_HEIGHT in settings && KEY_HEIGHT_LANDSCAPE !in settings) {
+            edit.putString(KEY_HEIGHT_LANDSCAPE, settings[KEY_HEIGHT] as String?)
+        }
         // They hold the choices of the phone they come from: nothing older is left to keep.
         return edit.putBoolean(DEFAULTS_SEEN, true).putBoolean(TYPING_DEFAULTS_SEEN, true).commit()
     }
@@ -504,11 +537,13 @@ internal class Prefs(private val context: Context) {
         const val SWIPE_SAVING = "swipe_saving"
         const val PREVIEW_SHOWN = "preview_shown"
         const val SWIPE_TYPING = "swipe_typing"
+        const val SWIPE_FLOATING = "swipe_floating"
         const val SWIPE_SENTENCE = "swipe_sentence"
         const val LABEL_PERCENT = "label_percent"
         const val FLOATING = "floating"
         const val SPLIT = "split"
         const val SPLIT_PHONE = "split_phone"
+        const val SPLIT_TABLET = "split_tablet"
         val FLOAT_SPOT = listOf("float_spot", "float_spot_sideways")
         const val ONE_HAND = "one_hand"
         const val ONE_HAND_SIDE = "one_hand_side"
@@ -548,8 +583,13 @@ internal class Prefs(private val context: Context) {
         const val FIX_MISSPELLINGS = "fix_misspellings"
         const val CHAT_SHORTHAND = "chat_shorthand"
         const val KEY_HEIGHT = "key_height"
+        const val KEY_HEIGHT_LANDSCAPE = "key_height_landscape"
+
+        /** Set once the one height kept before was given to both ways of holding the phone. */
+        const val HEIGHTS_APART = "key_heights_apart"
         const val KEY_FONT = "key_font"
         const val SIDEWAYS_WIDTH = "sideways_width"
+        const val TABLET_WIDTH = "tablet_width"
         const val KEY_COLOURS = "key_colours"
         const val HOLD_MS = "hold_ms"
         const val AUTO_CAPS = "auto_caps"
@@ -571,11 +611,14 @@ internal class Prefs(private val context: Context) {
             SettingKey(EMOJI_SUGGEST, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(LEARN_WORDS, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(SWIPE_TYPING, Kind.FLAG, Goes.ANYWHERE),
+            SettingKey(SWIPE_FLOATING, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(AUTO_CAPS, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(DOUBLE_SPACE, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(HOLD_SYMBOLS, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(HOLD_MS, Kind.NUMBER, Goes.ANYWHERE),
             SettingKey(KEY_HEIGHT, Kind.TEXT, Goes.ANYWHERE),
+            SettingKey(KEY_HEIGHT_LANDSCAPE, Kind.TEXT, Goes.ANYWHERE),
+            SettingKey(HEIGHTS_APART, Kind.FLAG, Goes.NOWHERE),
             SettingKey(KEY_FONT, Kind.TEXT, Goes.ANYWHERE),
             SettingKey(LABEL_PERCENT, Kind.NUMBER, Goes.ANYWHERE),
             SettingKey(EMOJI_SIZE, Kind.TEXT, Goes.ANYWHERE),
@@ -595,8 +638,10 @@ internal class Prefs(private val context: Context) {
             SettingKey(RAISE_PORTRAIT, Kind.NUMBER, Goes.SAME_MODEL),
             SettingKey(RAISE_LANDSCAPE, Kind.NUMBER, Goes.SAME_MODEL),
             SettingKey(SIDEWAYS_WIDTH, Kind.TEXT, Goes.SAME_MODEL),
+            SettingKey(TABLET_WIDTH, Kind.TEXT, Goes.SAME_MODEL),
             SettingKey(SPLIT, Kind.FLAG, Goes.SAME_MODEL),
             SettingKey(SPLIT_PHONE, Kind.FLAG, Goes.SAME_MODEL),
+            SettingKey(SPLIT_TABLET, Kind.FLAG, Goes.SAME_MODEL),
             SettingKey(ONE_HAND, Kind.TEXT, Goes.SAME_MODEL),
             SettingKey(ONE_HAND_SIDE, Kind.TEXT, Goes.SAME_MODEL),
             // Themes need their photos, and a photo's number means nothing on another phone.

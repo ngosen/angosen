@@ -161,4 +161,33 @@ class KeyboardFitTest {
         val sideways = KeyboardFit.sides(1000f, 40f, true)
         assertFalse(KeyboardFit.beside(10f, 1000f, sideways, KeyboardFit.Hand.BOTH, 10f))
     }
+
+    @Test
+    fun onlyATabletHeldSidewaysTakesTabletKeys() {
+        assertTrue(KeyboardFit.tabletSideways(1280, 800, landscape = true))
+        assertTrue(KeyboardFit.tabletSideways(1007, 601, landscape = true))
+        assertFalse(KeyboardFit.tabletSideways(800, 800, landscape = false))
+        // An unfolded phone, and a phone held sideways.
+        assertFalse(KeyboardFit.tabletSideways(841, 701, landscape = true))
+        assertFalse(KeyboardFit.tabletSideways(1000, 450, landscape = true))
+    }
+
+    @Test
+    fun aTabletsKeysTakeTheWholeWidthUntilTheUserNarrowsThem() {
+        val widest = SidewaysWidth.fromId(null, tablet = true)
+        assertSides(0f, 0f, KeyboardFit.sides(1280f, 86f, true, tabletShare = widest.tabletShare))
+        assertSides(128f, 128f, KeyboardFit.sides(1280f, 86f, true, tabletShare = SidewaysWidth.NARROW.tabletShare))
+        assertEquals(SidewaysWidth.NARROW, SidewaysWidth.fromId(null))
+    }
+
+    @Test
+    fun aTabletIsKnownUprightToo() {
+        assertTrue(KeyboardFit.isTablet(800, 1280, 800, withoutBars = false))
+        assertTrue(KeyboardFit.isTablet(601, 935, 601, withoutBars = true))
+        // Just too narrow once turned sideways: the keyboard takes a phone's width there.
+        assertFalse(KeyboardFit.isTablet(700, 930, 700, withoutBars = false))
+        assertFalse(KeyboardFit.isTablet(701, 841, 701, withoutBars = true))
+        assertFalse(KeyboardFit.isTablet(841, 701, 701, withoutBars = true))
+        assertFalse(KeyboardFit.isTablet(411, 1000, 411, withoutBars = false))
+    }
 }

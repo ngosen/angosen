@@ -633,6 +633,51 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
+                <!-- What the sizes below are for: each way of holding the phone keeps its own. -->
+                <TextView
+                    android:id="@+id/way_heading"
+                    style="@style/Settings.Section"
+                    android:text="@string/section_way" />
+
+                <LinearLayout
+                    android:id="@+id/group_way"
+                    android:layout_width="match_parent"
+                    android:baselineAligned="false"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/card_margin"
+                    android:divider="@drawable/gap_8"
+                    android:orientation="horizontal"
+                    android:showDividers="middle">
+
+                    <RadioButton
+                        android:id="@+id/way_upright"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="56dp"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:padding="6dp"
+                        android:text="@string/raise_portrait"
+                        android:textColor="@color/on_surface"
+                        android:textSize="16sp" />
+
+                    <RadioButton
+                        android:id="@+id/way_sideways"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="56dp"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:padding="6dp"
+                        android:text="@string/raise_landscape"
+                        android:textColor="@color/on_surface"
+                        android:textSize="16sp" />
+                </LinearLayout>
+
                 <TextView
                     android:id="@+id/height_heading"
                     style="@style/Settings.Section"
@@ -721,91 +766,172 @@
                 </LinearLayout>
 
                 <LinearLayout
-                    style="@style/Settings.Card"
-                    android:layout_marginTop="12dp">
+                    android:id="@+id/sizes_sideways"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
 
+                    <TextView
+                        android:id="@+id/width_heading"
+                        style="@style/Settings.Section"
+                        android:text="@string/section_width" />
+
+                    <TextView
+                        style="@style/Settings.PageNote"
+                        android:layout_marginTop="0dp"
+                        android:layout_marginBottom="8dp"
+                        android:text="@string/width_summary" />
+
+                    <!-- As the heights: side by side, stacked on a narrow screen or at large font sizes. -->
                     <LinearLayout
-                        android:id="@+id/row_digit_row"
-                        style="@style/Settings.CardRow">
+                        android:id="@+id/group_width"
+                        android:layout_width="match_parent"
+                        android:baselineAligned="false"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="@dimen/card_margin"
+                        android:divider="@drawable/gap_8"
+                        android:orientation="horizontal"
+                        android:showDividers="middle">
 
-                        <LinearLayout style="@style/Settings.RowText">
+                        <RadioButton
+                            android:id="@+id/width_narrow"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:minHeight="56dp"
+                            android:background="@drawable/bg_height_cell"
+                            android:button="@null"
+                            android:gravity="center"
+                            android:paddingHorizontal="2dp"
+                            android:paddingVertical="6dp"
+                            android:textColor="@color/on_surface"
+                            android:textSize="16sp" />
 
-                            <TextView
-                                style="@style/Settings.RowTitle"
-                                android:text="@string/digit_row" />
+                        <RadioButton
+                            android:id="@+id/width_medium"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:minHeight="56dp"
+                            android:background="@drawable/bg_height_cell"
+                            android:button="@null"
+                            android:gravity="center"
+                            android:paddingHorizontal="2dp"
+                            android:paddingVertical="6dp"
+                            android:textColor="@color/on_surface"
+                            android:textSize="16sp" />
 
-                            <TextView
-                                style="@style/Settings.RowSummary"
-                                android:text="@string/digit_row_summary" />
-                        </LinearLayout>
+                        <RadioButton
+                            android:id="@+id/width_wide"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:minHeight="56dp"
+                            android:background="@drawable/bg_height_cell"
+                            android:button="@null"
+                            android:gravity="center"
+                            android:paddingHorizontal="2dp"
+                            android:paddingVertical="6dp"
+                            android:textColor="@color/on_surface"
+                            android:textSize="16sp" />
 
-                        <Switch
-                            android:id="@+id/switch_digit_row"
-                            style="@style/Settings.RowControl"
-                            android:layout_marginStart="16dp" />
+                        <RadioButton
+                            android:id="@+id/width_wider"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:minHeight="56dp"
+                            android:background="@drawable/bg_height_cell"
+                            android:button="@null"
+                            android:gravity="center"
+                            android:paddingHorizontal="2dp"
+                            android:paddingVertical="6dp"
+                            android:textColor="@color/on_surface"
+                            android:textSize="16sp" />
+
+                        <RadioButton
+                            android:id="@+id/width_widest"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:minHeight="56dp"
+                            android:background="@drawable/bg_height_cell"
+                            android:button="@null"
+                            android:gravity="center"
+                            android:paddingHorizontal="2dp"
+                            android:paddingVertical="6dp"
+                            android:textColor="@color/on_surface"
+                            android:textSize="16sp" />
                     </LinearLayout>
                 </LinearLayout>
 
-                <TextView
-                    android:id="@+id/one_hand_heading"
-                    style="@style/Settings.Section"
-                    android:text="@string/section_one_hand" />
-
-                <!-- Three choices side by side, as the key height; at large font sizes they stack. -->
                 <LinearLayout
-                    android:id="@+id/group_one_hand"
+                    android:id="@+id/sizes_upright"
                     android:layout_width="match_parent"
-                    android:baselineAligned="false"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="@dimen/card_margin"
-                    android:divider="@drawable/gap_8"
-                    android:orientation="horizontal"
-                    android:showDividers="middle">
+                    android:orientation="vertical">
 
-                    <RadioButton
-                        android:id="@+id/one_hand_off"
-                        android:layout_width="0dp"
+                    <TextView
+                        android:id="@+id/one_hand_heading"
+                        style="@style/Settings.Section"
+                        android:text="@string/section_one_hand" />
+
+                    <!-- Three choices side by side, as the key height; at large font sizes they stack. -->
+                    <LinearLayout
+                        android:id="@+id/group_one_hand"
+                        android:layout_width="match_parent"
+                        android:baselineAligned="false"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:minHeight="56dp"
-                        android:background="@drawable/bg_height_cell"
-                        android:button="@null"
-                        android:gravity="center"
-                        android:padding="6dp"
-                        android:textColor="@color/on_surface"
-                        android:textSize="16sp" />
+                        android:layout_marginHorizontal="@dimen/card_margin"
+                        android:divider="@drawable/gap_8"
+                        android:orientation="horizontal"
+                        android:showDividers="middle">
 
-                    <RadioButton
-                        android:id="@+id/one_hand_left"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:minHeight="56dp"
-                        android:background="@drawable/bg_height_cell"
-                        android:button="@null"
-                        android:gravity="center"
-                        android:padding="6dp"
-                        android:textColor="@color/on_surface"
-                        android:textSize="16sp" />
+                        <RadioButton
+                            android:id="@+id/one_hand_off"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:minHeight="56dp"
+                            android:background="@drawable/bg_height_cell"
+                            android:button="@null"
+                            android:gravity="center"
+                            android:padding="6dp"
+                            android:textColor="@color/on_surface"
+                            android:textSize="16sp" />
 
-                    <RadioButton
-                        android:id="@+id/one_hand_right"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:minHeight="56dp"
-                        android:background="@drawable/bg_height_cell"
-                        android:button="@null"
-                        android:gravity="center"
-                        android:padding="6dp"
-                        android:textColor="@color/on_surface"
-                        android:textSize="16sp" />
+                        <RadioButton
+                            android:id="@+id/one_hand_left"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:minHeight="56dp"
+                            android:background="@drawable/bg_height_cell"
+                            android:button="@null"
+                            android:gravity="center"
+                            android:padding="6dp"
+                            android:textColor="@color/on_surface"
+                            android:textSize="16sp" />
 
+                        <RadioButton
+                            android:id="@+id/one_hand_right"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:minHeight="56dp"
+                            android:background="@drawable/bg_height_cell"
+                            android:button="@null"
+                            android:gravity="center"
+                            android:padding="6dp"
+                            android:textColor="@color/on_surface"
+                            android:textSize="16sp" />
+
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/Settings.PageNote"
+                        android:text="@string/one_hand_summary" />
                 </LinearLayout>
-
-                <TextView
-                    style="@style/Settings.PageNote"
-                    android:text="@string/one_hand_summary" />
 
                 <TextView
                     android:id="@+id/raise_heading"
@@ -828,7 +954,7 @@
                             style="@style/Settings.RowTitle"
                             android:layout_width="0dp"
                             android:layout_weight="1"
-                            android:text="@string/raise_portrait" />
+                            android:text="@string/raise_label" />
 
                         <TextView
                             android:id="@+id/raise_value"
@@ -856,96 +982,33 @@
                 </LinearLayout>
 
                 <TextView
-                    android:id="@+id/width_heading"
+                    android:id="@+id/both_ways_heading"
                     style="@style/Settings.Section"
-                    android:text="@string/section_width" />
+                    android:text="@string/section_both_ways" />
 
-                <TextView
-                    style="@style/Settings.PageNote"
-                    android:layout_marginTop="0dp"
-                    android:layout_marginBottom="8dp"
-                    android:text="@string/width_summary" />
-
-                <!-- As the heights: side by side, stacked on a narrow screen or at large font sizes. -->
                 <LinearLayout
-                    android:id="@+id/group_width"
-                    android:layout_width="match_parent"
-                    android:baselineAligned="false"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="@dimen/card_margin"
-                    android:divider="@drawable/gap_8"
-                    android:orientation="horizontal"
-                    android:showDividers="middle">
+                    style="@style/Settings.Card">
 
-                    <RadioButton
-                        android:id="@+id/width_narrow"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:minHeight="56dp"
-                        android:background="@drawable/bg_height_cell"
-                        android:button="@null"
-                        android:gravity="center"
-                        android:paddingHorizontal="2dp"
-                        android:paddingVertical="6dp"
-                        android:textColor="@color/on_surface"
-                        android:textSize="16sp" />
+                    <LinearLayout
+                        android:id="@+id/row_digit_row"
+                        style="@style/Settings.CardRow">
 
-                    <RadioButton
-                        android:id="@+id/width_medium"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:minHeight="56dp"
-                        android:background="@drawable/bg_height_cell"
-                        android:button="@null"
-                        android:gravity="center"
-                        android:paddingHorizontal="2dp"
-                        android:paddingVertical="6dp"
-                        android:textColor="@color/on_surface"
-                        android:textSize="16sp" />
+                        <LinearLayout style="@style/Settings.RowText">
 
-                    <RadioButton
-                        android:id="@+id/width_wide"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:minHeight="56dp"
-                        android:background="@drawable/bg_height_cell"
-                        android:button="@null"
-                        android:gravity="center"
-                        android:paddingHorizontal="2dp"
-                        android:paddingVertical="6dp"
-                        android:textColor="@color/on_surface"
-                        android:textSize="16sp" />
+                            <TextView
+                                style="@style/Settings.RowTitle"
+                                android:text="@string/digit_row" />
 
-                    <RadioButton
-                        android:id="@+id/width_wider"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:minHeight="56dp"
-                        android:background="@drawable/bg_height_cell"
-                        android:button="@null"
-                        android:gravity="center"
-                        android:paddingHorizontal="2dp"
-                        android:paddingVertical="6dp"
-                        android:textColor="@color/on_surface"
-                        android:textSize="16sp" />
+                            <TextView
+                                style="@style/Settings.RowSummary"
+                                android:text="@string/digit_row_summary" />
+                        </LinearLayout>
 
-                    <RadioButton
-                        android:id="@+id/width_widest"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:minHeight="56dp"
-                        android:background="@drawable/bg_height_cell"
-                        android:button="@null"
-                        android:gravity="center"
-                        android:paddingHorizontal="2dp"
-                        android:paddingVertical="6dp"
-                        android:textColor="@color/on_surface"
-                        android:textSize="16sp" />
+                        <Switch
+                            android:id="@+id/switch_digit_row"
+                            style="@style/Settings.RowControl"
+                            android:layout_marginStart="16dp" />
+                    </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
 
@@ -1163,32 +1226,6 @@
                 <TextView
                     style="@style/Settings.PageNote"
                     android:text="@string/emoji_size_summary" />
-
-                <LinearLayout
-                    style="@style/Settings.Card"
-                    android:layout_marginTop="16dp">
-
-                    <LinearLayout
-                        android:id="@+id/row_preview"
-                        style="@style/Settings.CardRow">
-
-                        <LinearLayout style="@style/Settings.RowText">
-
-                            <TextView
-                                    style="@style/Settings.RowTitle"
-                                    android:text="@string/preview" />
-
-                            <TextView
-                                    style="@style/Settings.RowSummary"
-                                    android:text="@string/preview_summary" />
-                        </LinearLayout>
-
-                        <Switch
-                            android:id="@+id/switch_preview"
-                            style="@style/Settings.RowControl"
-                            android:layout_marginStart="16dp" />
-                    </LinearLayout>
-                </LinearLayout>
             </LinearLayout>
 
             <LinearLayout

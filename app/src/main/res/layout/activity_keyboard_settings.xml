@@ -308,6 +308,32 @@
                 </LinearLayout>
             </LinearLayout>
 
+            <LinearLayout
+                style="@style/Settings.Card"
+                android:layout_marginTop="12dp">
+
+                <LinearLayout
+                    android:id="@+id/row_preview"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/preview" />
+
+                        <TextView
+                            style="@style/Settings.RowSummary"
+                            android:text="@string/preview_summary" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/switch_preview"
+                        style="@style/Settings.RowControl"
+                        android:layout_marginStart="16dp" />
+                </LinearLayout>
+            </LinearLayout>
+
             <TextView
                 android:id="@+id/hold_heading"
                 style="@style/Settings.Section"

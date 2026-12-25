@@ -50,6 +50,12 @@ internal class LookTabs(private val scroll: TabbedScrollView, saved: Bundle?, fi
 
     val stripHeight get() = strip.height
 
+    /** Whether the sizes are the part in view. */
+    val sizing get() = shown == Part.SIZE
+
+    /** Called after another part comes into view. */
+    var onOpen: () -> Unit = {}
+
     init {
         // Room for the strip to stay at the top over a part shorter than the screen; kept over a
         // remake, so the page can go back to where it was scrolled before it is laid out.
@@ -75,6 +81,7 @@ internal class LookTabs(private val scroll: TabbedScrollView, saved: Bundle?, fi
         left[shown.ordinal] = scroll.scrollY
         shown = part
         show()
+        onOpen()
         // Back to where the part was left. One not scrolled yet keeps the title in view, unless that
         // leaves it next to no room, or starts under the strip at the top.
         val roomy = scroll.height - (strip.bottom - scroll.scrollY) >= LEAST_DP * scroll.resources.displayMetrics.density
