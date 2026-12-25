@@ -5,14 +5,17 @@ package io.github.ngosen.keyboard
  * is what leaves people with keys too small to type on, and one size is one the fingers learn.
  */
 object FloatFit {
-    /** Of the screen's short side: a key is then about 5.5 mm wide on a phone. */
-    const val SHARE = 0.84f
+    /**
+     * Of the screen's short side: one thumb gets from edge to edge without the hand moving. At
+     * 84% it had to stretch. Keys are under 5 mm wide then, which swiping makes up for.
+     */
+    const val SHARE = 0.72f
 
-    /** Narrower, keys drop under 5 mm; wider, a tablet's board is no longer one thumb's. */
-    const val LEAST_DP = 320f
-    const val MOST_DP = 380f
+    /** Gboard lets its own go down to 285 dp; wider, a tablet's board is no longer one thumb's. */
+    const val LEAST_DP = 280f
+    const val MOST_DP = 320f
 
-    /** A row's height for the board's width: 46 dp on a 346 dp board. */
+    /** A row's height for the board's width: 39 dp on a 296 dp board. */
     const val ROW_SHAPE = 46f / 346f
 
     /** The board's width on a screen [shortSide] dp across, the same whichever way it is held. */

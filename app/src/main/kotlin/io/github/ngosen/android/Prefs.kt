@@ -422,6 +422,11 @@ internal class Prefs(private val context: Context) {
         get() = prefs.getBoolean(SWIPE_TYPING, false)
         set(value) = prefs.edit().putBoolean(SWIPE_TYPING, value).apply()
 
+    /** The same over the floating board, whose keys are small and one thumb's: on from the start. */
+    var swipeFloating: Boolean
+        get() = prefs.getBoolean(SWIPE_FLOATING, true)
+        set(value) = prefs.edit().putBoolean(SWIPE_FLOATING, value).apply()
+
     /** The practice screen keeps the strokes swiped there; off until the user turns it on. */
     var swipeSaving: Boolean
         get() = prefs.getBoolean(SWIPE_SAVING, false)
@@ -458,6 +463,7 @@ internal class Prefs(private val context: Context) {
         EMOJI_SUGGEST to emojiSuggest,
         LEARN_WORDS to learnWords,
         SWIPE_TYPING to swipeTyping,
+        SWIPE_FLOATING to swipeFloating,
         AUTO_CAPS to autoCaps,
         DOUBLE_SPACE to doubleSpacePeriod,
         HOLD_SYMBOLS to holdSymbols,
@@ -531,6 +537,7 @@ internal class Prefs(private val context: Context) {
         const val SWIPE_SAVING = "swipe_saving"
         const val PREVIEW_SHOWN = "preview_shown"
         const val SWIPE_TYPING = "swipe_typing"
+        const val SWIPE_FLOATING = "swipe_floating"
         const val SWIPE_SENTENCE = "swipe_sentence"
         const val LABEL_PERCENT = "label_percent"
         const val FLOATING = "floating"
@@ -604,6 +611,7 @@ internal class Prefs(private val context: Context) {
             SettingKey(EMOJI_SUGGEST, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(LEARN_WORDS, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(SWIPE_TYPING, Kind.FLAG, Goes.ANYWHERE),
+            SettingKey(SWIPE_FLOATING, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(AUTO_CAPS, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(DOUBLE_SPACE, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(HOLD_SYMBOLS, Kind.FLAG, Goes.ANYWHERE),

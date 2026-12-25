@@ -156,6 +156,27 @@
                         style="@style/Settings.RowControl"
                         android:layout_marginStart="16dp" />
                 </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/row_swipe_floating"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/swipe_floating" />
+
+                        <TextView
+                            style="@style/Settings.RowSummary"
+                            android:text="@string/swipe_floating_summary" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/switch_swipe_floating"
+                        style="@style/Settings.RowControl"
+                        android:layout_marginStart="16dp" />
+                </LinearLayout>
             </LinearLayout>
 
             <TextView

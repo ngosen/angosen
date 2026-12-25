@@ -887,6 +887,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         showEdgeButtons(!on)
         glass?.wanted = wantsGlass()
         frame?.handChanged()
+        updateSwipes()
         useMode(lift = true)
     }
 
@@ -1251,7 +1252,8 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
 
     /** Swiping writes words only where marks are typed (not English) and the user turned it on. */
     private fun updateSwipes() {
-        keyboard?.swipes = prefs.swipeTyping && fieldSwipes && fieldVietnamese && !prefs.english &&
+        val wanted = prefs.swipeTyping || prefs.floating && prefs.swipeFloating
+        keyboard?.swipes = wanted && fieldSwipes && fieldVietnamese && !prefs.english &&
             frame?.emojiSearching != true
     }
 
