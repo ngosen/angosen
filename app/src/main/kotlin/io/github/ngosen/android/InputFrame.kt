@@ -40,6 +40,8 @@ import io.github.ngosen.keyboard.EmojiTab
 import io.github.ngosen.keyboard.EmojiWord
 import io.github.ngosen.keyboard.KeyboardFit
 import io.github.ngosen.keyboard.StripFit
+import io.github.ngosen.keyboard.StripShape
+import io.github.ngosen.keyboard.TAKE_BACK
 import io.github.ngosen.keyboard.ToolColumn
 import io.github.ngosen.keyboard.ToolGrid
 import io.github.ngosen.keyboard.Toolbar
@@ -269,19 +271,11 @@ class InputFrame(
     private lateinit var offerRow: View
     private lateinit var offerChip: TextView
 
-    /** Cells left to right; the best suggestion sits in the middle, under the thumb's reach. */
-    private val cells = List(3) { Cell(context) }
+    /** The places for words, left to right, as many as the fullest [StripShape] has. */
+    private val cells = List(StripShape.entries.maxOf { it.words(false).size }) { Cell(context) }
+    private lateinit var wordRow: WordRow
 
-    /** What sits in the strip for each cell: the first cell's slot holds the take-back button too. */
-    private val cellBoxes = mutableListOf<View>()
-
-    /** Which suggestion each cell shows: the best in the middle, the next two either side. */
-    private val order = intArrayOf(1, 0, 2)
-
-    /** With the take-back button in the first cell: the best in the middle, the next on the right. */
-    private val orderWithTakeBack = intArrayOf(-1, 0, 1)
-
-    /** In the first cell after the keyboard changed a word: the word as typed, to take it back. */
+    /** Beside the best word after the keyboard changed one: the word as typed, to take it back. */
     private val takeBack = TakeBack(context)
 
     // Says what changed to TalkBack: a live region, as announcements are deprecated.
@@ -482,7 +476,6 @@ class InputFrame(
     private var emojiLoading = false
     private var askedWord: EmojiWord? = null
 
-    private val wordDividers = List(cells.size - 1) { divider() }
     private val offerDivider = divider().apply { visibility = GONE }
 
     // The touch listener only notes the offer; the click, TalkBack's included, writes it.
@@ -582,7 +575,6 @@ class InputFrame(
                 closeEmoji()
                 emojiFor(null)
             }
-            if (strip.visibility == VISIBLE) shareRow()
         }
 
     /**
@@ -820,25 +812,12 @@ class InputFrame(
     }
 
     /**
-     * The words to offer, best first; empty shows the toolbar again. Up to three are shown.
+     * The words to offer, best first; empty shows the toolbar again. As many are shown as [StripShape] has places for.
      */
     fun showSuggestions(words: List<String>) {
         shownSuggestions = words
         val taking = takeBack.fix != null || takeBack.offer != null
-        takeBack.visibility = if (taking) VISIBLE else GONE
-        val slots = if (taking) orderWithTakeBack else order
-        for ((cell, i) in cells.zip(slots.toList())) {
-            val word = if (i < 0) null else words.getOrNull(i)
-            cell.show(word)
-            // A pressed cell stays enabled, or Android drops the release of the word it captured.
-            cell.isEnabled = word != null || cell.isPressed
-            cell.contentDescription = word?.let { context.getString(R.string.suggestion_pick, it) }
-            cell.importantForAccessibility =
-                if (word != null) IMPORTANT_FOR_ACCESSIBILITY_YES else IMPORTANT_FOR_ACCESSIBILITY_NO
-        }
-        cells[0].visibility = if (taking) INVISIBLE else VISIBLE
-        // With only a change to take back or an emoji, no lines between empty places.
-        for (line in wordDividers) line.visibility = if (words.isEmpty()) INVISIBLE else VISIBLE
+        fillPlaces()
         // With the clipboard open the bar is the toolbar, to close it again.
         // A copy just made is offered over the suggestions: typing ends the offer anyway.
         // With the emoji open the bar holds their tabs; searching them, the search.
@@ -864,41 +843,40 @@ class InputFrame(
         emojiPanel.tabBar.visibility = if (emoji) VISIBLE else GONE
         searchBar.visibility = if (searching) VISIBLE else GONE
         invalidate()
-        if (suggesting) shareRow()
     }
 
-    /** Gives a cell whose word is too long for its third of the row room from the others. */
-    private fun shareRow() {
-        // Moving a cell under a finger would cancel its tap: the row is shared again at the next word.
-        if (cells.any { it.isPressed } || takeBack.isPressed) return
-        // The row's width less the tools button and the dividers, read from the row, which is laid
-        // out while the strip hides, so the first words shown are shared already.
-        val row = (strip.parent as View).width
-        if (row <= 0) {
-            strip.post { if (strip.visibility == VISIBLE && (strip.parent as View).width > 0) shareRow() }
-            return
+    /** Puts the words and the take-back button in the places the bar's shape has now. */
+    private fun fillPlaces() {
+        val taking = takeBack.fix != null || takeBack.offer != null
+        val places = wordRow.shape.words(taking)
+        takeBack.visibility = if (taking) VISIBLE else GONE
+        wordRow.covered = places.indexOf(TAKE_BACK)
+        for ((n, cell) in cells.withIndex()) {
+            val i = places.getOrNull(n)
+            val word = i?.let { shownSuggestions.getOrNull(it) }
+            cell.show(word, best = i == 0)
+            // A pressed cell stays enabled, or Android drops the release of the word it captured.
+            cell.isEnabled = word != null || cell.isPressed
+            cell.contentDescription = word?.let { context.getString(R.string.suggestion_pick, it) }
+            cell.importantForAccessibility =
+                if (word != null) IMPORTANT_FOR_ACCESSIBILITY_YES else IMPORTANT_FOR_ACCESSIBILITY_NO
+            cell.visibility = if (i == null || i == TAKE_BACK) INVISIBLE else VISIBLE
         }
-        val smiley = if (emojiAllowed) dp(48) else 0
-        val offer = if (emojiOffer.visibility == VISIBLE) dp(OFFER_DP) + dp(1) else 0
-        val room = row - strip.paddingStart - strip.paddingEnd - dp(48) - smiley - offer - (cells.size - 1) * dp(1)
-        if (room <= 0) return
-        val views = List(cells.size) { n -> if (n == 0 && takeBack.visibility == VISIBLE) takeBack else cells[n] }
-        val pads = FloatArray(cells.size) { (views[it].totalPaddingLeft + views[it].totalPaddingRight).toFloat() }
-        val needs = FloatArray(cells.size) { (views[it].fullWidth() - pads[it]).coerceAtLeast(0f) }
-        // A fifth of the row keeps a short word easy to tap; a cell keeps its padding whatever happens.
-        val mins = FloatArray(cells.size) {
-            maxOf(room * StripFit.MIN_SHARE, (views[it].totalPaddingLeft + views[it].totalPaddingRight + dp(8)).toFloat())
-        }
-        val widths = StripFit.widths(needs, pads, mins, room.toFloat())
-        var changed = false
-        for ((box, width) in cellBoxes.zip(widths.toList())) {
-            val params = box.layoutParams as LinearLayout.LayoutParams
-            if (kotlin.math.abs(params.weight - width) > 0.5f) {
-                params.weight = width
-                changed = true
-            }
-        }
-        if (changed) strip.requestLayout()
+        // With only a change to take back or an emoji, no lines between empty places.
+        wordRow.drawLines(shownSuggestions.isNotEmpty())
+    }
+
+    /** Stands the words where the hands are for a bar [w] px wide over the keys as they are now. */
+    private fun shapeStrip(w: Int, sides: KeyboardFit.Sides) {
+        val bar = w - sides.left - sides.right
+        val halves = keyboard.halvesIn(w)
+        val shape = StripShape.of(bar / density, halves, KeyboardFit.splitAtFirst(resources.configuration.smallestScreenWidthDp))
+        wordRow.half = if (halves) KeyboardFit.splitHalf(bar, density) else 0f
+        wordRow.before = if (toolsButton.visibility == GONE) 0 else dp(48)
+        wordRow.after = strip.paddingEnd + if (emojiAllowed) dp(48) else 0
+        if (shape == wordRow.shape) return
+        wordRow.shape = shape
+        fillPlaces()
     }
 
     /**
@@ -1572,6 +1550,7 @@ class InputFrame(
         }
         placeOneHandButtons(keyboard.handFor(w), sides, keyboard.oneHandFits(w), w)
         placeTools(sides, w.toFloat())
+        shapeStrip(w, sides)
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
@@ -1737,6 +1716,10 @@ class InputFrame(
     private fun suggestionStrip(): View {
         val strip = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
+            // Aligned, it measures the words at a passing width first, and a word held down would move.
+            isBaselineAligned = false
+            // The keys are not mirrored in any language, and the words stand over them.
+            layoutDirection = LAYOUT_DIRECTION_LTR
             gravity = Gravity.CENTER_VERTICAL
             setPaddingRelative(0, 0, dp(4), 0)
         }
@@ -1745,9 +1728,7 @@ class InputFrame(
         val rippled = TypedValue().also {
             context.theme.resolveAttribute(android.R.attr.selectableItemBackground, it, true)
         }
-        for ((n, cell) in cells.withIndex()) {
-            if (n > 0) strip.addView(wordDividers[n - 1])
-            val index = order[n]
+        for (cell in cells) {
             cell.apply {
                 setTextColor(textColor)
                 gravity = Gravity.CENTER
@@ -1755,39 +1736,25 @@ class InputFrame(
                 // Only for a word no row could hold: the cell fits the rest itself.
                 ellipsize = android.text.TextUtils.TruncateAt.END
                 setPadding(dp(6), 0, dp(6), 0)
-                typeface = android.graphics.Typeface.create(
-                    if (index == 0) "sans-serif-medium" else "sans-serif",
-                    android.graphics.Typeface.NORMAL,
-                )
                 setBackgroundResource(rippled.resourceId)
                 setOnClickListener {
                     if (haptics) KeyFeel.tap(it)
                     (it as Cell).takeWord()?.let(actions::onPick)
                 }
             }
-            if (n == 0) {
-                // The take-back button takes the first cell's place, the same size.
-                val slot = FrameLayout(context)
-                slot.addView(cell, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-                slot.addView(takeBack.apply {
-                    visibility = GONE
-                    setOnClickListener {
-                        if (haptics) KeyFeel.tap(it)
-                        val button = it as TakeBack
-                        val fix = button.takeFix()
-                        if (fix != null) actions.onTakeBack(fix) else button.takeOffer()?.let(actions::onTakeOffer)
-                    }
-                }, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-                strip.addView(slot, LinearLayout.LayoutParams(0, barHeight, 1f))
-                cellBoxes += slot
-            } else {
-                strip.addView(cell, LinearLayout.LayoutParams(0, barHeight, 1f))
-                cellBoxes += cell
+        }
+        takeBack.apply {
+            visibility = GONE
+            setOnClickListener {
+                if (haptics) KeyFeel.tap(it)
+                val button = it as TakeBack
+                val fix = button.takeFix()
+                if (fix != null) actions.onTakeBack(fix) else button.takeOffer()?.let(actions::onTakeOffer)
             }
         }
-        // The emoji offered for the word, just left of the smiley, as in the mockup.
-        strip.addView(offerDivider)
-        strip.addView(emojiOffer, LinearLayout.LayoutParams(dp(OFFER_DP), barHeight))
+        // The emoji offered for the word stands just left of the smiley, as in the mockup.
+        wordRow = WordRow(context, cells, takeBack, emojiOffer, offerDivider, ::divider) { it.fullWidth() }
+        strip.addView(wordRow, LinearLayout.LayoutParams(0, barHeight, 1f))
         strip.addView(emojiButton())
         return strip
     }
@@ -2022,7 +1989,6 @@ class InputFrame(
         const val ONE_HAND_GAP_DP = 16
 
         // The ?123 and Backspace keys' share of a row: 1.5 of the letter row's 10 keys.
-        const val OFFER_DP = 48
 
         // A tool in the air: its size, and how far above the finger it hangs.
         const val FLOAT_DP = 56
@@ -2053,8 +2019,14 @@ private class Cell(context: Context) : TextView(context) {
     /** The word to pick, or null for an empty cell; a click without a press (TalkBack) takes the word shown. */
     fun takeWord(): String? = (pressedWord ?: text.toString()).also { pressedWord = null }.ifEmpty { null }
 
-    /** Shows [word]; a press that ended without a click no longer counts. */
-    fun show(word: String?) {
+    private var best: Boolean? = null
+
+    /** Shows [word], the [best] one bolder; a press that ended without a click no longer counts. */
+    fun show(word: String?, best: Boolean) {
+        if (best != this.best) {
+            this.best = best
+            typeface = android.graphics.Typeface.create(if (best) "sans-serif-medium" else "sans-serif", android.graphics.Typeface.NORMAL)
+        }
         if (!isPressed) pressedWord = null
         val shown = word ?: ""
         if (text.toString() == shown) return

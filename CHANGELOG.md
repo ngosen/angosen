@@ -10,6 +10,8 @@
   Letters no longer pop up over a touched key there.
 - The floating keyboard is smaller, within reach of one thumb, and swipe typing is on there from
   the start; a switch of its own turns it off.
+- Over split keys the suggestions stand above the halves, the best one on both sides, and whole keys on a
+  tablet show five in the middle.
 - Pinch two fingers on the keys for the floating keyboard and spread them to dock it. On wide screens
   spreading splits the keys and pinching joins them. "Khi chạm phím" has a switch.
 - "Phóng to chữ khi chạm" moved from the appearance page to "Khi chạm phím".

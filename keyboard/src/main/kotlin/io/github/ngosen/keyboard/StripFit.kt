@@ -6,8 +6,8 @@ package io.github.ngosen.keyboard
  * Cutting a word with an ellipsis is left for words no phone row could hold.
  */
 object StripFit {
-    /** The least of the row a cell keeps, so a short word stays easy to tap. */
-    const val MIN_SHARE = 0.2f
+    /** The least of a row a cell among [count] keeps, so a short word stays easy to tap: a fifth of a phone's. */
+    fun leastShare(count: Int) = 0.6f / count
 
     /** How far a word may be narrowed before it is cut; Android's own keyboard stops at 0.7. */
     const val MIN_SCALE = 0.7f

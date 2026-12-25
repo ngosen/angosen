@@ -28,7 +28,7 @@ class EnglishWordsTest {
 
     @Test
     fun `the most used words that start so come first`() {
-        assertEquals(listOf("the", "thank", "there"), words.offers("", "th"))
+        assertEquals(listOf("the", "thank", "there", "then", "there's"), words.offers("", "th"))
         assertEquals(listOf("thank"), words.offers("", "tha"))
         assertEquals(emptyList<String>(), words.offers("", "xyz"))
     }
