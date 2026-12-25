@@ -90,6 +90,20 @@ fn offers_words_for_the_word_being_typed() {
 }
 
 #[test]
+fn a_whole_word_typed_plain_offers_its_marks_within_a_sentence() {
+    let mut w = suggesting();
+    // The option holds in the fields after the first too.
+    for _ in 0..2 {
+        let mut field = String::new();
+        type_keys(&mut w, &mut field, "tooi khoong biet");
+        let words = w.suggestions();
+        assert_eq!(words.first().map(String::as_str), Some("biết"), "{words:?}");
+        assert_eq!(field, "tôi không biet");
+        w.new_field();
+    }
+}
+
+#[test]
 fn offers_nothing_without_the_box_or_without_a_store() {
     let mut off = Word::new(Method::Telex, lists());
     off.set_store(Some(store()));
