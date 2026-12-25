@@ -50,6 +50,11 @@ private class Recorder : Presses.Output {
 
     override fun stillThere() = there
 
+    /** Whether the app fixes the next word a key ends, and the last text ended one. */
+    var fixes = false
+
+    override fun slipFixed() = fixes && done.last() in listOf("text  ", "text ,", "enter", "swipe")
+
     var before: Char? = null
 
     override fun letterBefore() = before
@@ -959,6 +964,23 @@ class PressesTest {
     }
 
     @Test
+    fun aWordFixedAsASlipTeachesNothingHoweverItEnds() {
+        for (end in listOf(space, key(KeyKind.CHAR, ","), key(KeyKind.ENTER))) {
+            val habits = TouchHabits()
+            lifting().learner = TouchLearner(habits)
+            out.fixes = true
+            tap(a)
+            tap(end)
+            assertTrue("ended by ${end.key.kind}", habits.isEmpty())
+            // The next word is learned again.
+            out.fixes = false
+            tap(a)
+            tap(end)
+            assertTrue(!habits.isEmpty())
+        }
+    }
+
+    @Test
     fun habitsForgottenWhileACharacterWaitsLearnNothingFromIt() {
         val habits = TouchHabits()
         lifting().learner = TouchLearner(habits)
@@ -1382,6 +1404,23 @@ class PressesTest {
         // From there the finger chooses among them.
         presses.move(0, o.centerX - 300f, o.centerY)
         assertEquals(null, presses.swipe)
+    }
+
+    @Test
+    fun aTypedWordTheSwipeEndedWithAFixTeachesNothing() {
+        for (fixed in listOf(true, false)) {
+            val habits = TouchHabits()
+            swiping()
+            presses.learner = TouchLearner(habits)
+            out.fixes = fixed
+            tap(letter("a"))
+            clock.advance(1000)
+            down(0, letter("t"))
+            drag(0, letter("t"), letter("i"), 240)
+            up(0, letter("i"))
+            assertEquals("swipe", out.done.last())
+            assertEquals(fixed, habits.isEmpty())
+        }
     }
 
     @Test

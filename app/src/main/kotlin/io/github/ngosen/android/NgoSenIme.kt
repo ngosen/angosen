@@ -1038,6 +1038,8 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
     }
 
     // The search's typing is its own: only the app's caret can move under a key for the app.
+    override fun slipFixed() = composer.slipFixed
+
     override fun waitingStillThere(): Boolean {
         if (waitSession != session || waitSearching != (searching() != null)) return false
         val mark = waitMark ?: return true
