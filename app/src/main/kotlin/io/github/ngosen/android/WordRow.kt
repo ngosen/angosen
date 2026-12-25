@@ -56,6 +56,9 @@ class WordRow(
     private var spans = emptyList<StripShape.Span>()
     private var spansFor: Any? = null
 
+    /** A cell keeps the word it had when touched, so it must hear of the touch at once. */
+    override fun shouldDelayChildPressedState() = false
+
     init {
         for (cell in cells) addView(cell)
         addView(takeBack)

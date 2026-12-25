@@ -858,9 +858,8 @@ class InputFrame(
             // A pressed cell stays enabled, or Android drops the release of the word it captured.
             cell.isEnabled = word != null || cell.isPressed
             cell.contentDescription = word?.let { context.getString(R.string.suggestion_pick, it) }
-            // A word shown on both sides is read once.
             cell.importantForAccessibility =
-                if (word != null && places.indexOf(i) == n) IMPORTANT_FOR_ACCESSIBILITY_YES else IMPORTANT_FOR_ACCESSIBILITY_NO
+                if (word != null) IMPORTANT_FOR_ACCESSIBILITY_YES else IMPORTANT_FOR_ACCESSIBILITY_NO
             cell.visibility = if (i == null || i == TAKE_BACK) INVISIBLE else VISIBLE
         }
         // With only a change to take back or an emoji, no lines between empty places.
