@@ -1361,7 +1361,8 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     private fun pinchedInGap(event: MotionEvent): Boolean {
         val pinch = gapPinch ?: return false
         val (a, b) = gapFingers.map(event::findPointerIndex)
-        if (a < 0 || b < 0) {
+        // A key held by another finger must still see its lift.
+        if (a < 0 || b < 0 || presses.held.isNotEmpty()) {
             gapPinch = null
             return false
         }

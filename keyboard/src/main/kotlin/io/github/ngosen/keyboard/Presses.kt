@@ -482,7 +482,10 @@ class Presses(
     }
 
     private fun play(s: Second) {
+        // The caret moved since the two landed: neither belongs where it is now.
+        val there = out.stillThere()
         landing()
+        if (!there) return
         felt = true
         press(s.id, s.x + s.dx, s.y + s.dy, s.ms)
         felt = false
@@ -600,7 +603,13 @@ class Presses(
 
     /** Finger [id] lifted at ([x], [y]). */
     fun lift(id: Int, x: Float, y: Float, ms: Long = timers.now()) {
-        endPair()
+        second?.let {
+            if (id == it.id || id == letter?.id) {
+                // The lift may be the first place far enough.
+                movePair(it, id, x, y, ms)
+                endPair()
+            }
+        }
         if (swipeTo(id, x, y, ms)) {
             finishSwipe()
             return
@@ -663,6 +672,8 @@ class Presses(
     /** The system took finger [id] back (a palm): it writes, swaps, switches and learns nothing. */
     fun drop(id: Int) {
         second?.let {
+            // A finger off the keys has no say in the pair.
+            if (id != it.id && id != letter?.id) return
             stopPair()
             if (it.id == id) return
             // The letter's own finger was the palm: the other one still types.

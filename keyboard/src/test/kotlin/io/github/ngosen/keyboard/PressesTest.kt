@@ -1665,8 +1665,8 @@ class PressesTest {
     fun aPinchGivenUpHalfWayWritesNothingAndASmallDriftTypes() {
         pair(s, l)
         apart(s, l, 25f)
-        presses.lift(0, 0f, 0f)
-        presses.lift(1, 0f, 0f)
+        presses.lift(0, s.centerX - 25f, s.centerY)
+        presses.lift(1, l.centerX + 25f, l.centerY)
         assertEquals(emptyList<String>(), out.done)
         pair(s, l)
         apart(s, l, 3f, steps = 1)
@@ -1732,5 +1732,33 @@ class PressesTest {
         val one = key(KeyKind.CHAR, "1")
         down(0, one)
         assertEquals("on a pad", false, presses.pair(1, one.centerX, one.centerY))
+    }
+
+    @Test
+    fun aCaretMovedMeanwhileTakesNeitherLetter() {
+        pair(a, b)
+        out.there = false
+        up(0, a)
+        out.there = true
+        up(1, b)
+        assertEquals(emptyList<String>(), out.done)
+    }
+
+    @Test
+    fun theLiftMayBeTheFirstPlaceFarEnough() {
+        pair(s, l)
+        apart(s, l, 25f)
+        presses.lift(1, l.centerX + 80f, l.centerY)
+        assertEquals(listOf("spread"), out.done)
+    }
+
+    @Test
+    fun aFingerOffTheKeysDoesNotEndThePair() {
+        pair(s, l)
+        presses.lift(5, 0f, 0f)
+        presses.drop(6)
+        assertEquals(emptyList<String>(), out.done)
+        apart(s, l, 60f)
+        assertEquals(listOf("spread"), out.done)
     }
 }
