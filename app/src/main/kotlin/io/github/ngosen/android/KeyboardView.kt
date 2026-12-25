@@ -365,6 +365,9 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     fun splitFor(w: Int): Boolean = split && splitFits(w)
 
     /** Whether [page] stands in halves in a keyboard [w] px wide: a pad's few keys are as easy to reach whole. */
+    /** Whether the page shown stands in two halves in a keyboard [w] px wide. */
+    fun halvesIn(w: Int) = inHalves(layout, w)
+
     private fun inHalves(page: Layout, w: Int) = splitFor(w) && !Layouts.isPad(page)
 
     /** Whether the keys are a small floating board's: rows of one height, clear of every edge. */
