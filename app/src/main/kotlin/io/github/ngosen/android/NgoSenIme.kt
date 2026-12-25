@@ -906,6 +906,8 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
 
     /** Plays [step] with the keyboard moving there, as the tool grid's buttons do. */
     private fun play(step: Pinch.Step) {
+        // A held Backspace must not go on deleting while the board moves.
+        floatListener.onMoving()
         frame?.handChanged()
         host?.play(step)
     }
