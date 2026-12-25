@@ -8,7 +8,8 @@
 - On a tablet held sideways the keys are taller, fill the width and are arranged like an iPad's,
   with Tab, Caps Lock and Shift on both sides. They no longer start split; the tool grid splits them.
   Letters no longer pop up over a touched key there.
-- Key height is set separately for upright and sideways.
+- Key height is set separately for upright and sideways. The sizes for either way can be set
+  without turning the phone, with a small picture of the keys that way.
 - A word fixed as a typo no longer teaches the keyboard where its keys are touched.
 - "Quên thói quen chạm" makes the keyboard forget where your fingers land.
 - A backup file now carries where your fingers land. Version 0.9.0 cannot open files saved by

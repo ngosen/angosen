@@ -608,6 +608,7 @@ class Composer(
      */
     fun paste(text: String) {
         if (text.isEmpty()) return
+        slipFixed = false
         forgetAddress()
         last = null
         swapped = null

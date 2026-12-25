@@ -11,20 +11,20 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.os.Build
 import android.os.SystemClock
+import android.util.Size
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowInsets
 import android.view.animation.DecelerateInterpolator
 import io.github.ngosen.keyboard.AltGrid
 import io.github.ngosen.keyboard.Alternates
+import io.github.ngosen.keyboard.FloatFit
 import io.github.ngosen.keyboard.Geometry
 import io.github.ngosen.keyboard.KeyChooser
 import io.github.ngosen.keyboard.KeyHeight
-import io.github.ngosen.keyboard.SidewaysWidth
 import io.github.ngosen.keyboard.KeyHint
-import io.github.ngosen.keyboard.FloatFit
-import io.github.ngosen.keyboard.KeyboardFit
 import io.github.ngosen.keyboard.KeyKind
+import io.github.ngosen.keyboard.KeyboardFit
 import io.github.ngosen.keyboard.LabelSize
 import io.github.ngosen.keyboard.Layout
 import io.github.ngosen.keyboard.Layouts
@@ -33,11 +33,12 @@ import io.github.ngosen.keyboard.MarkChange
 import io.github.ngosen.keyboard.PlacedKey
 import io.github.ngosen.keyboard.Presses
 import io.github.ngosen.keyboard.Shift
+import io.github.ngosen.keyboard.SidewaysWidth
 import io.github.ngosen.keyboard.Swipe
 import io.github.ngosen.keyboard.Timers
+import io.github.ngosen.keyboard.Toolbar
 import io.github.ngosen.keyboard.Touch
 import io.github.ngosen.keyboard.TouchLearner
-import io.github.ngosen.keyboard.Toolbar
 
 /**
  * The whole keyboard as one view drawn on a Canvas, so several fingers can be down at once.
@@ -256,7 +257,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         override fun pressed(k: PlacedKey, label: String) {
             // A waiting character may have slid here: the key drawn pressed changes with it.
             invalidate()
-            val largeKeys = Layouts.isPad(layout) || !floating && resources.tabletSideways()
+            val largeKeys = Layouts.isPad(layout) || !floating && tabletSideways()
             if (previewEnabled && !largeKeys) showPreview(k, label)
         }
 
@@ -359,7 +360,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         !floating && KeyboardFit.splitFits(w / density)
 
     /** Whether the keys are a tablet's now: tall ones across the whole width, not in halves. */
-    private fun onTablet(): Boolean = !floating && !split && resources.tabletSideways()
+    private fun onTablet(): Boolean = !floating && !split && tabletSideways()
 
     fun splitFor(w: Int): Boolean = split && splitFits(w)
 
@@ -557,6 +558,33 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
      */
     var standIn = false
 
+    /**
+     * The screen this keyboard is measured for when it shows how the keys look with the phone
+     * turned the other way, in px; null for the screen as it is held.
+     */
+    var turned: Size? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            fittedArea = -1f
+            requestLayout()
+        }
+
+    /**
+     * Stands [turned] keys as high above the bottom as the input method's: over a navigation bar
+     * [nav] px tall and Android's own strip, whose height either way of holding tells.
+     */
+    fun standTurned(nav: Int) {
+        edgeBottom = nav
+        edgeFloor = maxOf(imeFloor(0, nav), imeFloor(1, nav))
+        standOnEdge()
+        requestLayout()
+    }
+
+    private fun screenHeight() = (turned?.height ?: resources.displayMetrics.heightPixels).toFloat()
+
+    private fun tabletSideways() = if (turned != null) landscape() && resources.isTablet() else resources.tabletSideways()
+
     /** Height of views stacked above the keys (the top bar), counted against the height cap. */
     var reservedAbove = 0f
         set(value) {
@@ -698,7 +726,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
         val rows = layout.rows.size
-        val screen = resources.displayMetrics.heightPixels.toFloat()
+        val screen = screenHeight()
         val landscape = landscape()
         floatWidth = w
         val fit = fit()
@@ -723,14 +751,15 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         setMeasuredDimension(w, h)
     }
 
-    private fun landscape() = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    private fun landscape() = turned?.let { it.width > it.height }
+        ?: (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE)
 
     private fun fit() = if (floating) {
         KeyboardFit.Fit(FloatFit.rowHeight(floatWidth.toFloat(), layout.rows.size, floatRoom, FLOAT_MIN_ROW_DP * density), 0f)
     } else {
         KeyboardFit.fit(
             rowHeight, layout.rows.size, reservedAbove + paddingBottom, raiseDp * density,
-            resources.displayMetrics.heightPixels.toFloat(), landscape(), MIN_ROW_DP * density, raiseFloor,
+            screenHeight(), landscape(), MIN_ROW_DP * density, raiseFloor,
         )
     }
 

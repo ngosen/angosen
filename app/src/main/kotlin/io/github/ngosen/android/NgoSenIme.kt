@@ -1510,9 +1510,10 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         if (searching() != null) return
         userTyped()
         keyAfterSpeech("")
-        composer.endWord()
         // A key moves a form to its next field, and it would leave a note as well: that takes text.
-        if (multiLine()) currentInputConnection?.commitText("\t", 1) else sendDownUpKeyEvents(KeyEvent.KEYCODE_TAB)
+        if (multiLine()) return composer.paste("\t")
+        composer.endWord()
+        sendDownUpKeyEvents(KeyEvent.KEYCODE_TAB)
     }
 
     override fun onEnterHeld(): Boolean {

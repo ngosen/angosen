@@ -77,13 +77,21 @@ internal class AppearanceSettingsActivity : SettingsPage(), KeyboardView.Listene
     // they start hidden there, and opening them holds only while the page is open.
     private var shownHere = false
 
+    // Whether the sizes shown are those for the phone held sideways, whichever way it is held.
+    private var sizesSideways = false
+    private lateinit var turnedKeys: KeyboardView
+    private lateinit var turnedFrame: View
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         page(R.layout.activity_appearance_settings)
-        markHeadings(R.id.colours_heading, R.id.tint_heading, R.id.sets_heading, R.id.themes_heading, R.id.toolbar_heading, R.id.height_heading, R.id.width_heading, R.id.font_heading, R.id.label_heading, R.id.emoji_heading, R.id.raise_heading, R.id.one_hand_heading)
+        markHeadings(R.id.colours_heading, R.id.tint_heading, R.id.sets_heading, R.id.themes_heading, R.id.toolbar_heading, R.id.way_heading, R.id.height_heading, R.id.both_ways_heading, R.id.width_heading, R.id.font_heading, R.id.label_heading, R.id.emoji_heading, R.id.raise_heading, R.id.one_hand_heading)
 
         changing = savedInstanceState?.getInt(CHANGING) ?: 0
         shownHere = savedInstanceState?.getInt(SHOWN_HERE) == resources.configuration.orientation
+        // Turning the phone goes back to the sizes for the way it is held.
+        val turned = savedInstanceState?.getInt(SIZES_TURNED) == resources.configuration.orientation
+        sizesSideways = sideways() != turned
         awaited = savedInstanceState?.getInt(AWAITED) ?: 0
         val reveal = savedInstanceState?.getInt(REVEAL) ?: 0
         val hiddenTools = savedInstanceState == null && intent.getBooleanExtra(HIDDEN_TOOLS, false)
@@ -100,7 +108,7 @@ internal class AppearanceSettingsActivity : SettingsPage(), KeyboardView.Listene
         setChoices()
         themeChoices()
         themeEditor()
-        heightChoices()
+        val showHeight = heightChoices()
         bindSwitch(R.id.row_digit_row, R.id.switch_digit_row, prefs.digitRow) { prefs.digitRow = it }
         widthChoices()
         fontChoices()
@@ -108,6 +116,11 @@ internal class AppearanceSettingsActivity : SettingsPage(), KeyboardView.Listene
         emojiSizeChoices()
         val showRaise = raiseSlider()
         val showHand = oneHandChoices()
+        wayChoices {
+            showHeight()
+            showRaise()
+        }
+        tabs.onOpen = ::showDock
         bindSwitch(R.id.row_preview, R.id.switch_preview, prefs.keyPreview) { prefs.keyPreview = it }
         // The blur needs Android 12; before it there is nothing to choose.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -160,6 +173,9 @@ internal class AppearanceSettingsActivity : SettingsPage(), KeyboardView.Listene
         }
         findViewById<FrameLayout>(R.id.preview_keys).addView(keys)
         dock.keys = keys
+        turnedKeys = KeyboardView(keys.context, this)
+        turnedFrame = TurnedKeys(keys.context, turnedKeys)
+        dock.addView(turnedFrame, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         oneHandSide()
         showKeys()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -192,15 +208,25 @@ internal class AppearanceSettingsActivity : SettingsPage(), KeyboardView.Listene
     }
 
     private fun toggleDock() {
-        val show = keysFrame.visibility != View.VISIBLE
+        val show = !dockShown()
         if (roomToPin()) prefs.previewShown = show
         shownHere = show && !roomToPin()
         showDock()
     }
 
+    private fun dockShown() = shownHere || roomToPin() && prefs.previewShown
+
+    private fun sideways() = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+    /** Whether the sizes shown are those for the way the phone is not held. */
+    private fun sizesTurned() = sizesSideways != sideways()
+
     /** Upright at ordinary font sizes, open unless the user hid it there; elsewhere hidden until opened. */
     private fun showDock() {
-        val shown = shownHere || roomToPin() && prefs.previewShown
+        val open = dockShown()
+        val turned = open && sizesTurned() && tabs.sizing
+        turnedFrame.visibility = if (turned) View.VISIBLE else View.GONE
+        val shown = open && !turned
         if (!shown) {
             keys.cancelTouches()
             hideEmoji()
@@ -208,10 +234,17 @@ internal class AppearanceSettingsActivity : SettingsPage(), KeyboardView.Listene
         keysFrame.visibility = if (shown) View.VISIBLE else View.GONE
         findViewById<View>(R.id.preview_bar).visibility = keysFrame.visibility
         findViewById<TextView>(R.id.preview_label)
-            .setText(if (shown) R.string.preview_strip else R.string.preview_strip_hidden)
-        findViewById<ImageView>(R.id.preview_arrow).rotation = if (shown) 0f else 180f
+            .setText(
+                when {
+                    !open -> R.string.preview_strip_hidden
+                    !turned -> R.string.preview_strip
+                    sizesSideways -> R.string.preview_strip_sideways
+                    else -> R.string.preview_strip_upright
+                },
+            )
+        findViewById<ImageView>(R.id.preview_arrow).rotation = if (open) 0f else 180f
         findViewById<View>(R.id.preview_strip).contentDescription =
-            getString(if (shown) R.string.preview_hide else R.string.preview_show)
+            getString(if (open) R.string.preview_hide else R.string.preview_show)
         padDock()
     }
 
@@ -277,7 +310,13 @@ internal class AppearanceSettingsActivity : SettingsPage(), KeyboardView.Listene
 
     /** The settings as the input method gives them to its keyboard, except the background: never frosted here. */
     private fun showKeys() {
-        val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        dress(keys, sideways())
+        dress(turnedKeys, !sideways())
+        KeyFeel.level = prefs.vibrateLevel
+    }
+
+    private fun dress(keys: KeyboardView, landscape: Boolean) {
+        val tablet = landscape && if (landscape == sideways()) resources.tabletSideways() else resources.isTablet()
         keys.letters = prefs.method.letters(prefs.digitRow)
         keys.keyHeight = prefs.keyHeight(landscape)
         keys.holdMs = prefs.holdMs
@@ -286,12 +325,11 @@ internal class AppearanceSettingsActivity : SettingsPage(), KeyboardView.Listene
         keys.lettering = Lettering.of(this, prefs.keyFont)
         keys.raiseDp = prefs.raiseDp(landscape)
         keys.hand = prefs.oneHand
-        keys.split = prefs.split(KeyboardFit.splitAtFirst(resources.configuration.smallestScreenWidthDp), resources.tabletSideways())
-        keys.sidewaysWidth = prefs.sidewaysWidth(resources.tabletSideways())
+        keys.split = prefs.split(KeyboardFit.splitAtFirst(resources.configuration.smallestScreenWidthDp), tablet)
+        keys.sidewaysWidth = prefs.sidewaysWidth(tablet)
         keys.english = prefs.english
         keys.haptics = prefs.vibrate
         keys.previewEnabled = prefs.keyPreview
-        KeyFeel.level = prefs.vibrateLevel
     }
 
     override fun onResume() {
@@ -324,10 +362,7 @@ internal class AppearanceSettingsActivity : SettingsPage(), KeyboardView.Listene
      * Five cells side by side, each at least 56dp tall; at large font sizes they stack, so a
      * label is never cut. The cell is its own radio button.
      */
-    private fun heightChoices() {
-        val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        findViewById<TextView>(R.id.height_heading)
-            .setText(if (landscape) R.string.section_height_landscape else R.string.section_height)
+    private fun heightChoices(): () -> Unit {
         stackWhenLarge(R.id.group_height)
         val cells = mapOf(
             KeyHeight.LOWEST to (R.id.height_lowest to R.string.height_lowest),
@@ -339,7 +374,26 @@ internal class AppearanceSettingsActivity : SettingsPage(), KeyboardView.Listene
         for ((height, ids) in cells) {
             cellText(ids.first, ids.second, if (height == KeyHeight.DEFAULT) R.string.height_default_summary else null)
         }
-        radioRows(cells.mapValues { (_, ids) -> ids.first to ids.first }, prefs.keyHeight(landscape)) { prefs.setKeyHeight(landscape, it) }
+        val show = radioRows(cells.mapValues { (_, ids) -> ids.first to ids.first }, prefs.keyHeight(sizesSideways)) {
+            prefs.setKeyHeight(sizesSideways, it)
+        }
+        return { show(prefs.keyHeight(sizesSideways)) }
+    }
+
+    /** Upright or sideways: which of the two the sizes below are for. [show] fills them in anew. */
+    private fun wayChoices(show: () -> Unit) {
+        stackWhenLarge(R.id.group_way)
+        fun showWay() {
+            show()
+            findViewById<View>(R.id.sizes_upright).visibility = if (sizesSideways) View.GONE else View.VISIBLE
+            findViewById<View>(R.id.sizes_sideways).visibility = if (sizesSideways) View.VISIBLE else View.GONE
+            showDock()
+        }
+        radioRows(mapOf(false to (R.id.way_upright to R.id.way_upright), true to (R.id.way_sideways to R.id.way_sideways)), sizesSideways) {
+            sizesSideways = it
+            showWay()
+        }
+        showWay()
     }
 
     /** The docked keys take their colours as they are made, so the page is made again in place. */
@@ -654,6 +708,7 @@ internal class AppearanceSettingsActivity : SettingsPage(), KeyboardView.Listene
         tabs.save(outState)
         super.onSaveInstanceState(outState)
         // Opening the keys sideways holds only there, but outlives a change of their colours.
+        if (sizesTurned()) outState.putInt(SIZES_TURNED, resources.configuration.orientation)
         if (isChangingConfigurations && shownHere) outState.putInt(SHOWN_HERE, resources.configuration.orientation)
         outState.putInt(AWAITED, awaited)
         outState.putInt(REVEAL, revealNext)
@@ -856,14 +911,11 @@ internal class AppearanceSettingsActivity : SettingsPage(), KeyboardView.Listene
         keys.visibility = View.VISIBLE
     }
 
-    /** The lift for the way the phone is held now; the other orientation keeps its own value. */
+    /** The lift for the way chosen above; the other keeps its own value. */
     private fun raiseSlider(): () -> Unit {
-        val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        findViewById<TextView>(R.id.raise_label)
-            .setText(if (landscape) R.string.raise_landscape else R.string.raise_portrait)
         val value = findViewById<TextView>(R.id.raise_value)
         val seek = findViewById<SeekBar>(R.id.raise_seek)
-        // Each orientation keeps its own raise: the thumb restored from the other one is wrong.
+        // Each way keeps its own raise: the thumb restored from the other one is wrong.
         seek.isSaveEnabled = false
         seek.max = KeyboardFit.raiseLevel(KeyboardFit.MAX_RAISE_DP)
         fun show(dp: Int) {
@@ -871,15 +923,15 @@ internal class AppearanceSettingsActivity : SettingsPage(), KeyboardView.Listene
             // The bar counts in levels already.
             showValue(seek, value.text, 0, 1)
         }
-        fun refresh() = prefs.raiseDp(landscape).let { seek.progress = KeyboardFit.raiseLevel(it); show(it) }
+        fun refresh() = prefs.raiseDp(sizesSideways).let { seek.progress = KeyboardFit.raiseLevel(it); show(it) }
         refresh()
         onSlide(seek) { progress ->
             val dp = progress * KeyboardFit.RAISE_STEP_DP
-            prefs.setRaiseDp(landscape, dp)
+            prefs.setRaiseDp(sizesSideways, dp)
             show(dp)
         }
         findViewById<View>(R.id.raise_reset).setOnClickListener {
-            prefs.setRaiseDp(landscape, KeyboardFit.defaultRaiseDp(landscape))
+            prefs.setRaiseDp(sizesSideways, KeyboardFit.defaultRaiseDp(sizesSideways))
             refresh()
         }
         return ::refresh
@@ -893,6 +945,7 @@ internal class AppearanceSettingsActivity : SettingsPage(), KeyboardView.Listene
         private const val SAMPLE_EMOJI = "😊"
         private const val CHANGING = "changing"
         private const val AWAITED = "awaited"
+        private const val SIZES_TURNED = "sizes_turned"
         private const val REVEAL = "reveal"
         private const val ADD_PHOTO = 1
         private const val CHANGE_PHOTO = 2

@@ -56,7 +56,7 @@ internal class PreviewDock(context: Context, attrs: AttributeSet?) : LinearLayou
         val bar = getChildAt(BAR)
         if (bar.visibility == VISIBLE) {
             val top = bar.top.toFloat()
-            val bottom = getChildAt(childCount - 1).bottom.toFloat()
+            val bottom = getChildAt(KEYS).bottom.toFloat()
             photo?.draw(canvas, 0f, top, width.toFloat(), bottom) ?: sample?.draw(canvas, 0f, top, width.toFloat(), bottom)
         }
         super.dispatchDraw(canvas)
@@ -69,7 +69,8 @@ internal class PreviewDock(context: Context, attrs: AttributeSet?) : LinearLayou
     }
 
     private companion object {
-        // After the strip that hides them come the bar and the keys.
+        // After the strip that hides them come the bar and the keys, then those of the turned phone.
         const val BAR = 1
+        const val KEYS = 2
     }
 }
