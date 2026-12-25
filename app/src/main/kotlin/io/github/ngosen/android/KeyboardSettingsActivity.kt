@@ -64,8 +64,6 @@ internal class KeyboardSettingsActivity : SettingsPage() {
             prefs.vibrate = it
             showLevel()
         }
-        // The volume buttons change what the sliders here are heard through.
-        volumeControlStream = AudioManager.STREAM_SYSTEM
         showSounds = keySounds()
         bindSwitch(R.id.row_key_sounds, R.id.switch_key_sounds, prefs.keySounds) {
             prefs.keySounds = it
@@ -169,7 +167,7 @@ internal class KeyboardSettingsActivity : SettingsPage() {
     private fun keySounds(): () -> Unit {
         // The set loads as it is chosen: heard a moment later it is whole.
         fun hear() {
-            sounds.use(prefs.keySound, prefs.keySoundVolume)
+            sounds.use(prefs.keySound, prefs.keySoundVolume, prefs.keySoundsWhenSilent)
             sample.removeCallbacksAndMessages(SAMPLE)
             playSample()
         }
@@ -187,6 +185,12 @@ internal class KeyboardSettingsActivity : SettingsPage() {
             prefs.keySound,
         ) {
             prefs.keySound = it
+            showSounds()
+            hear()
+        }
+        bindSwitch(R.id.row_sounds_when_silent, R.id.switch_sounds_when_silent, prefs.keySoundsWhenSilent) {
+            prefs.keySoundsWhenSilent = it
+            showSounds()
             hear()
         }
         val value = findViewById<TextView>(R.id.key_sound_volume_value)
@@ -214,9 +218,20 @@ internal class KeyboardSettingsActivity : SettingsPage() {
         })
         return {
             findViewById<View>(R.id.group_key_sounds).visibility = if (prefs.keySounds) View.VISIBLE else View.GONE
-            val silent = prefs.keySounds && KeySounds.phoneSilent(this)
-            findViewById<TextView>(R.id.key_sounds_summary)
-                .setText(if (silent) R.string.key_sounds_silent else R.string.key_sounds_summary)
+            val ours = prefs.keySound.folder != null
+            findViewById<View>(R.id.row_sounds_when_silent).visibility = if (ours) View.VISIBLE else View.GONE
+            val media = KeySounds.followsMedia(prefs.keySound, prefs.keySoundsWhenSilent)
+            // The volume buttons change what the slider here is heard through.
+            volumeControlStream = if (media) AudioManager.STREAM_MUSIC else AudioManager.STREAM_SYSTEM
+            val silent = prefs.keySounds && KeySounds.phoneSilent(this, media)
+            findViewById<TextView>(R.id.key_sounds_summary).setText(
+                when {
+                    silent && media -> R.string.key_sounds_silent_media
+                    silent -> R.string.key_sounds_silent
+                    media -> R.string.key_sounds_summary_media
+                    else -> R.string.key_sounds_summary
+                },
+            )
         }.also { it() }
     }
 

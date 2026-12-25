@@ -154,6 +154,11 @@ internal class Prefs(private val context: Context) {
         get() = prefs.getInt(KEY_SOUND_VOLUME, 60).coerceIn(5, 100)
         set(value) = prefs.edit().putInt(KEY_SOUND_VOLUME, value.coerceIn(5, 100)).apply()
 
+    /** Whether our sounds follow the media volume, heard on silent too; off, as others may be near. */
+    var keySoundsWhenSilent: Boolean
+        get() = prefs.getBoolean(KEY_SOUNDS_WHEN_SILENT, false)
+        set(value) = prefs.edit().putBoolean(KEY_SOUNDS_WHEN_SILENT, value).apply()
+
     /**
      * How many times a word Đoán dấu changed must be taken back before it stays as typed: 1 to
      * 3, 2 by default as on Linux.
@@ -493,6 +498,7 @@ internal class Prefs(private val context: Context) {
         KEY_SOUNDS to keySounds,
         KEY_SOUND to keySound.name,
         KEY_SOUND_VOLUME to keySoundVolume,
+        KEY_SOUNDS_WHEN_SILENT to keySoundsWhenSilent,
         RAISE_PORTRAIT to raiseDp(landscape = false),
         RAISE_LANDSCAPE to raiseDp(landscape = true),
         SIDEWAYS_WIDTH to sidewaysWidth(tablet = false).id,
@@ -577,6 +583,7 @@ internal class Prefs(private val context: Context) {
         const val KEY_SOUNDS = "key_sounds"
         const val KEY_SOUND = "key_sound"
         const val KEY_SOUND_VOLUME = "key_sound_volume"
+        const val KEY_SOUNDS_WHEN_SILENT = "key_sounds_when_silent"
         const val DIGIT_ROW = "digit_row"
         const val KEY_PREVIEW = "key_preview"
         const val GLASS = "glass"
@@ -643,6 +650,7 @@ internal class Prefs(private val context: Context) {
             SettingKey(KEY_SOUNDS, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(KEY_SOUND, Kind.TEXT, Goes.ANYWHERE),
             SettingKey(KEY_SOUND_VOLUME, Kind.NUMBER, Goes.ANYWHERE),
+            SettingKey(KEY_SOUNDS_WHEN_SILENT, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(RAISE_PORTRAIT, Kind.NUMBER, Goes.SAME_MODEL),
             SettingKey(RAISE_LANDSCAPE, Kind.NUMBER, Goes.SAME_MODEL),
             SettingKey(SIDEWAYS_WIDTH, Kind.TEXT, Goes.SAME_MODEL),

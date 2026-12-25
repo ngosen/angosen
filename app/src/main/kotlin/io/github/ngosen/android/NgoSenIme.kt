@@ -1234,7 +1234,12 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         if (restarting) followFill(info.initialSelStart, info.initialSelEnd)
         kb.haptics = prefs.vibrate
         KeyFeel.level = prefs.vibrateLevel
-        sounds.use(prefs.keySound.takeIf { prefs.keySounds }, prefs.keySoundVolume, plain = FieldKind.password(info.inputType))
+        sounds.use(
+            prefs.keySound.takeIf { prefs.keySounds },
+            prefs.keySoundVolume,
+            prefs.keySoundsWhenSilent,
+            plain = FieldKind.password(info.inputType),
+        )
         // Someone beside the user could read a password letter by letter from the bubble.
         kb.previewEnabled = prefs.keyPreview && !FieldKind.password(info.inputType)
         glass?.wanted = wantsGlass()
