@@ -1,26 +1,23 @@
 package io.github.ngosen.keyboard
 
+import kotlin.math.abs
 import kotlin.math.hypot
 
 /**
  * Two fingers that landed almost together, from ([x1], [y1]) and ([x2], [y2]): typing, or a pinch.
- * Fingers that type hardly travel, and never both away from or toward each other.
+ * Told by the distance between them, so a hand held at any slant pinches as well.
  */
 class Pinch(
     private var x1: Float,
     private var y1: Float,
     private var x2: Float,
     private var y2: Float,
-    keyWidth: Float,
     private val dp: Float,
 ) {
     private var nowX1 = x1
     private var nowY1 = y1
     private var nowX2 = x2
     private var nowY2 = y2
-
-    // Small on a floating board, whose keys are small; on a tablet's not a stretch of the hand.
-    private val enough = (keyWidth * KEYS).coerceIn(LEAST_DP * dp, MOST_DP * dp)
 
     fun first(x: Float, y: Float) {
         nowX1 = x
@@ -44,28 +41,42 @@ class Pinch(
         nowY2 += dy
     }
 
-    /** True once the fingers spread far enough, false once they closed that far, null before. */
-    fun spread(): Boolean? = turn(EACH_DP * dp, enough)
+    /** How far apart the fingers landed. */
+    val span: Float get() = hypot(x2 - x1, y2 - y1)
+
+    /** How much farther apart they are now; negative when nearer. */
+    val change: Float get() = hypot(nowX2 - nowX1, nowY2 - nowY1) - span
+
+    /** The middle between them now. */
+    val middle: Float get() = (nowX1 + nowX2) / 2
+
+    /** True once the fingers spread far enough to be no typing, false once they closed so, null before. */
+    fun spread(): Boolean? = turn(EACH_DP * dp, START_DP * dp)
 
     /** Whether they have begun to spread or close, so it is worth waiting for more. */
     val begun: Boolean get() = turn(BEGUN_EACH_DP * dp, BEGUN_DP * dp) != null
 
-    /** Whether a pair lifted now was a pinch given up half way rather than two keys. */
-    val halfway: Boolean get() = turn(HALFWAY_EACH_DP * dp, enough / 2) != null
+    /** Whether a pair lifted now was a pinch given up rather than two keys. */
+    val halfway: Boolean get() = turn(EACH_DP * dp, START_DP / 2 * dp) != null
 
+    // A thumb hardly moves while the index finger does most of a one-handed pinch.
     private fun turn(each: Float, both: Float): Boolean? {
-        val span = hypot(x2 - x1, y2 - y1)
-        if (span == 0f) return null
-        val ux = (x2 - x1) / span
-        val uy = (y2 - y1) / span
-        // How far each finger went away from the other.
-        val a = -((nowX1 - x1) * ux + (nowY1 - y1) * uy)
-        val b = (nowX2 - x2) * ux + (nowY2 - y2) * uy
-        return when {
-            a >= each && b >= each && a + b >= both -> true
-            a <= -each && b <= -each && a + b <= -both -> false
-            else -> null
-        }
+        val a = hypot(nowX1 - x1, nowY1 - y1)
+        val b = hypot(nowX2 - x2, nowY2 - y2)
+        val c = change
+        // Two fingers going the same way travel far and stay as near.
+        if (minOf(a, b) < each || abs(c) < both || abs(c) < SHARE * (a + b)) return null
+        return c > 0
+    }
+
+    /**
+     * How much of [step] the fingers have done, from 0 to 1. Closing, they can go no farther than
+     * they stood apart; spreading, no farther than a hand.
+     */
+    fun progress(step: Step): Float {
+        val closing = step == Step.FLOAT || step == Step.JOIN
+        val reach = if (closing) (span * CLOSE_SHARE).coerceIn(CLOSE_LEAST_DP * dp, CLOSE_MOST_DP * dp) else SPREAD_DP * dp
+        return (((if (closing) -change else change) - START_DP * dp) / reach).coerceIn(0f, 1f)
     }
 
     /** What a pinch does to the keyboard. */
@@ -73,21 +84,26 @@ class Pinch(
 
     companion object {
         /** The most time between two landings that may be a pinch. */
-        const val TOGETHER_MS = 100L
+        const val TOGETHER_MS = 150L
 
         /** How long two fingers may rest before they are typing. */
-        const val REST_MS = 120L
+        const val REST_MS = 150L
 
         /** The longest a pinch takes: fingers that stop half way are let go. */
         const val LONGEST_MS = 1200L
 
-        private const val KEYS = 1.5f
-        private const val LEAST_DP = 40f
-        private const val MOST_DP = 72f
-        private const val EACH_DP = 12f
+        /** The share of a step past which lifting the fingers takes it. */
+        const val TAKEN = 0.35f
+
+        private const val START_DP = 20f
+        private const val EACH_DP = 3f
         private const val BEGUN_DP = 4f
-        private const val BEGUN_EACH_DP = 1f
-        private const val HALFWAY_EACH_DP = 8f
+        private const val BEGUN_EACH_DP = 0.5f
+        private const val SHARE = 0.4f
+        private const val CLOSE_SHARE = 0.55f
+        private const val CLOSE_LEAST_DP = 50f
+        private const val CLOSE_MOST_DP = 150f
+        private const val SPREAD_DP = 130f
 
         /**
          * One step along floating, whole, split: apart when [spread], else together. Null at

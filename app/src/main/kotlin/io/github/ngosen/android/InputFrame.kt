@@ -220,6 +220,7 @@ class InputFrame(
     var floating = false
         set(value) {
             if (field == value) return
+            lifted = false
             field = value
             keyboard.floating = value
             floatStrip.visibility = if (value) VISIBLE else GONE
@@ -784,6 +785,20 @@ class InputFrame(
         drawBoard(canvas)
         canvas.restore()
     }
+
+    /** Whether the keys show with nothing over them and no tool is being dragged: two fingers may pinch. */
+    val pinchable get() = keyboard.visibility == VISIBLE && !toolsOpen && drag == null && keyboard.pinchable
+
+    /** Taken off the edge by two fingers, a docked board has a floating one's corners and shadow. */
+    var lifted = false
+        set(value) {
+            if (field == value) return
+            field = value
+            if (floating) return
+            outlineProvider = if (value) round(headroom) else ViewOutlineProvider.BACKGROUND
+            clipToOutline = value
+            elevation = if (value) 8 * density else 0f
+        }
 
     private fun drawBoard(canvas: Canvas) {
         val through = !clipsOpen && !emojiOpen && !emojiSearching && !toolsOpen

@@ -50,10 +50,6 @@ private class Recorder : Presses.Output {
 
     override fun stillThere() = there
 
-    override fun pinched(spread: Boolean) {
-        done += if (spread) "spread" else "pinch"
-    }
-
     /** Whether the app fixes the next word a key ends, and the last text ended one. */
     var fixes = false
 
@@ -1641,24 +1637,34 @@ class PressesTest {
     }
 
     @Test
-    fun aSlowSpreadAndAPinchActOnceAndWriteNothing() {
+    fun aSlowPinchWritesNothingWhicheverWayItGoes() {
         presses.onLift = true
         presses.swipes = true
-        pair(s, l)
-        apart(s, l, 60f)
-        presses.lift(0, 0f, 0f)
-        presses.lift(1, 0f, 0f)
-        clock.advance(2000)
-        assertEquals(listOf("spread"), out.done)
-        out.done.clear()
-        pair(s, l)
-        apart(s, l, -60f)
-        presses.lift(1, 0f, 0f)
-        presses.lift(0, 0f, 0f)
-        clock.advance(2000)
-        assertEquals(listOf("pinch"), out.done)
-        assertTrue(presses.held.isEmpty())
-        assertEquals(false, presses.waiting)
+        for (each in listOf(60f, -60f)) {
+            pair(s, l)
+            apart(s, l, each)
+            presses.lift(0, s.centerX - each, s.centerY)
+            presses.lift(1, l.centerX + each, l.centerY)
+            clock.advance(2000)
+            assertEquals(emptyList<String>(), out.done)
+            assertTrue(presses.held.isEmpty())
+            assertEquals(false, presses.waiting)
+        }
+    }
+
+    @Test
+    fun aPairMayBeginOnSpaceOrShiftAndStillTypes() {
+        presses.onLift = true
+        presses.pinches = true
+        for ((k, text) in listOf(space to listOf("text  ", "text a"), key(KeyKind.SHIFT) to listOf("text A"))) {
+            out.done.clear()
+            down(0, k)
+            clock.advance(40)
+            assertTrue(presses.pair(1, a.centerX, a.centerY))
+            up(0, k)
+            up(1, a)
+            assertEquals(text, out.done)
+        }
     }
 
     @Test
@@ -1721,12 +1727,8 @@ class PressesTest {
         assertEquals("switched off", false, presses.pair(1, b.centerX, b.centerY))
         presses.cancel()
         presses.pinches = true
-        down(0, key(KeyKind.SHIFT))
-        assertEquals("after Shift", false, presses.pair(1, b.centerX, b.centerY))
-        presses.cancel()
-        down(0, a)
-        val erase = key(KeyKind.BACKSPACE)
-        assertEquals("before Backspace", false, presses.pair(1, erase.centerX, erase.centerY))
+        down(0, key(KeyKind.BACKSPACE))
+        assertEquals("after Backspace", false, presses.pair(1, b.centerX, b.centerY))
         presses.cancel()
         presses.geometry = Geometry(Layouts.PHONE, 1000f, 400f)
         val one = key(KeyKind.CHAR, "1")
@@ -1747,9 +1749,10 @@ class PressesTest {
     @Test
     fun theLiftMayBeTheFirstPlaceFarEnough() {
         pair(s, l)
-        apart(s, l, 25f)
+        // Quick enough that the pair has not been taken for typing by its rest.
+        apart(s, l, 4f, steps = 2, ms = 20)
         presses.lift(1, l.centerX + 80f, l.centerY)
-        assertEquals(listOf("spread"), out.done)
+        assertEquals(emptyList<String>(), out.done)
     }
 
     @Test
@@ -1759,7 +1762,8 @@ class PressesTest {
         presses.drop(6)
         assertEquals(emptyList<String>(), out.done)
         apart(s, l, 60f)
-        assertEquals(listOf("spread"), out.done)
+        presses.lift(1, l.centerX + 60f, l.centerY)
+        assertEquals(emptyList<String>(), out.done)
     }
 
     @Test
@@ -1782,6 +1786,7 @@ class PressesTest {
         pair(s, l)
         presses.landing(onKeys = false)
         apart(s, l, 60f)
-        assertEquals(listOf("spread"), out.done)
+        presses.lift(1, l.centerX + 60f, l.centerY)
+        assertEquals(emptyList<String>(), out.done)
     }
 }

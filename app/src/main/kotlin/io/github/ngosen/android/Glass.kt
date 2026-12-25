@@ -72,12 +72,36 @@ class Glass(private val window: Window, private val onChange: (Boolean) -> Unit)
 
     private fun update() {
         val now = wanted && blurOn && !failed
-        if (!now) dismiss()
-        if (now != active) {
-            active = now
-            onChange(now)
-        }
+        val turned = now != active
+        active = now
         if (now) place()
+        // Placing may have failed and turned it off again.
+        if (!turned || active != now) return
+        val f = frame
+        // Clear keys without the blur behind them would show the app's text sharp among them: it
+        // is there before they turn clear, and until they are solid.
+        if (now) {
+            val behind = pane?.window?.decorView
+            if (f == null || behind == null) onChange(true)
+            else afterFrame(behind, f) { if (active && frame === f) onChange(true) }
+        } else {
+            onChange(false)
+            if (f == null || !shown) dismiss() else afterFrame(f, f) { if (!active) dismiss() }
+        }
+    }
+
+    /** Runs [then] once [view] has been drawn again, or soon if it is not. */
+    private fun afterFrame(view: View, on: View, then: () -> Unit) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return then()
+        var done = false
+        val once = Runnable {
+            if (!done) {
+                done = true
+                then()
+            }
+        }
+        view.viewTreeObserver.registerFrameCommitCallback { on.post(once) }
+        on.postDelayed(once, FRAME_LATEST_MS)
     }
 
     private fun place() {
@@ -125,6 +149,7 @@ class Glass(private val window: Window, private val onChange: (Boolean) -> Unit)
                     WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             )
             clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            setWindowAnimations(0)
             setContentView(View(context))
         }
     }
@@ -139,5 +164,6 @@ class Glass(private val window: Window, private val onChange: (Boolean) -> Unit)
     private companion object {
         const val TAG = "NgoSenGlass"
         const val RADIUS_PX = 80
+        const val FRAME_LATEST_MS = 300L
     }
 }

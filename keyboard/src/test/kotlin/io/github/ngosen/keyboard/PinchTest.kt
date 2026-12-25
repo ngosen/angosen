@@ -4,24 +4,58 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class PinchTest {
+    private fun pinch(dx: Float, dy: Float) = Pinch(200f, 200f, 200f + dx, 200f + dy, 1f)
+
     @Test
-    fun theDistanceFollowsTheKeysWithinBounds() {
-        // Both fingers go the same way out: a 20 px key needs 40, a 40 px one 60, a 100 px one 72.
-        for ((key, need) in listOf(20f to 40f, 40f to 60f, 100f to 72f)) {
-            val p = Pinch(100f, 0f, 200f, 0f, key, 1f)
-            p.first(100f - (need - 2) / 2, 0f)
-            p.second(200f + (need - 2) / 2, 0f)
-            assertEquals(null, p.spread())
-            p.second(200f + (need + 2) / 2, 0f)
+    fun aPinchCountsAtAnySlant() {
+        for ((dx, dy) in listOf(100f to 0f, 0f to 100f, 70f to 70f, -70f to 70f)) {
+            val p = pinch(dx, dy)
+            p.first(200f - dx * 0.15f, 200f - dy * 0.15f)
+            p.second(200f + dx * 1.15f, 200f + dy * 1.15f)
             assertEquals(true, p.spread())
+            p.first(200f + dx * 0.15f, 200f + dy * 0.15f)
+            p.second(200f + dx * 0.85f, 200f + dy * 0.85f)
+            assertEquals(false, p.spread())
         }
     }
 
     @Test
-    fun oneFingerAloneIsNoPinch() {
-        val p = Pinch(100f, 0f, 200f, 0f, 30f, 1f)
-        p.second(400f, 0f)
+    fun fingersSideBySideMayPartAcrossTheLineBetweenThem() {
+        val p = pinch(60f, 0f)
+        p.first(180f, 240f)
+        p.second(280f, 160f)
+        assertEquals(true, p.spread())
+    }
+
+    @Test
+    fun aThumbMayBarelyMoveButNotRest() {
+        val p = pinch(100f, 0f)
+        p.second(340f, 0f + 200f)
         assertEquals(null, p.spread())
+        p.first(196f, 200f)
+        assertEquals(true, p.spread())
+    }
+
+    @Test
+    fun fingersGoingTheSameWayAreNoPinch() {
+        val p = pinch(100f, 0f)
+        p.first(300f, 200f)
+        p.second(425f, 200f)
+        assertEquals(null, p.spread())
+    }
+
+    @Test
+    fun theStepFollowsTheFingersAndBackAgain() {
+        val p = pinch(200f, 0f)
+        // Closing, a hand 200 apart does it all in 20 to begin and 110 to go.
+        p.second(400f - 75f, 200f)
+        assertEquals(0.5f, p.progress(Pinch.Step.FLOAT), 0.01f)
+        p.second(400f - 160f, 200f)
+        assertEquals(1f, p.progress(Pinch.Step.FLOAT), 0f)
+        p.second(400f, 200f)
+        assertEquals(0f, p.progress(Pinch.Step.FLOAT), 0f)
+        p.second(400f + 85f, 200f)
+        assertEquals(0.5f, p.progress(Pinch.Step.SPLIT), 0.01f)
     }
 
     @Test

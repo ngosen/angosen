@@ -30,7 +30,6 @@ import io.github.ngosen.keyboard.Layout
 import io.github.ngosen.keyboard.Layouts
 import io.github.ngosen.keyboard.MarkBubble
 import io.github.ngosen.keyboard.MarkChange
-import io.github.ngosen.keyboard.Pinch
 import io.github.ngosen.keyboard.PlacedKey
 import io.github.ngosen.keyboard.Presses
 import io.github.ngosen.keyboard.Shift
@@ -90,9 +89,6 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
 
         /** A finger was drawn over the letters and lifted, with [swipes] on. */
         fun onSwiped(swipe: Swipe) = Unit
-
-        /** Two fingers moved apart ([spread]) or together on the keys, with [pinches] on. */
-        fun onPinched(spread: Boolean) = Unit
     }
 
     val shift: Shift get() = presses.shift
@@ -307,8 +303,6 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             trail.end()
             listener.onSwiped(swipe)
         }
-
-        override fun pinched(spread: Boolean) = this@KeyboardView.pinched(spread)
     }, SWIPE_MIN_DP * density, density).apply { letters = Layouts.LETTERS }
     // Wider vertical than horizontal gaps keep the rows visibly apart, as on iOS.
     private val gapX get() = (if (onTablet()) TABLET_GAP_DP else GAP_DP) * density
@@ -662,11 +656,46 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     /** Whether a finger drawn over the letters makes a word; only with [onLift]. */
     var swipes by presses::swipes
 
-    /** Whether two fingers may pinch the keyboard into another shape; only with [onLift]. */
+    /** Whether two fingers may be about to pinch the keyboard into another shape: see [FloatHost]. */
     var pinches by presses::pinches
 
-    // The fingers that pinched are still down: nothing more comes of them.
-    private var pinchSpent = false
+    /** Whether the fingers down now do nothing a pinch would break into. */
+    val pinchable get() = !presses.tracking && !presses.altsShown && presses.swipe == null && !Layouts.isPad(layout)
+
+    // The keys on their way apart or together, drawn in place of [geometry]'s; no touch counts then.
+    private var parting: List<PlacedKey>? = null
+
+    /**
+     * Draws the keys [t] of the way from whole to in halves, 0 to 1, in rows that together are
+     * [lower] px less tall; null puts them back in their places.
+     */
+    fun showParting(t: Float?, lower: Float) {
+        val area = keyAreaHeight(height) - lower
+        parting = if (t == null || Layouts.isPad(layout) || width <= 0 || area <= 0) {
+            null
+        } else {
+            // A tablet's extra keys are not among the halves'.
+            fun of(sides: KeyboardFit.Sides, half: (Float) -> Float) =
+                (width - sides.left - sides.right).let { Geometry(layout, it, area, sides.left, half(it)) }
+            of(wholeSides(width, !floating && tabletSideways()), { 0f })
+                .parting(of(halfSides()) { KeyboardFit.splitHalf(it, density) }, t)
+        }
+        invalidate()
+    }
+
+    /** The keys' own span: narrower than the view when they keep to one side. */
+    val keysLeft get() = keySides.left
+    val keysRight get() = width - keySides.right
+
+    /** The view's height were the keys in halves: a tablet's tall rows are only for whole ones. */
+    fun heightInHalves(): Int {
+        val rows = layout.rows.size
+        val fit = KeyboardFit.fit(
+            keyHeight.rowDp(false) * density, rows, reservedAbove + paddingBottom, raiseDp * density,
+            screenHeight(), landscape(), MIN_ROW_DP * density, raiseFloor,
+        )
+        return (fit.rowHeight * rows + fit.raise).toInt() + paddingBottom
+    }
 
     /** Whether a character waits for its finger to lift; never in Chuẩn. */
     val waiting get() = presses.waiting
@@ -822,13 +851,17 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             floating -> KeyboardFit.Sides(0f, 0f)
             // Against the edges, where the thumbs are, and as far from both: a camera on one side
             // would leave the halves lopsided.
-            inHalves(layout, w) -> maxOf(cutLeft, cutRight, SPLIT_EDGE_DP * density).let { KeyboardFit.Sides(it, it) }
-            else -> KeyboardFit.sides(
-                w.toFloat(), fit().rowHeight, landscape(), cutLeft, cutRight, handFor(w),
-                sidewaysWidth.stretch, KeyboardFit.SIDE_TOOLS_DP * density,
-                sidewaysWidth.tabletShare.takeIf { onTablet() },
-            )
+            inHalves(layout, w) -> halfSides()
+            else -> wholeSides(w, onTablet())
         }
+
+    private fun halfSides() = maxOf(cutLeft, cutRight, SPLIT_EDGE_DP * density).let { KeyboardFit.Sides(it, it) }
+
+    private fun wholeSides(w: Int, tablet: Boolean) = KeyboardFit.sides(
+        w.toFloat(), fit().rowHeight, landscape(), cutLeft, cutRight, handFor(w),
+        sidewaysWidth.stretch, KeyboardFit.SIDE_TOOLS_DP * density,
+        sidewaysWidth.tabletShare.takeIf { tablet },
+    )
 
     // How deep a camera cutout reaches into the window on each side, which keys must stay out of.
     /** The camera hole on each side, in window coordinates; null where there is none or unknown. */
@@ -1000,7 +1033,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         // Fading, the keys are drawn as one layer so their shadows fade with them.
         val layer = if (trackShown < 1f) canvas.saveLayerAlpha(0f, 0f, width.toFloat(), height.toFloat(), (trackShown * 255).toInt()) else -1
         val pressed = presses.held
-        g.keys.forEachIndexed { n, k ->
+        (parting ?: g.keys).forEachIndexed { n, k ->
             rect.set(k.left + gapX, k.top + gapY, k.right - gapX, k.bottom - gapY)
             val solid = isSolid(k)
             val paint = when {
@@ -1266,12 +1299,6 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         // Hidden under a panel, the keys stay the gesture's target: a finger landing where the
         // panel takes no touch would still reach them. Only the cancel that opening sends counts.
         if (visibility != VISIBLE && event.actionMasked != MotionEvent.ACTION_CANCEL) return true
-        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
-            pinchSpent = false
-            gapFingers.clear()
-            gapPinch = null
-        }
-        if (pinchSpent && event.actionMasked != MotionEvent.ACTION_CANCEL) return true
         // The keys' place on the screen, from pointer 0 (the only raw position before API 29).
         presses.origin(event.rawX - event.x, event.rawY - event.y)
         when (event.actionMasked) {
@@ -1287,10 +1314,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
                 // a touch just past the edge keys still reaches them, as at the screen's edge.
                 if (KeyboardFit.beside(x, width.toFloat(), keySides, handFor(width), STRIP_SLACK_DP * density)) return true
                 // Held as a trackpad the keys are gone: a second finger anywhere selects.
-                if (!presses.tracking && geometry?.inGap(x, event.getY(i), GAP_SLACK_DP * density) == true) {
-                    landedInGap(event, i)
-                    return true
-                }
+                if (!presses.tracking && geometry?.inGap(x, event.getY(i), GAP_SLACK_DP * density) == true) return true
                 val onKeys = event.getY(i) <= keyAreaHeight(height) + BAND_SLACK_DP * density
                 if (onKeys && presses.pair(event.getPointerId(i), x, event.getY(i), event.eventTime)) return true
                 presses.landing(onKeys)
@@ -1303,7 +1327,6 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
                 presses.press(event.getPointerId(i), event.getX(i), event.getY(i), event.eventTime)
             }
             MotionEvent.ACTION_MOVE -> {
-                if (pinchedInGap(event)) return true
                 // Each sample batched into this event in order, at its own time: the trackpad
                 // reads the finger's speed from them.
                 for (h in 0 until event.historySize) {
@@ -1325,7 +1348,6 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
                 val i = event.actionIndex
-                if (gapFingers.remove(event.getPointerId(i))) gapPinch = null
                 // Android 13 takes one finger back this way (a palm); its character must not write.
                 if (presses.onLift && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                     event.flags and MotionEvent.FLAG_CANCELED != 0
@@ -1338,48 +1360,10 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             MotionEvent.ACTION_CANCEL -> {
                 clearPreview()
                 presses.cancel()
-                gapPinch = null
             }
         }
         invalidate()
         return true
-    }
-
-    // Two fingers between split keys, where one hand pinches them together: they type nothing.
-    private val gapFingers = mutableListOf<Int>()
-    private var gapPinch: Pinch? = null
-
-    private fun landedInGap(event: MotionEvent, i: Int) {
-        // Whoever lifted meanwhile is out.
-        gapFingers.retainAll { event.findPointerIndex(it) >= 0 && it != event.getPointerId(i) }
-        gapFingers += event.getPointerId(i)
-        val first = event.findPointerIndex(gapFingers[0])
-        gapPinch = if (!pinches || gapFingers.size != 2) null else {
-            Pinch(event.getX(first), event.getY(first), event.getX(i), event.getY(i), rowHeight, density)
-        }
-    }
-
-    private fun pinchedInGap(event: MotionEvent): Boolean {
-        val pinch = gapPinch ?: return false
-        val (a, b) = gapFingers.map(event::findPointerIndex)
-        // A key held by another finger must still see its lift.
-        if (a < 0 || b < 0 || presses.held.isNotEmpty()) {
-            gapPinch = null
-            return false
-        }
-        pinch.first(event.getX(a), event.getY(a))
-        pinch.second(event.getX(b), event.getY(b))
-        val spread = pinch.spread() ?: return false
-        gapPinch = null
-        pinched(spread)
-        return true
-    }
-
-    private fun pinched(spread: Boolean) {
-        pinchSpent = true
-        clearPreview()
-        // The keys must not move in the middle of the touch event that moves them.
-        post { listener.onPinched(spread) }
     }
 
     private fun stopTimers() {

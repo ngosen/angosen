@@ -653,9 +653,9 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
 
         override fun onOneHand(hand: KeyboardFit.Hand) = keepTo(hand)
 
-        override fun onFloatToggle() = float(!prefs.floating)
+        override fun onFloatToggle() = play(if (prefs.floating) Pinch.Step.DOCK else Pinch.Step.FLOAT)
 
-        override fun onSplitToggle() = split(!prefs.split(wide(), resources.tabletSideways()))
+        override fun onSplitToggle() = play(if (prefs.split(wide(), resources.tabletSideways())) Pinch.Step.JOIN else Pinch.Step.SPLIT)
 
         override fun onSwitchKeyboard() {
             getSystemService(InputMethodManager::class.java)?.showInputMethodPicker()
@@ -847,7 +847,31 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
     private val board = Rect()
 
     private val floatListener = object : FloatHost.Listener {
-        override fun onDock() = float(false)
+        override fun onDock() = play(Pinch.Step.DOCK)
+
+        override fun pinchStep(spread: Boolean): Pinch.Step? {
+            val kb = keyboard ?: return null
+            return Pinch.step(
+                spread,
+                floating = prefs.floating,
+                split = kb.splitFor(kb.width),
+                canSplit = kb.splitFits(kb.width),
+                oneHand = kb.handNow() != KeyboardFit.Hand.BOTH,
+            )
+        }
+
+        override fun onShape(step: Pinch.Step) = when (step) {
+            Pinch.Step.FLOAT -> float(true)
+            Pinch.Step.DOCK -> float(false)
+            Pinch.Step.SPLIT -> split(true)
+            Pinch.Step.JOIN -> split(false)
+            Pinch.Step.WIDEN -> keepTo(KeyboardFit.Hand.BOTH)
+        }
+
+        override fun onShaping(on: Boolean) {
+            shaping = on
+            glass?.wanted = wantsGlass()
+        }
 
         override fun onMoving() {
             frame?.stopRepeats()
@@ -880,24 +904,10 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         useMode(lift = true)
     }
 
-    override fun onPinched(spread: Boolean) {
-        val kb = keyboard ?: return
-        val width = kb.width
-        val step = Pinch.step(
-            spread,
-            floating = prefs.floating,
-            split = kb.splitFor(width),
-            canSplit = kb.splitFits(width),
-            oneHand = kb.handNow() != KeyboardFit.Hand.BOTH,
-        ) ?: return
-        if (kb.haptics) KeyFeel.tap(kb, long = true)
-        when (step) {
-            Pinch.Step.FLOAT -> float(true)
-            Pinch.Step.DOCK -> float(false)
-            Pinch.Step.SPLIT -> split(true)
-            Pinch.Step.JOIN -> split(false)
-            Pinch.Step.WIDEN -> keepTo(KeyboardFit.Hand.BOTH)
-        }
+    /** Plays [step] with the keyboard moving there, as the tool grid's buttons do. */
+    private fun play(step: Pinch.Step) {
+        frame?.handChanged()
+        host?.play(step)
     }
 
     /** Takes the keyboard off the screen's edge as a small board, or puts it back. */
@@ -934,6 +944,9 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
 
     private var glass: Glass? = null
 
+    // The blur is a pane measured from the keyboard at rest.
+    private var shaping = false
+
     private fun glassFor(): Glass = glass ?: Glass(window.window!!) { frame?.glass = it }.also {
         it.wanted = wantsGlass()
         it.shown = isInputViewShown
@@ -944,7 +957,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
      * A photo and rendered keycaps need their own board behind them; a floating board stays solid,
      * as the blur is a full-width pane.
      */
-    private fun wantsGlass() = prefs.glass && !prefs.floating && prefs.photo == null && !prefs.keyTint.glazed
+    private fun wantsGlass() = !shaping && prefs.glass && !prefs.floating && prefs.photo == null && !prefs.keyTint.glazed
 
     /** The keys lie on their plain colour until the photo is read, and when it cannot be. */
     private fun showPhoto() {
@@ -1030,6 +1043,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
+        host?.finish()
         session++
         // A key still held would type into whichever field comes next when it lifts.
         keyboard?.cancelTouches()
@@ -1236,6 +1250,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         kb.hand = prefs.oneHand
         kb.split = prefs.split(wide(), resources.tabletSideways())
         kb.pinches = prefs.pinches
+        host?.pinches = prefs.pinches
         kb.sidewaysWidth = prefs.sidewaysWidth(resources.tabletSideways())
         kb.english = prefs.english
         val pad = FieldKind.pad(info.inputType)
