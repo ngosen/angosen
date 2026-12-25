@@ -656,6 +656,50 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     /** Whether a finger drawn over the letters makes a word; only with [onLift]. */
     var swipes by presses::swipes
 
+    /** Whether two fingers may be about to pinch the keyboard into another shape: see [FloatHost]. */
+    var pinches by presses::pinches
+
+    /** Whether two fingers are held back, as they may pinch. */
+    val pairing get() = presses.pairing
+
+    /** Whether the fingers down now do nothing a pinch would break into. */
+    val pinchable get() = !presses.tracking && !presses.altsShown && presses.swipe == null && !Layouts.isPad(layout)
+
+    // The keys on their way apart or together, drawn in place of [geometry]'s; no touch counts then.
+    private var parting: List<PlacedKey>? = null
+
+    /**
+     * Draws the keys [t] of the way from whole to in halves, 0 to 1, in rows that together are
+     * [lower] px less tall; null puts them back in their places.
+     */
+    fun showParting(t: Float?, lower: Float) {
+        val area = keyAreaHeight(height) - lower
+        parting = if (t == null || Layouts.isPad(layout) || width <= 0 || area <= 0) {
+            null
+        } else {
+            // A tablet's extra keys are not among the halves'.
+            fun of(sides: KeyboardFit.Sides, half: (Float) -> Float) =
+                (width - sides.left - sides.right).let { Geometry(layout, it, area, sides.left, half(it)) }
+            of(wholeSides(width, !floating && tabletSideways()), { 0f })
+                .parting(of(halfSides()) { KeyboardFit.splitHalf(it, density) }, t)
+        }
+        invalidate()
+    }
+
+    /** The keys' own span: narrower than the view when they keep to one side. */
+    val keysLeft get() = keySides.left
+    val keysRight get() = width - keySides.right
+
+    /** The view's height were the keys in halves: a tablet's tall rows are only for whole ones. */
+    fun heightInHalves(): Int {
+        val rows = layout.rows.size
+        val fit = KeyboardFit.fit(
+            keyHeight.rowDp(false) * density, rows, reservedAbove + paddingBottom, raiseDp * density,
+            screenHeight(), landscape(), MIN_ROW_DP * density, raiseFloor,
+        )
+        return (fit.rowHeight * rows + fit.raise).toInt() + paddingBottom
+    }
+
     /** Whether a character waits for its finger to lift; never in Chuẩn. */
     val waiting get() = presses.waiting
 
@@ -810,13 +854,17 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             floating -> KeyboardFit.Sides(0f, 0f)
             // Against the edges, where the thumbs are, and as far from both: a camera on one side
             // would leave the halves lopsided.
-            inHalves(layout, w) -> maxOf(cutLeft, cutRight, SPLIT_EDGE_DP * density).let { KeyboardFit.Sides(it, it) }
-            else -> KeyboardFit.sides(
-                w.toFloat(), fit().rowHeight, landscape(), cutLeft, cutRight, handFor(w),
-                sidewaysWidth.stretch, KeyboardFit.SIDE_TOOLS_DP * density,
-                sidewaysWidth.tabletShare.takeIf { onTablet() },
-            )
+            inHalves(layout, w) -> halfSides()
+            else -> wholeSides(w, onTablet())
         }
+
+    private fun halfSides() = maxOf(cutLeft, cutRight, SPLIT_EDGE_DP * density).let { KeyboardFit.Sides(it, it) }
+
+    private fun wholeSides(w: Int, tablet: Boolean) = KeyboardFit.sides(
+        w.toFloat(), fit().rowHeight, landscape(), cutLeft, cutRight, handFor(w),
+        sidewaysWidth.stretch, KeyboardFit.SIDE_TOOLS_DP * density,
+        sidewaysWidth.tabletShare.takeIf { tablet },
+    )
 
     // How deep a camera cutout reaches into the window on each side, which keys must stay out of.
     /** The camera hole on each side, in window coordinates; null where there is none or unknown. */
@@ -988,7 +1036,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         // Fading, the keys are drawn as one layer so their shadows fade with them.
         val layer = if (trackShown < 1f) canvas.saveLayerAlpha(0f, 0f, width.toFloat(), height.toFloat(), (trackShown * 255).toInt()) else -1
         val pressed = presses.held
-        g.keys.forEachIndexed { n, k ->
+        (parting ?: g.keys).forEachIndexed { n, k ->
             rect.set(k.left + gapX, k.top + gapY, k.right - gapX, k.bottom - gapY)
             val solid = isSolid(k)
             val paint = when {
@@ -1271,6 +1319,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
                 // Held as a trackpad the keys are gone: a second finger anywhere selects.
                 if (!presses.tracking && geometry?.inGap(x, event.getY(i), GAP_SLACK_DP * density) == true) return true
                 val onKeys = event.getY(i) <= keyAreaHeight(height) + BAND_SLACK_DP * density
+                if (onKeys && presses.pair(event.getPointerId(i), x, event.getY(i), event.eventTime)) return true
                 presses.landing(onKeys)
                 // A key that acted on this landing (Shift) shows its new state even when this
                 // finger is turned away below.

@@ -90,6 +90,16 @@ class Geometry(
     }
 
     /**
+     * The keys on their way from here, whole, to [halves]: [t] of it, 0 to 1. A middle key, in
+     * both halves, comes apart into two.
+     */
+    fun parting(halves: Geometry, t: Float): List<PlacedKey> = halves.keys.map { to ->
+        val from = keys.firstOrNull { it.key === to.key } ?: return@map to
+        fun mix(a: Float, b: Float) = a + (b - a) * t
+        PlacedKey(to.key, mix(from.left, to.left), mix(from.top, to.top), mix(from.right, to.right), mix(from.bottom, to.bottom))
+    }
+
+    /**
      * The key a touch at (x, y) selects: the key under it, or else the nearest key of the row
      * at that height, so the gaps beside the home row, touches just outside the edge and the
      * blank sides of a sideways keyboard still type something. Beside A the nearest key could

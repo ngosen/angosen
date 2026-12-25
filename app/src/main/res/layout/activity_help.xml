@@ -107,6 +107,30 @@
                         style="@style/Settings.TipGives"
                         android:text="@string/tip_erase_gives" />
                 </LinearLayout>
+
+                <LinearLayout
+                    style="@style/Settings.CardInfo">
+
+                    <TextView
+                        style="@style/Settings.TipDo"
+                        android:text="@string/tip_pinch" />
+
+                    <TextView
+                        style="@style/Settings.TipGives"
+                        android:text="@string/tip_pinch_gives" />
+                </LinearLayout>
+
+                <LinearLayout
+                    style="@style/Settings.CardInfo">
+
+                    <TextView
+                        style="@style/Settings.TipDo"
+                        android:text="@string/tip_spread" />
+
+                    <TextView
+                        style="@style/Settings.TipGives"
+                        android:text="@string/tip_spread_gives" />
+                </LinearLayout>
             </LinearLayout>
 
             <TextView

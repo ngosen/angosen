@@ -89,4 +89,18 @@ class GeometryTest {
         // q spans [0, 100), w spans [100, 200).
         assertEquals("w", g.keyAt(100f, 50f).key.text)
     }
+
+    @Test
+    fun keysPartFromTheirWholePlacesToTheirHalves() {
+        val page = Layouts.LETTERS
+        val whole = Geometry(page, 1000f, 400f)
+        val halves = Geometry(page, 1000f, 400f, 0f, 300f)
+        assertEquals(halves.keys, whole.parting(halves, 1f))
+        val start = whole.parting(halves, 0f)
+        assertEquals(whole.keys.toSet(), start.toSet())
+        // The middle key stands in both halves, and starts as one.
+        assertEquals(2, start.count { it.key === page.rows[1].keys[4] })
+        val midway = whole.parting(halves, 0.5f)
+        assertEquals((start[0].right + halves.keys[0].right) / 2, midway[0].right, 0.01f)
+    }
 }

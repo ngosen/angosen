@@ -7,6 +7,7 @@ import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
+import android.graphics.RectF
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.RippleDrawable
@@ -22,6 +23,7 @@ import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import io.github.ngosen.keyboard.FloatFit
+import io.github.ngosen.keyboard.Pinch
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -37,7 +39,7 @@ class FloatHost(
     private val listener: Listener,
 ) : ViewGroup(context) {
 
-    interface Listener {
+    interface Listener : Shaping.Listener {
         /** The board was dropped on the screen's bottom edge. */
         fun onDock()
 
@@ -96,6 +98,61 @@ class FloatHost(
     }
 
     private var drag: Drag? = null
+
+    /** Whether the board is being moved by its handle. */
+    val dragging get() = drag != null
+
+    private val shaping = Shaping(this, frame, listener)
+
+    /** Whether two fingers change the board's shape. */
+    var pinches by shaping::pinches
+
+    /** Moves the board to the shape [step] leaves it in. */
+    fun play(step: Pinch.Step) = shaping.play(step)
+
+    /** Settles a change of shape under way. */
+    fun finish() = shaping.finish()
+
+    // A docked board's height, for one that floats to grow toward.
+    private var dockedHeight = 0
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        val taken = shaping.touch(event) {
+            val cancel = MotionEvent.obtain(event).apply { action = MotionEvent.ACTION_CANCEL }
+            super.dispatchTouchEvent(cancel)
+            cancel.recycle()
+        }
+        if (taken) return true
+        val used = super.dispatchTouchEvent(event)
+        if (event.actionMasked == MotionEvent.ACTION_POINTER_DOWN) shaping.landed()
+        return used
+    }
+
+    /** Where a docked board goes on its way to float, under the fingers' [middle] if they carry it; from the window's bottom. */
+    fun floatPlace(middle: Float?): RectF {
+        val area = area()
+        val w = minOf(floatWidth(), area.width).toFloat()
+        val h = FloatFit.rowHeight(w, frame.keyboard.page.rows.size, Float.MAX_VALUE, 0f) * frame.keyboard.page.rows.size + frame.floatExtra
+        val left = ((middle ?: (area.left + spot.x * area.width)) - w / 2).coerceIn(area.left.toFloat(), maxOf(area.left.toFloat(), area.right - w))
+        return RectF(left, -h - margin, left + w, -margin.toFloat())
+    }
+
+    /** Where a floating board goes on its way back to the edge; from the window's bottom. */
+    fun dockPlace(): RectF {
+        val h = if (dockedHeight > 0) dockedHeight.toFloat() else height * if (landscape) 0.5f else 0.36f
+        return RectF(0f, -h, width.toFloat(), 0f)
+    }
+
+    /** The board will float with its middle at [x]. */
+    fun putMiddle(x: Float) {
+        val area = area()
+        if (area.width <= 0) return
+        place = place.copy(x = (x - area.left) / area.width)
+        listener.onMoved(place)
+    }
+
+    private fun floatWidth() =
+        (FloatFit.widthDp(resources.configuration.smallestScreenWidthDp.toFloat()) * density).roundToInt()
 
     init {
         // The board's shadow, and a tool lifted off its bar.
@@ -166,10 +223,9 @@ class FloatHost(
         val h = MeasureSpec.getSize(heightMeasureSpec).takeIf { MeasureSpec.getMode(heightMeasureSpec) != MeasureSpec.UNSPECIFIED }
             ?: resources.displayMetrics.heightPixels
         val free = w - clear.left - clear.right - 2 * margin
-        val wide = (FloatFit.widthDp(resources.configuration.smallestScreenWidthDp.toFloat()) * density).roundToInt()
         frame.keyboard.floatRoom = (h - clear.top - clear.bottom - 2 * margin - frame.floatExtra).toFloat()
         frame.measure(
-            MeasureSpec.makeMeasureSpec(minOf(wide, free).coerceAtLeast(0), exact),
+            MeasureSpec.makeMeasureSpec(minOf(floatWidth(), free).coerceAtLeast(0), exact),
             MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED),
         )
         zone.measure(MeasureSpec.makeMeasureSpec(free.coerceAtLeast(0), exact), MeasureSpec.makeMeasureSpec(zoneHeight, exact))
@@ -179,6 +235,8 @@ class FloatHost(
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         if (!floating) {
             frame.layout(0, 0, r - l, b - t)
+            dockedHeight = frame.height - frame.headroom
+            shaping.show()
             keepGestures(emptyList())
             return
         }
@@ -186,6 +244,7 @@ class FloatHost(
         val left = FloatFit.left(spot, area, frame.measuredWidth)
         val top = FloatFit.top(spot, area, frame.measuredHeight - frame.headroom) - frame.headroom
         frame.layout(left, top, left + frame.measuredWidth, top + frame.measuredHeight)
+        shaping.show()
         zone.layout(area.left, area.bottom - zoneHeight, area.right, area.bottom)
         held.set(left, top + frame.headroom, frame.right, frame.bottom)
         keepGestures(heldRects)

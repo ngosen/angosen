@@ -195,6 +195,46 @@ class Presses(
             swipeStart.close()
         }
 
+    /**
+     * Whether two fingers landing almost together may pinch rather than type; only with [onLift].
+     * The two are then not written until they show which; whoever follows the pinch [cancel]s them.
+     */
+    var pinches = false
+        set(value) {
+            if (!value) settlePair()
+            field = value
+        }
+
+    /**
+     * A finger that landed right after [first], kept back until the two show whether
+     * they type or pinch. The keys do not know it yet: it is played to them if they type.
+     */
+    private class Second(val first: Int, val id: Int, val x: Float, val y: Float, val ms: Long, val pinch: Pinch) {
+        val path = mutableListOf<SwipePoint>()
+        var dx = 0f
+        var dy = 0f
+    }
+
+    private var second: Second? = null
+    private var landedMs = Long.MIN_VALUE / 2
+
+    // Where the last finger to land is, for the pair it may be half of.
+    private var firstX = 0f
+    private var firstY = 0f
+
+    // Its key was felt and heard as the finger landed, not when it is played.
+    private var felt = false
+
+    // How long ago the finger being played landed: its holds count from then.
+    private var late = 0L
+
+    private val pairRested = object : Runnable {
+        override fun run() {
+            val s = second ?: return
+            if (s.pinch.begun && timers.now() - s.ms < Pinch.LONGEST_MS) timers.post(this, Pinch.REST_MS) else endPair()
+        }
+    }
+
     /** The swipe under way, or null. */
     var swipe: Swipe? = null
         private set
@@ -370,6 +410,7 @@ class Presses(
      * waiting for their lift act now. That may switch the page, so find the key afterwards.
      */
     fun landing(onKeys: Boolean = true) {
+        if (onKeys) settlePair()
         // On the trackpad another finger types nothing: on the keys it starts or ends a selection.
         if (tracking) {
             if (onKeys) {
@@ -407,8 +448,87 @@ class Presses(
      */
     fun origin(x: Float, y: Float) {
         letter?.shift(originX - x, originY - y)
+        firstX += originX - x
+        firstY += originY - y
+        second?.let {
+            it.dx += originX - x
+            it.dy += originY - y
+            it.pinch.shift(originX - x, originY - y)
+        }
         originX = x
         originY = y
+    }
+
+    /**
+     * Finger [id] landed on the keys at ([x], [y]), asked before [landing]: true when it may be half
+     * of a pinch and is kept back. The key before it then waits a little longer to act.
+     */
+    fun pair(id: Int, x: Float, y: Float, ms: Long = timers.now()): Boolean {
+        val page = geometry
+        if (!pinches || !onLift || second != null || page == null || down.size != 1) return false
+        if (tracking || altsShown || Layouts.isPad(page.layout) || ms - landedMs > Pinch.TOGETHER_MS) return false
+        val (first, held) = down.entries.single()
+        // These act as they land, or may open or leave a panel over the keys.
+        if (held.key.kind in ACT_ALONE || letter == null && first !in pending) return false
+        val k = page.keyAt(x, y)
+        second = Second(first, id, x, y, ms, Pinch(firstX, firstY, x, y, dp))
+        timers.cancel(showAlternates)
+        timers.cancel(startTracking)
+        timers.post(pairRested, Pinch.REST_MS)
+        out.feel(long = false)
+        out.struck(k)
+        return true
+    }
+
+    /** The two fingers were typing: the first letter goes in, and the second finger lands. */
+    private fun settlePair() {
+        val s = second ?: return
+        stopPair()
+        play(s)
+    }
+
+    private fun stopPair() {
+        second = null
+        timers.cancel(pairRested)
+    }
+
+    private fun play(s: Second) {
+        // The caret moved since the two landed: neither belongs where it is now.
+        val there = letter == null || out.stillThere()
+        landing()
+        if (!there) return
+        felt = true
+        late = (timers.now() - s.ms).coerceAtLeast(0)
+        press(s.id, s.x + s.dx, s.y + s.dy, s.ms)
+        felt = false
+        late = 0
+        for (p in s.path) move(s.id, p.x + s.dx, p.y + s.dy, p.ms)
+    }
+
+    /** Whether two fingers are kept back until they show whether they type. */
+    val pairing get() = second != null
+
+    /** One of the two lifted, or they stopped: two keys, unless they were clearly pinching. */
+    private fun endPair() {
+        val s = second ?: return
+        if (s.pinch.halfway) dropPair() else settlePair()
+    }
+
+    private fun dropPair() {
+        val s = second ?: return
+        stopPair()
+        drop(s.first)
+    }
+
+    /** Finger [id] of the pair is at ([x], [y]). */
+    private fun movePair(s: Second, id: Int, x: Float, y: Float, ms: Long) {
+        when (id) {
+            s.id -> {
+                s.path += SwipePoint(x - s.dx, y - s.dy, ms)
+                s.pinch.second(x, y)
+            }
+            s.first -> s.pinch.first(x, y)
+        }
     }
 
     /** Finger [id] pressed at ([x], [y]) on the page now shown: the key it pressed, or null with no page. */
@@ -424,7 +544,10 @@ class Presses(
             if (!k.key.text[0].isLetterOrDigit()) wordEnded() else if (choice?.byWords != true) learner?.letter(k, x, y)
         }
         down[id] = k
-        out.struck(k)
+        landedMs = ms
+        firstX = x
+        firstY = y
+        if (!felt) out.struck(k)
         // Pointer ids are reused: a new touch never carries on an earlier one's swipe.
         if (spacePointer == id) spacePointer = -1
         // Only a finger on the bar itself swipes: words may take a touch on the row above
@@ -444,13 +567,14 @@ class Presses(
         // A pad shows no bubble to slide by, and a phone field reformats each digit, moving the
         // caret under one still waiting: pads write on landing in both modes.
         if (onLift && k.key.kind == KeyKind.CHAR && !Layouts.isPad(page.layout)) {
-            out.feel(long = false)
+            if (!felt) out.feel(long = false)
             letter = Waiting(id, page.layout, k, choice?.near ?: Touch.NONE, choice?.byWords != true, x, y)
             swipeStart.close()
             drawn = null
             // Across the gap of split keys a path says little of the letters meant.
             if (swipes && onLetters && page.half == 0f && k.key.text[0].isLetter()) {
-                swipeStart.down(k, x, y, ms, ms - letterMs)
+                // Played late, it landed before the letter was written: still in the middle of typing.
+                swipeStart.down(k, x, y, ms, (ms - letterMs).coerceAtLeast(0))
                 drawn = Swipe(page, shift.mode, SwipePoint(x, y, ms))
                 restX = x
                 restY = y
@@ -465,9 +589,17 @@ class Presses(
 
     /** Finger [id] is now at ([x], [y]), as sampled at [ms] on the [timers] clock. */
     fun move(id: Int, x: Float, y: Float, ms: Long = timers.now()) {
+        second?.let {
+            movePair(it, id, x, y, ms)
+            return
+        }
         if (id == trackPointer) {
             track(x, y, ms)
             return
+        }
+        if (down.size == 1 && id in down) {
+            firstX = x
+            firstY = y
         }
         if (id == spacePointer) {
             // Only a finger held still turns the keys into a trackpad; one sliding away is typing on.
@@ -490,6 +622,13 @@ class Presses(
 
     /** Finger [id] lifted at ([x], [y]). */
     fun lift(id: Int, x: Float, y: Float, ms: Long = timers.now()) {
+        second?.let {
+            if (id == it.id || id == it.first) {
+                // The lift may be the first place far enough.
+                movePair(it, id, x, y, ms)
+                endPair()
+            }
+        }
         if (swipeTo(id, x, y, ms)) {
             finishSwipe()
             return
@@ -533,6 +672,7 @@ class Presses(
      * waiting character first: [commit] writes it as it shows now, otherwise it is dropped.
      */
     fun resolve(commit: Boolean) {
+        if (commit) settlePair() else stopPair()
         if (commit) finishSwipe() else dropSwipe()
         val w = letter ?: return
         if (commit) {
@@ -550,6 +690,16 @@ class Presses(
 
     /** The system took finger [id] back (a palm): it writes, swaps, switches and learns nothing. */
     fun drop(id: Int) {
+        second?.let {
+            // A finger off the keys has no say in the pair.
+            if (id != it.id && id != it.first) return
+            stopPair()
+            if (it.id == id) return
+            // The first finger was the palm: the other one still types.
+            drop(id)
+            play(it)
+            return
+        }
         if (id == trackPointer) stopTracking()
         if (id == swipePointer) dropSwipe()
         if (letter?.id == id) letter = null
@@ -583,6 +733,7 @@ class Presses(
     /** The system took the gesture back: nothing held types or acts when it lifts. */
     fun cancel() {
         stopTracking()
+        stopPair()
         dropSwipe()
         letter = null
         closeAlternates()
@@ -600,7 +751,7 @@ class Presses(
     }
 
     private fun act(id: Int, k: PlacedKey, layout: Layout, near: Touch) {
-        out.feel(long = false)
+        if (!felt) out.feel(long = false)
         when (k.key.kind) {
             KeyKind.CHAR -> {
                 val text = shift.apply(k.key.text)
@@ -628,7 +779,7 @@ class Presses(
                 timers.post(repeatBackspace, REPEAT_START_MS)
             }
             KeyKind.SPACE -> {
-                timers.post(startTracking, TRACKPAD_HOLD_MS)
+                timers.post(startTracking, (TRACKPAD_HOLD_MS - late).coerceAtLeast(0))
                 pending += id
             }
             KeyKind.ENTER -> {
@@ -656,7 +807,7 @@ class Presses(
         alts = offered
         altKey = k
         altPointer = id
-        timers.post(showAlternates, holdMs)
+        timers.post(showAlternates, (holdMs - late).coerceAtLeast(0))
     }
 
     /** The waiting character's finger is at ([x], [y]): past the slop it takes the character under it. */
@@ -908,6 +1059,8 @@ class Presses(
     }
 
     private companion object {
+        val ACT_ALONE = setOf(KeyKind.BACKSPACE, KeyKind.ENTER, KeyKind.TAB, KeyKind.EMOJI)
+
         const val REPEAT_START_MS = 400L
         const val REPEAT_MS = 50L
 
