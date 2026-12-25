@@ -1511,8 +1511,8 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         userTyped()
         keyAfterSpeech("")
         composer.endWord()
-        // As a key, not text: a form moves to its next field, and an editor puts in a tab.
-        sendDownUpKeyEvents(KeyEvent.KEYCODE_TAB)
+        // A key moves a form to its next field, and it would leave a note as well: that takes text.
+        if (multiLine()) currentInputConnection?.commitText("\t", 1) else sendDownUpKeyEvents(KeyEvent.KEYCODE_TAB)
     }
 
     override fun onEnterHeld(): Boolean {

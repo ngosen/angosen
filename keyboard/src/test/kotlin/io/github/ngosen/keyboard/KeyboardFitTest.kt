@@ -182,11 +182,12 @@ class KeyboardFitTest {
 
     @Test
     fun aTabletIsKnownUprightToo() {
-        assertTrue(KeyboardFit.isTablet(800, 1280, 800))
-        // Its height leaves out the system's bars before Android 15.
-        assertTrue(KeyboardFit.isTablet(601, 935, 601))
-        assertFalse(KeyboardFit.isTablet(701, 841, 701))
-        assertFalse(KeyboardFit.isTablet(841, 701, 701))
-        assertFalse(KeyboardFit.isTablet(411, 1000, 411))
+        assertTrue(KeyboardFit.isTablet(800, 1280, 800, withoutBars = false))
+        assertTrue(KeyboardFit.isTablet(601, 935, 601, withoutBars = true))
+        // Just too narrow once turned sideways: the keyboard takes a phone's width there.
+        assertFalse(KeyboardFit.isTablet(700, 930, 700, withoutBars = false))
+        assertFalse(KeyboardFit.isTablet(701, 841, 701, withoutBars = true))
+        assertFalse(KeyboardFit.isTablet(841, 701, 701, withoutBars = true))
+        assertFalse(KeyboardFit.isTablet(411, 1000, 411, withoutBars = false))
     }
 }
