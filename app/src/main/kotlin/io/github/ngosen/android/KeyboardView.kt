@@ -77,6 +77,9 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         /** A character began to wait for its finger (the lift mode): note where it would go. */
         fun onWaitStarted() = Unit
 
+        /** Whether the word the last key ended was fixed as a slip. */
+        fun slipFixed(): Boolean = false
+
         /** Whether the waiting character may still be written where it was typed. */
         fun waitingStillThere(): Boolean = true
 
@@ -273,6 +276,8 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         override fun learned() = onLearned()
 
         override fun waitStarted() = listener.onWaitStarted()
+
+        override fun slipFixed() = listener.slipFixed()
 
         override fun stillThere() = listener.waitingStillThere()
 

@@ -3396,6 +3396,16 @@ class ComposerTest {
     }
 
     @Test
+    fun onlyAFixOfTheLettersMeansKeysWereMissed() {
+        fun moved(typed: String, made: String) = Composer.Fix(typed, made, " ", "", "").movedKeys
+        assertTrue(moved("cqc", "các"))
+        assertTrue(moved("phmi", "phim"))
+        assertFalse(moved("Toi", "Tôi"))
+        assertFalse(moved("di", "đi"))
+        assertFalse(moved("lổi", "lỗi"))
+    }
+
+    @Test
     fun aWordEndedByAMarkComesBackWithTheMark() {
         val f = FakeField("anh ")
         val e = FakeEngine()

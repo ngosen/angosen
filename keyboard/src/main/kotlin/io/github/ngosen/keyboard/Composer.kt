@@ -347,7 +347,10 @@ class Composer(
      * The field ended with [old] before the change and ends with [new] after it, both with [key],
      * the key that ended the word.
      */
-    class Fix(val typed: String, val made: String, internal val key: String, internal val old: String, internal val new: String)
+    class Fix(val typed: String, val made: String, internal val key: String, internal val old: String, internal val new: String) {
+        /** Whether other letters were meant than those touched, not only marks added to them. */
+        val movedKeys get() = EmojiList.fold(typed) != EmojiList.fold(made)
+    }
 
     /** The change the last key made, while Backspace or [takeBack] may still undo it. */
     var fix: Fix? = null

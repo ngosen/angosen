@@ -85,6 +85,9 @@ class Presses(
         /** [k] lifted; [held] while another finger is still on it. */
         fun lifted(k: PlacedKey, held: Boolean)
 
+        /** Whether the word the last key ended was fixed as a slip: its touches missed their keys. */
+        fun slipFixed(): Boolean = false
+
         /** The letter before the caret, asked when a hold opens the alternates; null for none. */
         fun letterBefore(): Char? = null
 
@@ -767,10 +770,11 @@ class Presses(
         if (altPointer == w.id) closeAlternates()
         // The caret moved or the field changed since the finger landed: the character belongs nowhere now.
         if (!out.stillThere()) return
+        val ends = w.layout === letters && !(alt ?: k.key.text)[0].isLetterOrDigit()
         if (w.layout === letters) {
             val page = geometry
             when {
-                !(alt ?: k.key.text)[0].isLetterOrDigit() -> wordEnded()
+                ends -> Unit
                 // An alternate is a correction, as a swap is when letters write on landing.
                 alt != null -> learner?.swapped()
                 // A finger that crossed into another key since choosing this one may not have meant it.
@@ -779,6 +783,8 @@ class Presses(
         }
         if (k.key.text[0].isLetter()) letterMs = timers.now()
         typed(alt ?: shift.apply(k.key.text), if (alt != null) Touch.NONE else w.near)
+        // Only once the mark is typed is it known whether the word was fixed.
+        if (ends) wordEnded()
         shift.consumed()
     }
 
@@ -883,6 +889,8 @@ class Presses(
     }
 
     private fun wordEnded() {
+        // Learned, a slip would pull its key toward the one meant and make the next slip likelier.
+        if (out.slipFixed()) learner?.corrected()
         if (learner?.wordEnded() == true) out.learned()
     }
 

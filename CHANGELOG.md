@@ -5,6 +5,7 @@
 - Swipe typing is no longer labelled experimental; it stays off by default.
 - The keyboard learns where your fingers land separately when held sideways, and on tablets and
   unfolded phones.
+- A word fixed as a typo no longer teaches the keyboard where its keys are touched.
 - "Quên thói quen chạm" makes the keyboard forget where your fingers land.
 - A backup file now carries where your fingers land. Version 0.9.0 cannot open files saved by
   this version. The copy Android keeps does not carry it.
