@@ -5,8 +5,12 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** A field whose caret is always at the end of its text. */
+/** A field whose caret is always at the end of [text], before [after]. */
 private class EndField(var text: String = "") : Field {
+    /** Text after the caret, which edits leave alone. */
+    var after = ""
+
+    override fun textAfterCursor(length: Int): CharSequence = after.take(length)
     override fun beforeCaret(length: Int) = BeforeCaret(text.length, text.takeLast(length))
     override fun textBeforeCursor(length: Int): CharSequence = text.takeLast(length)
     override fun replace(delete: Int, text: String) {
@@ -151,6 +155,30 @@ class ComposerSwipeTest {
         c.text(" ")
         assertTrue(c.swipe(swipe()))
         assertEquals("ngosen.org/ tôi", f.text)
+    }
+
+    @Test
+    fun aSwipeInsideAnAddressLeavesItAlone() {
+        val (c, f, _) = setup("tôi")
+        c.address = true
+        f.text = "ngo"
+        f.after = "sen.org"
+        c.start(f.text.length, true)
+        assertFalse(c.swipe(swipe()))
+        assertEquals("ngo", f.text)
+    }
+
+    @Test
+    fun aSwipeSeesACaretMovedIntoAnAddressBeforeItIsReported() {
+        val (c, f, _) = setup("tôi")
+        c.address = true
+        f.text = "ngosen.org"
+        c.start(f.text.length, true)
+        c.text(" ")
+        f.text = "ngosen.o"
+        f.after = "rg "
+        assertFalse(c.swipe(swipe()))
+        assertEquals("ngosen.o", f.text)
     }
 
     @Test

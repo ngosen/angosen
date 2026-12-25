@@ -708,7 +708,7 @@ class Composer(
         slipFixed = false
         if (!vietnamese) return false
         // The Space a swipe adds would break an address; a search in the same field takes words.
-        if (address && (inAddress ?: readAddress()) != false) return false
+        if (address && caretInAddress()) return false
         if (needsSync) sync()
         val before = beforeCaret(1)?.text ?: field.textBeforeCursor(1)?.toString() ?: ""
         var casing = swipe.shift
@@ -1412,6 +1412,14 @@ class Composer(
             tokenMixed = false
         }
         return token.any { it in ADDRESS_MARKS }
+    }
+
+    /** Whether the editor's caret is in or after an address now, wherever it was last reported. */
+    private fun caretInAddress(): Boolean {
+        val before = beforeCaret(ADDRESS_LOOKBACK)?.text ?: return inAddress != false
+        val after = field.textAfterCursor(ADDRESS_LOOKBACK) ?: ""
+        return (before.takeLastWhile { !it.isWhitespace() } + after.takeWhile { !it.isWhitespace() })
+            .any { it in ADDRESS_MARKS }
     }
 
     /**
