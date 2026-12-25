@@ -2,10 +2,16 @@
 
 ## Unreleased
 
-- Space and punctuation go through the shared typing core, which keeps typing from one word to
-  the next: a stray key typed after a word is dropped at Space (`dduowcjd` gives "được"), and
-  Backspace right after brings the word back as it was. Enter puts a tone typed after the final
-  consonant onto the vowel.
+## 0.9.0 - 2026-12-25
 
-- Project scaffold: an input method that can be enabled and selected, a setup screen,
-  and CI that lints and builds a debug APK.
+First public release.
+
+- Telex and VNI input, with a number row in VNI.
+- Word suggestions, typo correction, and optional automatic diacritics.
+- Built-in and custom typing shortcuts.
+- Learns words you type and lets you add your own words.
+- File backup and restore for settings, shortcuts, custom themes, and optionally learned words.
+- One-handed, floating, and split keyboard layouts.
+- Clipboard history and emoji search in Vietnamese.
+- Light and dark modes, ceramic glaze themes, and custom photo backgrounds.
+- Experimental swipe typing, off by default.
