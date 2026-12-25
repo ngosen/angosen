@@ -18,14 +18,16 @@ class Shift {
 
     /** Called when [mode] changes. */
     var onChange: ((Mode) -> Unit)? = null
-    private var lastTapMs = Long.MIN_VALUE
+
+    /** When Shift was last tapped, null when a tap now cannot be the second of two. */
+    private var lastTapMs: Long? = null
 
     val active: Boolean get() = mode != Mode.OFF
 
     fun tap(nowMs: Long) {
         mode = when (mode) {
             Mode.OFF -> Mode.ONCE
-            Mode.ONCE -> if (nowMs - lastTapMs <= DOUBLE_TAP_MS) Mode.LOCKED else Mode.OFF
+            Mode.ONCE -> if (lastTapMs?.let { nowMs - it <= DOUBLE_TAP_MS } == true) Mode.LOCKED else Mode.OFF
             Mode.LOCKED -> Mode.OFF
         }
         lastTapMs = nowMs
@@ -34,7 +36,7 @@ class Shift {
     /** The Caps Lock key: locks at once, or releases. */
     fun toggleLock() {
         mode = if (mode == Mode.LOCKED) Mode.OFF else Mode.LOCKED
-        lastTapMs = Long.MIN_VALUE
+        lastTapMs = null
     }
 
     /** A letter was typed: a one-shot shift is used up. */

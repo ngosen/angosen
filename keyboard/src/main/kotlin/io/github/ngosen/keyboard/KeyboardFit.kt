@@ -139,6 +139,13 @@ object KeyboardFit {
     fun tabletSideways(widthDp: Int, smallestDp: Int, landscape: Boolean): Boolean =
         landscape && smallestDp >= SPLIT_MIN_DP && widthDp >= TABLET_MIN_DP
 
+    /** Whether a screen is such a tablet's whichever way it is held, for the settings of that way. */
+    fun isTablet(widthDp: Int, heightDp: Int, smallestDp: Int): Boolean =
+        tabletSideways(maxOf(widthDp, heightDp + BARS_DP), smallestDp, landscape = true)
+
+    /** The status and navigation bars, which older Android leaves out of a screen's height. */
+    private const val BARS_DP = 72
+
     /** The width of one half in a key area [area] px wide, where [dp] px make a dp. */
     fun splitHalf(area: Float, dp: Float): Float =
         SPLIT_KEYS * minOf(SPLIT_KEY_DP * dp, area / (2 * SPLIT_KEYS + SPLIT_MIN_GAP_KEYS))

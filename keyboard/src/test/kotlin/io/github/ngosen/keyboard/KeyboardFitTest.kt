@@ -179,4 +179,14 @@ class KeyboardFitTest {
         assertSides(128f, 128f, KeyboardFit.sides(1280f, 86f, true, tabletShare = SidewaysWidth.NARROW.tabletShare))
         assertEquals(SidewaysWidth.NARROW, SidewaysWidth.fromId(null))
     }
+
+    @Test
+    fun aTabletIsKnownUprightToo() {
+        assertTrue(KeyboardFit.isTablet(800, 1280, 800))
+        // Its height leaves out the system's bars before Android 15.
+        assertTrue(KeyboardFit.isTablet(601, 935, 601))
+        assertFalse(KeyboardFit.isTablet(701, 841, 701))
+        assertFalse(KeyboardFit.isTablet(841, 701, 701))
+        assertFalse(KeyboardFit.isTablet(411, 1000, 411))
+    }
 }

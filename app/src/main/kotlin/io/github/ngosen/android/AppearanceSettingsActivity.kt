@@ -661,7 +661,7 @@ internal class AppearanceSettingsActivity : SettingsPage(), KeyboardView.Listene
 
     /** The five sideways widths, as the key height's cells; the narrowest is the default, on a tablet the widest. */
     private fun widthChoices() {
-        val tablet = resources.tabletSideways()
+        val tablet = resources.isTablet()
         stackWhenLarge(R.id.group_width)
         val cells = mapOf(
             SidewaysWidth.NARROW to (R.id.width_narrow to R.string.width_narrow),

@@ -69,4 +69,18 @@ class ShiftTest {
         s.toggleLock()
         assertEquals(Shift.Mode.OFF, s.mode)
     }
+
+    @Test
+    fun oneTapAfterTheCapsLockKeyIsNotADoubleTap() {
+        val s = Shift()
+        s.toggleLock()
+        s.toggleLock()
+        s.tap(5000)
+        assertEquals(Shift.Mode.ONCE, s.mode)
+        s.toggleLock()
+        s.toggleLock()
+        s.autoCapitalize(true)
+        s.tap(6000)
+        assertEquals(Shift.Mode.OFF, s.mode)
+    }
 }
