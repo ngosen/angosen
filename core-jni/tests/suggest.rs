@@ -325,3 +325,16 @@ fn honor_is_typed_in_telex() {
         assert_eq!(field, made, "{keys}");
     }
 }
+
+#[test]
+fn a_word_kept_as_english_offers_its_syllable_to_tap() {
+    for (keys, syllable) in [("is", "í"), ("now", "nơ")] {
+        let mut w = suggesting();
+        let mut field = String::new();
+        type_keys(&mut w, &mut field, keys);
+        assert_eq!(field, keys);
+        assert_eq!(w.suggestions().first().map(String::as_str), Some(syllable));
+        assert!(w.pick(0));
+        assert_eq!(w.take_commit(), format!("{syllable} "));
+    }
+}
