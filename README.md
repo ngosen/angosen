@@ -10,7 +10,7 @@
 ![Android](https://img.shields.io/badge/Android-8%2B-1f6e5c)
 ![Trạng thái](https://img.shields.io/badge/tr%E1%BA%A1ng%20th%C3%A1i-%C4%91ang%20th%E1%BB%AD%20nghi%E1%BB%87m-c9a96e)
 
-[Tính năng](#tinh-nang) · [Riêng tư](#rieng-tu) · [Tự build](#tu-build) · [Báo lỗi](#bao-loi)
+[Tính năng](#tinh-nang) · [Riêng tư](#rieng-tu) · [Tải và cài đặt](#tai-va-cai-dat) · [Tự build](#tu-build) · [Báo lỗi](#bao-loi)
 
 </div>
 
@@ -18,7 +18,7 @@
 
 Ngó Sen cho Android dùng chung lõi gõ với [Ngó Sen trên Linux](https://github.com/ngosen/ngosen). Bàn phím chạy trên Android 8 trở lên.
 
-Dự án đang trong giai đoạn thử nghiệm, chưa có bản phát hành và chưa có trên Google Play. Muốn dùng lúc này, bạn cần tự build từ mã nguồn.
+Dự án đang trong giai đoạn thử nghiệm. Bản APK có trên GitHub. Ngó Sen chưa có trên Google Play.
 
 <table>
   <tr>
@@ -43,6 +43,7 @@ Dự án đang trong giai đoạn thử nghiệm, chưa có bản phát hành v�
 
 - [✨ Tính năng nổi bật](#tinh-nang)
 - [🔒 Riêng tư](#rieng-tu)
+- [📥 Tải và cài đặt](#tai-va-cai-dat)
 - [📦 Tự build](#tu-build)
 - [🔍 Báo lỗi](#bao-loi)
 - [🗺️ Dự định](#du-dinh)
@@ -96,6 +97,18 @@ Google đảm nhiệm việc nhận dạng giọng nói. Có hai cách dùng.
 - **Bàn phím giọng nói của Google.** Cách này có thể dùng mạng và không cần cấp quyền micro cho Ngó Sen.
 
 Ngó Sen không lưu giọng nói và không học từ những chữ đã nói.
+
+<a id="tai-va-cai-dat"></a>
+
+## 📥 Tải và cài đặt
+
+1. Tải tệp APK từ [bản phát hành mới nhất trên GitHub](https://github.com/ngosen/angosen/releases/latest) về điện thoại rồi mở tệp.
+2. Nếu Android hỏi, cho phép trình duyệt hoặc trình quản lý tệp cài ứng dụng. Play Protect có thể cảnh báo vì ứng dụng được cài ngoài Google Play.
+3. Mở Ngó Sen, bấm **Mở danh sách bàn phím** rồi bật Ngó Sen. Quay lại, bấm **Chọn bàn phím** và chọn Ngó Sen.
+
+Khi bật, Android sẽ cảnh báo bàn phím có thể thu thập chữ bạn gõ. Đây là cảnh báo chung cho mọi bàn phím cài thêm. Ngó Sen không xin quyền mạng.
+
+Ngó Sen không tự cập nhật. Khi có bản mới, tải tệp APK mới rồi cài đè lên bản đang dùng.
 
 <a id="tu-build"></a>
 
@@ -187,4 +200,4 @@ Ngó Sen is a Vietnamese keyboard for Android 8 and later.
 
 It shares its typing core with [Ngó Sen for Linux](https://github.com/ngosen/ngosen) and supports Telex, VNI, word suggestions, typo correction, custom themes and experimental swipe typing.
 
-The project is under active development. Under the [PolyForm Noncommercial License 1.0.0](LICENSE) and [NOTICE.md](NOTICE.md), anyone can use the app for free, including at work, and can view, modify, and share the source for noncommercial purposes. Selling the app or its code, or including either in a commercial product or service, requires prior written permission from the copyright holder. There are no releases or Google Play listing yet. Build instructions are available [above](#tu-build).
+The project is under active development. Under the [PolyForm Noncommercial License 1.0.0](LICENSE) and [NOTICE.md](NOTICE.md), anyone can use the app for free, including at work, and can view, modify, and share the source for noncommercial purposes. Selling the app or its code, or including either in a commercial product or service, requires prior written permission from the copyright holder. The trial APK is available on [GitHub](https://github.com/ngosen/angosen/releases/latest). Ngó Sen is not yet on Google Play. Build instructions are available [above](#tu-build).
