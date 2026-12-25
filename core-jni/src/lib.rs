@@ -8,8 +8,9 @@
 pub mod crash;
 pub mod learned;
 pub mod store;
-pub mod swipe;
 pub mod word;
+/// The swipe decoder, which the core holds for every touch keyboard.
+pub use ngosen_bamboo::swipe;
 
 use jni_sys::{
     JNIEnv, jboolean, jbyteArray, jclass, jdouble, jdoubleArray, jfloatArray, jint, jintArray, jlong,
