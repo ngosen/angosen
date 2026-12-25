@@ -40,8 +40,14 @@ object KeyVoice {
         return (ROWS.size - (layout.rows.size - 1 - row)).coerceIn(0, ROWS.size - 1)
     }
 
-    /** The loudness a slider at [percent] stands for: the ear hears it by ratios, not steps. */
-    fun loudness(percent: Int): Float = (percent.coerceIn(0, 100) / 100f).let { it * it }
+    /**
+     * The loudness of [set] with the slider at [percent]: the ear hears it by ratios, not steps. Our
+     * files are some 10 dB louder than Android's key sounds, tiring in long typing at their full.
+     */
+    fun loudness(percent: Int, set: SoundSet): Float =
+        (percent.coerceIn(0, 100) / 100f).let { it * it } * if (set == SoundSet.PHONE) 1f else FILES_AT_FULL
+
+    private const val FILES_AT_FULL = 0.2f
 
     private val ROWS = arrayOf(Clip.ROW0, Clip.ROW1, Clip.ROW2, Clip.ROW3, Clip.ROW4)
 }

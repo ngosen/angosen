@@ -36,7 +36,7 @@ internal class KeySounds(private val context: Context) {
     /** Plays [wanted] at [percent] of full volume from now on; null turns the sounds off. */
     fun use(wanted: SoundSet?, percent: Int, plain: Boolean = false) {
         this.plain = plain
-        loudness = KeyVoice.loudness(percent)
+        loudness = wanted?.let { KeyVoice.loudness(percent, it) } ?: 0f
         if (wanted == set) return
         set = wanted
         if (wanted == null) {

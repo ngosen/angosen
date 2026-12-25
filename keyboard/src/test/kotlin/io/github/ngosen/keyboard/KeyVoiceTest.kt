@@ -35,9 +35,17 @@ class KeyVoiceTest {
 
     @Test
     fun loudnessRunsFromSilenceToFull() {
-        assertEquals(0f, KeyVoice.loudness(0), 0f)
-        assertEquals(0.25f, KeyVoice.loudness(50), 1e-6f)
-        assertEquals(1f, KeyVoice.loudness(130), 0f)
+        assertEquals(0f, KeyVoice.loudness(0, SoundSet.PHONE), 0f)
+        assertEquals(0.25f, KeyVoice.loudness(50, SoundSet.PHONE), 1e-6f)
+        assertEquals(1f, KeyVoice.loudness(130, SoundSet.PHONE), 0f)
+    }
+
+    @Test
+    fun ourSoundsStaySofterThanTheirFilesAtFull() {
+        for (set in SoundSet.entries - SoundSet.PHONE) {
+            assertEquals(set.name, 0.2f, KeyVoice.loudness(100, set), 1e-6f)
+            assertEquals(set.name, 0.05f, KeyVoice.loudness(50, set), 1e-6f)
+        }
     }
 
     @Test
