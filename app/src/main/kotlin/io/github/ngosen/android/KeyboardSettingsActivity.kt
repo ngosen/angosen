@@ -1,0 +1,239 @@
+package io.github.ngosen.android
+
+import android.content.ActivityNotFoundException
+import android.database.ContentObserver
+import android.media.AudioManager
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.provider.Settings
+import android.view.View
+import android.widget.SeekBar
+import android.widget.TextView
+import io.github.ngosen.keyboard.HoldTime
+import io.github.ngosen.keyboard.KeyKind
+import io.github.ngosen.keyboard.Layouts
+import io.github.ngosen.keyboard.SoundSet
+import io.github.ngosen.keyboard.Vibration
+
+/** What a key does when touched: vibration, sound, and what holding it gives. */
+internal class KeyboardSettingsActivity : SettingsPage() {
+    private var showLevel = {}
+    private var showSounds = {}
+    private val sounds by lazy { KeySounds(this) }
+
+    // The sample's keys still to be played.
+    private val sample = Handler(Looper.getMainLooper())
+
+    // The phone's volume may be turned while this page is open.
+    private val volume = object : ContentObserver(sample) {
+        override fun onChange(selfChange: Boolean) = showSounds()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        contentResolver.registerContentObserver(Settings.System.CONTENT_URI, true, volume)
+    }
+
+    /** The phone's keyboard vibration may have changed meanwhile. */
+    override fun onResume() {
+        super.onResume()
+        showLevel()
+        showSounds()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        contentResolver.unregisterContentObserver(volume)
+        quiet()
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // The try field stays in view above the settings, so a change shows while the keyboard is up.
+        page(R.layout.activity_keyboard_settings, pinHeader = roomToPin())
+        markHeadings(R.id.hold_heading)
+
+        showLevel = vibrateLevel()
+        bindSwitch(R.id.row_hold_symbols, R.id.switch_hold_symbols, prefs.holdSymbols) { prefs.holdSymbols = it }
+        holdTime()
+        bindSwitch(R.id.row_vibrate, R.id.switch_vibrate, prefs.vibrate) {
+            prefs.vibrate = it
+            showLevel()
+        }
+        // The volume buttons change what the sliders here are heard through.
+        volumeControlStream = AudioManager.STREAM_SYSTEM
+        showSounds = keySounds()
+        bindSwitch(R.id.row_key_sounds, R.id.switch_key_sounds, prefs.keySounds) {
+            prefs.keySounds = it
+            if (!it) quiet()
+            showSounds()
+        }
+    }
+
+    /**
+     * The strength slider, shown while vibration is on, or the way to the phone's own page where
+     * that decides; returns how to show or hide them again.
+     */
+    private fun vibrateLevel(): () -> Unit {
+        val group = findViewById<View>(R.id.group_vibrate_level)
+        val value = findViewById<TextView>(R.id.vibrate_level_value)
+        val seek = findViewById<SeekBar>(R.id.vibrate_level_seek)
+        val names = resources.getStringArray(R.array.vibrate_levels)
+        seek.isSaveEnabled = false
+        seek.max = Vibration.STRONGEST
+        fun show(level: Int) {
+            value.text = names[level]
+            showValue(seek, value.text, Vibration.SYSTEM, 1)
+        }
+        fun set(level: Int) {
+            prefs.vibrateLevel = level
+            KeyFeel.level = level
+            seek.progress = level
+            show(level)
+            // Each step vibrates as a key will, so the user feels what they chose.
+            KeyFeel.tap(seek)
+        }
+        seek.progress = prefs.vibrateLevel
+        show(prefs.vibrateLevel)
+        seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
+                if (fromUser) set(progress)
+            }
+
+            override fun onStartTrackingTouch(bar: SeekBar) = Unit
+
+            override fun onStopTrackingTouch(bar: SeekBar) = Unit
+        })
+        findViewById<View>(R.id.vibrate_level_reset).setOnClickListener { set(Vibration.SYSTEM) }
+        val phonePage = KeyFeel.phonePage(this)
+        val phoneRow = findViewById<View>(R.id.row_vibrate_phone)
+        phoneRow.setOnClickListener {
+            try {
+                phonePage?.let(::startActivity)
+            } catch (_: ActivityNotFoundException) {
+            } catch (_: SecurityException) {
+            }
+        }
+        return {
+            fun shown(on: Boolean) = if (on && prefs.vibrate) View.VISIBLE else View.GONE
+            group.visibility = shown(phonePage == null)
+            phoneRow.visibility = shown(phonePage != null)
+            val vibrates = KeyFeel.phoneVibrates(this)
+            findViewById<TextView>(R.id.vibrate_phone_status)
+                .setText(if (vibrates) R.string.vibrate_phone_on else R.string.vibrate_phone_off)
+            findViewById<TextView>(R.id.vibrate_level_summary)
+                .setText(if (vibrates) R.string.vibrate_level_summary else R.string.vibrate_level_off)
+        }.also { it() }
+    }
+
+    /** How long a key is held for its other characters; the try field above feels each step. */
+    private fun holdTime() {
+        val value = findViewById<TextView>(R.id.hold_value)
+        val seek = findViewById<SeekBar>(R.id.hold_seek)
+        seek.isSaveEnabled = false
+        seek.max = (HoldTime.MAX_MS - HoldTime.MIN_MS) / HoldTime.STEP_MS
+        fun show() {
+            value.text = holdSaid()
+            showValue(seek, value.text, HoldTime.MIN_MS, HoldTime.STEP_MS)
+        }
+        fun set(ms: Int) {
+            prefs.holdMs = ms
+            show()
+            applyToKeyboard()
+        }
+        fun place() {
+            seek.progress = (prefs.holdMs - HoldTime.MIN_MS) / HoldTime.STEP_MS
+        }
+        place()
+        show()
+        seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
+                if (fromUser) set(HoldTime.MIN_MS + progress * HoldTime.STEP_MS)
+            }
+
+            override fun onStartTrackingTouch(bar: SeekBar) = Unit
+
+            override fun onStopTrackingTouch(bar: SeekBar) = Unit
+        })
+        findViewById<View>(R.id.hold_reset).setOnClickListener {
+            set(HoldTime.DEFAULT_MS)
+            place()
+        }
+    }
+
+    /** Which sound and how loud, shown while the sounds are on; returns how to show or hide them again. */
+    private fun keySounds(): () -> Unit {
+        // The set loads as it is chosen: heard a moment later it is whole.
+        fun hear() {
+            sounds.use(prefs.keySound, prefs.keySoundVolume)
+            sample.removeCallbacksAndMessages(SAMPLE)
+            playSample()
+        }
+        radioRows(
+            mapOf(
+                SoundSet.PHONE to (R.id.row_sound_phone to R.id.radio_sound_phone),
+                SoundSet.CREAM to (R.id.row_sound_cream to R.id.radio_sound_cream),
+                SoundSet.HOLY_PANDA to (R.id.row_sound_holy_panda to R.id.radio_sound_holy_panda),
+                SoundSet.ALPACA to (R.id.row_sound_alpaca to R.id.radio_sound_alpaca),
+                SoundSet.TOPRE to (R.id.row_sound_topre to R.id.radio_sound_topre),
+            ),
+            prefs.keySound,
+        ) {
+            prefs.keySound = it
+            hear()
+        }
+        val value = findViewById<TextView>(R.id.key_sound_volume_value)
+        val seek = findViewById<SeekBar>(R.id.key_sound_volume_seek)
+        seek.isSaveEnabled = false
+        seek.max = (100 - VOLUME_STEP) / VOLUME_STEP
+        fun show() {
+            value.text = getString(R.string.percent, prefs.keySoundVolume)
+            showValue(seek, value.text, VOLUME_STEP, VOLUME_STEP)
+        }
+        seek.progress = prefs.keySoundVolume / VOLUME_STEP - 1
+        show()
+        seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
+                if (!fromUser) return
+                prefs.keySoundVolume = (progress + 1) * VOLUME_STEP
+                show()
+                hear()
+                applyToKeyboard()
+            }
+
+            override fun onStartTrackingTouch(bar: SeekBar) = Unit
+
+            override fun onStopTrackingTouch(bar: SeekBar) = Unit
+        })
+        return {
+            findViewById<View>(R.id.group_key_sounds).visibility = if (prefs.keySounds) View.VISIBLE else View.GONE
+            val silent = prefs.keySounds && KeySounds.phoneSilent(this)
+            findViewById<TextView>(R.id.key_sounds_summary)
+                .setText(if (silent) R.string.key_sounds_silent else R.string.key_sounds_summary)
+        }.also { it() }
+    }
+
+    private fun quiet() {
+        sample.removeCallbacksAndMessages(SAMPLE)
+        sounds.close()
+    }
+
+    /** A few keys as a hand would type them. */
+    private fun playSample() {
+        val keys = Layouts.LETTERS.rows.flatMap { it.keys }
+        val typed = "ngosen".map { c -> keys.first { it.text == "$c" } } + keys.first { it.kind == KeyKind.SPACE }
+        typed.forEachIndexed { i, key ->
+            val at = SystemClock.uptimeMillis() + SAMPLE_DELAY_MS + i * SAMPLE_GAP_MS
+            sample.postAtTime({ sounds.down(key, Layouts.LETTERS) }, SAMPLE, at)
+        }
+    }
+
+    private companion object {
+        val SAMPLE = Any()
+        const val VOLUME_STEP = 5
+        const val SAMPLE_DELAY_MS = 250L
+        const val SAMPLE_GAP_MS = 150L
+    }
+}

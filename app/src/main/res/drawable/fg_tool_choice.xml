@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A tick in the corner of a tool that is in the bar. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true">
+        <layer-list>
+            <item
+                android:width="16dp"
+                android:height="16dp"
+                android:drawable="@drawable/ic_check"
+                android:end="6dp"
+                android:gravity="top|end"
+                android:top="6dp" />
+        </layer-list>
+    </item>
+</selector>

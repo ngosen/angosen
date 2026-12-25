@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The words to swipe over the page's own keys, which stay at the bottom while the rest scrolls. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="8dp">
+
+        <ImageButton
+            android:id="@+id/back"
+            style="@style/Settings.Back"
+            android:contentDescription="@string/page_back" />
+
+        <TextView
+            android:id="@+id/title"
+            style="@style/Settings.PageTitle"
+            android:text="@string/swipe_practice" />
+    </LinearLayout>
+
+    <ScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="16dp">
+
+            <LinearLayout
+                style="@style/Settings.Card"
+                android:layout_marginTop="8dp"
+                android:padding="16dp"
+                android:showDividers="none">
+
+                <TextView
+                    android:id="@+id/progress"
+                    style="@style/Settings.RowSummary"
+                    android:layout_marginTop="0dp" />
+
+                <TextView
+                    android:id="@+id/sentence"
+                    style="@style/Settings.RowTitle"
+                    android:layout_marginTop="4dp"
+                    android:textSize="24sp" />
+
+                <TextView
+                    android:id="@+id/hint"
+                    style="@style/Settings.RowSummary"
+                    android:layout_marginTop="8dp"
+                    android:accessibilityLiveRegion="polite"
+                    android:minLines="2" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/strokes_heading"
+                style="@style/Settings.Section"
+                android:text="@string/section_strokes" />
+
+            <LinearLayout style="@style/Settings.Card">
+
+                <LinearLayout
+                    android:id="@+id/row_save"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/swipe_save" />
+
+                        <TextView
+                            style="@style/Settings.RowSummary"
+                            android:text="@string/swipe_save_summary" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/switch_save"
+                        style="@style/Settings.RowControl"
+                        android:layout_marginStart="16dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/row_export_strokes"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/swipe_export" />
+
+                        <TextView
+                            android:id="@+id/strokes_count"
+                            style="@style/Settings.RowSummary" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/row_clear_strokes"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/swipe_clear" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/row_restart"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/swipe_restart" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/strokes_note"
+                style="@style/Settings.Note"
+                android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
+
+    <FrameLayout
+        android:id="@+id/keys"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+</LinearLayout>

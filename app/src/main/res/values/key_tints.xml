@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/key-colours.py. -->
+<resources>
+    <attr name="keyboard_bg" format="color|reference" />
+    <attr name="key" format="color|reference" />
+    <attr name="key_mod" format="color|reference" />
+    <attr name="key_pressed" format="color|reference" />
+    <attr name="key_text" format="color|reference" />
+    <attr name="keyboard_bg_glass" format="color|reference" />
+    <attr name="key_glass" format="color|reference" />
+    <attr name="key_mod_glass" format="color|reference" />
+    <attr name="bar_icon" format="color|reference" />
+    <attr name="key_hint" format="color|reference" />
+    <attr name="key_action" format="color|reference" />
+    <attr name="key_action_pressed" format="color|reference" />
+    <attr name="on_key_action" format="color|reference" />
+    <attr name="key_shift_on" format="color|reference" />
+    <attr name="on_key_shift_on" format="color|reference" />
+    <attr name="key_mark" format="color|reference" />
+    <attr name="take_back" format="color|reference" />
+    <attr name="take_back_pressed" format="color|reference" />
+    <attr name="on_take_back" format="color|reference" />
+    <attr name="take_back_icon" format="color|reference" />
+    <attr name="snack_action" format="color|reference" />
+    <attr name="glaze" format="string" />
+
+    <style name="KeyTint" />
+
+    <style name="KeyTint.Jade">
+        <item name="keyboard_bg">@color/jade_keyboard_bg</item>
+        <item name="key">@color/jade_key</item>
+        <item name="key_mod">@color/jade_key_mod</item>
+        <item name="key_pressed">@color/jade_key_pressed</item>
+        <item name="key_text">@color/jade_key_text</item>
+        <item name="keyboard_bg_glass">@color/jade_keyboard_bg_glass</item>
+        <item name="key_glass">@color/jade_key_glass</item>
+        <item name="key_mod_glass">@color/jade_key_mod_glass</item>
+        <item name="bar_icon">@color/jade_bar_icon</item>
+        <item name="key_hint">@color/jade_key_hint</item>
+        <item name="key_action">@color/jade_key_action</item>
+        <item name="key_action_pressed">@color/jade_key_action_pressed</item>
+        <item name="on_key_action">@color/jade_on_key_action</item>
+        <item name="key_shift_on">@color/jade_key_shift_on</item>
+        <item name="on_key_shift_on">@color/jade_on_key_shift_on</item>
+        <item name="key_mark">@color/jade_key_mark</item>
+        <item name="take_back">@color/jade_take_back</item>
+        <item name="take_back_pressed">@color/jade_take_back_pressed</item>
+        <item name="on_take_back">@color/jade_on_take_back</item>
+        <item name="take_back_icon">@color/jade_take_back_icon</item>
+        <item name="snack_action">@color/jade_snack_action</item>
+        <item name="glaze"></item>
+    </style>
+
+    <style name="KeyTint.Lotus">
+        <item name="keyboard_bg">@color/lotus_keyboard_bg</item>
+        <item name="key">@color/lotus_key</item>
+        <item name="key_mod">@color/lotus_key_mod</item>
+        <item name="key_pressed">@color/lotus_key_pressed</item>
+        <item name="key_text">@color/lotus_key_text</item>
+        <item name="keyboard_bg_glass">@color/lotus_keyboard_bg_glass</item>
+        <item name="key_glass">@color/lotus_key_glass</item>
+        <item name="key_mod_glass">@color/lotus_key_mod_glass</item>
+        <item name="bar_icon">@color/lotus_bar_icon</item>
+        <item name="key_hint">@color/lotus_key_hint</item>
+        <item name="key_action">@color/lotus_key_action</item>
+        <item name="key_action_pressed">@color/lotus_key_action_pressed</item>
+        <item name="on_key_action">@color/lotus_on_key_action</item>
+        <item name="key_shift_on">@color/lotus_key_shift_on</item>
+        <item name="on_key_shift_on">@color/lotus_on_key_shift_on</item>
+        <item name="key_mark">@color/lotus_key_mark</item>
+        <item name="take_back">@color/lotus_take_back</item>
+        <item name="take_back_pressed">@color/lotus_take_back_pressed</item>
+        <item name="on_take_back">@color/lotus_on_take_back</item>
+        <item name="take_back_icon">@color/lotus_take_back_icon</item>
+        <item name="snack_action">@color/lotus_snack_action</item>
+        <item name="glaze"></item>
+    </style>
+
+    <style name="KeyTint.Violet">
+        <item name="keyboard_bg">@color/violet_keyboard_bg</item>
+        <item name="key">@color/violet_key</item>
+        <item name="key_mod">@color/violet_key_mod</item>
+        <item name="key_pressed">@color/violet_key_pressed</item>
+        <item name="key_text">@color/violet_key_text</item>
+        <item name="keyboard_bg_glass">@color/violet_keyboard_bg_glass</item>
+        <item name="key_glass">@color/violet_key_glass</item>
+        <item name="key_mod_glass">@color/violet_key_mod_glass</item>
+        <item name="bar_icon">@color/violet_bar_icon</item>
+        <item name="key_hint">@color/violet_key_hint</item>
+        <item name="key_action">@color/violet_key_action</item>
+        <item name="key_action_pressed">@color/violet_key_action_pressed</item>
+        <item name="on_key_action">@color/violet_on_key_action</item>
+        <item name="key_shift_on">@color/violet_key_shift_on</item>
+        <item name="on_key_shift_on">@color/violet_on_key_shift_on</item>
+        <item name="key_mark">@color/violet_key_mark</item>
+        <item name="take_back">@color/violet_take_back</item>
+        <item name="take_back_pressed">@color/violet_take_back_pressed</item>
+        <item name="on_take_back">@color/violet_on_take_back</item>
+        <item name="take_back_icon">@color/violet_take_back_icon</item>
+        <item name="snack_action">@color/violet_snack_action</item>
+        <item name="glaze"></item>
+    </style>
+
+    <style name="KeyTint.Sea">
+        <item name="keyboard_bg">@color/sea_keyboard_bg</item>
+        <item name="key">@color/sea_key</item>
+        <item name="key_mod">@color/sea_key_mod</item>
+        <item name="key_pressed">@color/sea_key_pressed</item>
+        <item name="key_text">@color/sea_key_text</item>
+        <item name="keyboard_bg_glass">@color/sea_keyboard_bg_glass</item>
+        <item name="key_glass">@color/sea_key_glass</item>
+        <item name="key_mod_glass">@color/sea_key_mod_glass</item>
+        <item name="bar_icon">@color/sea_bar_icon</item>
+        <item name="key_hint">@color/sea_key_hint</item>
+        <item name="key_action">@color/sea_key_action</item>
+        <item name="key_action_pressed">@color/sea_key_action_pressed</item>
+        <item name="on_key_action">@color/sea_on_key_action</item>
+        <item name="key_shift_on">@color/sea_key_shift_on</item>
+        <item name="on_key_shift_on">@color/sea_on_key_shift_on</item>
+        <item name="key_mark">@color/sea_key_mark</item>
+        <item name="take_back">@color/sea_take_back</item>
+        <item name="take_back_pressed">@color/sea_take_back_pressed</item>
+        <item name="on_take_back">@color/sea_on_take_back</item>
+        <item name="take_back_icon">@color/sea_take_back_icon</item>
+        <item name="snack_action">@color/sea_snack_action</item>
+        <item name="glaze"></item>
+    </style>
+
+    <style name="KeyTint.Clay">
+        <item name="keyboard_bg">@color/clay_keyboard_bg</item>
+        <item name="key">@color/clay_key</item>
+        <item name="key_mod">@color/clay_key_mod</item>
+        <item name="key_pressed">@color/clay_key_pressed</item>
+        <item name="key_text">@color/clay_key_text</item>
+        <item name="keyboard_bg_glass">@color/clay_keyboard_bg_glass</item>
+        <item name="key_glass">@color/clay_key_glass</item>
+        <item name="key_mod_glass">@color/clay_key_mod_glass</item>
+        <item name="bar_icon">@color/clay_bar_icon</item>
+        <item name="key_hint">@color/clay_key_hint</item>
+        <item name="key_action">@color/clay_key_action</item>
+        <item name="key_action_pressed">@color/clay_key_action_pressed</item>
+        <item name="on_key_action">@color/clay_on_key_action</item>
+        <item name="key_shift_on">@color/clay_key_shift_on</item>
+        <item name="on_key_shift_on">@color/clay_on_key_shift_on</item>
+        <item name="key_mark">@color/clay_key_mark</item>
+        <item name="take_back">@color/clay_take_back</item>
+        <item name="take_back_pressed">@color/clay_take_back_pressed</item>
+        <item name="on_take_back">@color/clay_on_take_back</item>
+        <item name="take_back_icon">@color/clay_take_back_icon</item>
+        <item name="snack_action">@color/clay_snack_action</item>
+        <item name="glaze"></item>
+    </style>
+
+    <style name="KeyTint.Grey">
+        <item name="keyboard_bg">@color/grey_keyboard_bg</item>
+        <item name="key">@color/grey_key</item>
+        <item name="key_mod">@color/grey_key_mod</item>
+        <item name="key_pressed">@color/grey_key_pressed</item>
+        <item name="key_text">@color/grey_key_text</item>
+        <item name="keyboard_bg_glass">@color/grey_keyboard_bg_glass</item>
+        <item name="key_glass">@color/grey_key_glass</item>
+        <item name="key_mod_glass">@color/grey_key_mod_glass</item>
+        <item name="bar_icon">@color/grey_bar_icon</item>
+        <item name="key_hint">@color/grey_key_hint</item>
+        <item name="key_action">@color/grey_key_action</item>
+        <item name="key_action_pressed">@color/grey_key_action_pressed</item>
+        <item name="on_key_action">@color/grey_on_key_action</item>
+        <item name="key_shift_on">@color/grey_key_shift_on</item>
+        <item name="on_key_shift_on">@color/grey_on_key_shift_on</item>
+        <item name="key_mark">@color/grey_key_mark</item>
+        <item name="take_back">@color/grey_take_back</item>
+        <item name="take_back_pressed">@color/grey_take_back_pressed</item>
+        <item name="on_take_back">@color/grey_on_take_back</item>
+        <item name="take_back_icon">@color/grey_take_back_icon</item>
+        <item name="snack_action">@color/grey_snack_action</item>
+        <item name="glaze"></item>
+    </style>
+
+    <style name="KeyTint.Celadon">
+        <item name="keyboard_bg">@color/celadon_keyboard_bg</item>
+        <item name="key">@color/celadon_key</item>
+        <item name="key_mod">@color/celadon_key_mod</item>
+        <item name="key_pressed">@color/celadon_key_pressed</item>
+        <item name="key_text">@color/celadon_key_text</item>
+        <item name="keyboard_bg_glass">@color/celadon_keyboard_bg_glass</item>
+        <item name="key_glass">@color/celadon_key_glass</item>
+        <item name="key_mod_glass">@color/celadon_key_mod_glass</item>
+        <item name="bar_icon">@color/celadon_bar_icon</item>
+        <item name="key_hint">@color/celadon_key_hint</item>
+        <item name="key_action">@color/celadon_key_action</item>
+        <item name="key_action_pressed">@color/celadon_key_action_pressed</item>
+        <item name="on_key_action">@color/celadon_on_key_action</item>
+        <item name="key_shift_on">@color/celadon_key_shift_on</item>
+        <item name="on_key_shift_on">@color/celadon_on_key_shift_on</item>
+        <item name="key_mark">@color/celadon_key_mark</item>
+        <item name="take_back">@color/celadon_take_back</item>
+        <item name="take_back_pressed">@color/celadon_take_back_pressed</item>
+        <item name="on_take_back">@color/celadon_on_take_back</item>
+        <item name="take_back_icon">@color/celadon_take_back_icon</item>
+        <item name="snack_action">@color/celadon_snack_action</item>
+        <item name="glaze">celadon</item>
+    </style>
+
+    <style name="KeyTint.Cobalt">
+        <item name="keyboard_bg">@color/cobalt_keyboard_bg</item>
+        <item name="key">@color/cobalt_key</item>
+        <item name="key_mod">@color/cobalt_key_mod</item>
+        <item name="key_pressed">@color/cobalt_key_pressed</item>
+        <item name="key_text">@color/cobalt_key_text</item>
+        <item name="keyboard_bg_glass">@color/cobalt_keyboard_bg_glass</item>
+        <item name="key_glass">@color/cobalt_key_glass</item>
+        <item name="key_mod_glass">@color/cobalt_key_mod_glass</item>
+        <item name="bar_icon">@color/cobalt_bar_icon</item>
+        <item name="key_hint">@color/cobalt_key_hint</item>
+        <item name="key_action">@color/cobalt_key_action</item>
+        <item name="key_action_pressed">@color/cobalt_key_action_pressed</item>
+        <item name="on_key_action">@color/cobalt_on_key_action</item>
+        <item name="key_shift_on">@color/cobalt_key_shift_on</item>
+        <item name="on_key_shift_on">@color/cobalt_on_key_shift_on</item>
+        <item name="key_mark">@color/cobalt_key_mark</item>
+        <item name="take_back">@color/cobalt_take_back</item>
+        <item name="take_back_pressed">@color/cobalt_take_back_pressed</item>
+        <item name="on_take_back">@color/cobalt_on_take_back</item>
+        <item name="take_back_icon">@color/cobalt_take_back_icon</item>
+        <item name="snack_action">@color/cobalt_snack_action</item>
+        <item name="glaze">cobalt</item>
+    </style>
+
+    <style name="KeyTint.Eel">
+        <item name="keyboard_bg">@color/eel_keyboard_bg</item>
+        <item name="key">@color/eel_key</item>
+        <item name="key_mod">@color/eel_key_mod</item>
+        <item name="key_pressed">@color/eel_key_pressed</item>
+        <item name="key_text">@color/eel_key_text</item>
+        <item name="keyboard_bg_glass">@color/eel_keyboard_bg_glass</item>
+        <item name="key_glass">@color/eel_key_glass</item>
+        <item name="key_mod_glass">@color/eel_key_mod_glass</item>
+        <item name="bar_icon">@color/eel_bar_icon</item>
+        <item name="key_hint">@color/eel_key_hint</item>
+        <item name="key_action">@color/eel_key_action</item>
+        <item name="key_action_pressed">@color/eel_key_action_pressed</item>
+        <item name="on_key_action">@color/eel_on_key_action</item>
+        <item name="key_shift_on">@color/eel_key_shift_on</item>
+        <item name="on_key_shift_on">@color/eel_on_key_shift_on</item>
+        <item name="key_mark">@color/eel_key_mark</item>
+        <item name="take_back">@color/eel_take_back</item>
+        <item name="take_back_pressed">@color/eel_take_back_pressed</item>
+        <item name="on_take_back">@color/eel_on_take_back</item>
+        <item name="take_back_icon">@color/eel_take_back_icon</item>
+        <item name="snack_action">@color/eel_snack_action</item>
+        <item name="glaze">eel</item>
+    </style>
+
+    <style name="KeyTint.Phone">
+        <item name="keyboard_bg">@color/phone_keyboard_bg</item>
+        <item name="key">@color/phone_key</item>
+        <item name="key_mod">@color/phone_key_mod</item>
+        <item name="key_pressed">@color/phone_key_pressed</item>
+        <item name="key_text">@color/phone_key_text</item>
+        <item name="keyboard_bg_glass">@color/phone_keyboard_bg_glass</item>
+        <item name="key_glass">@color/phone_key_glass</item>
+        <item name="key_mod_glass">@color/phone_key_mod_glass</item>
+        <item name="bar_icon">@color/phone_bar_icon</item>
+        <item name="key_hint">@color/phone_key_hint</item>
+        <item name="key_action">@color/phone_key_action</item>
+        <item name="key_action_pressed">@color/phone_key_action_pressed</item>
+        <item name="on_key_action">@color/phone_on_key_action</item>
+        <item name="key_shift_on">@color/phone_key_shift_on</item>
+        <item name="on_key_shift_on">@color/phone_on_key_shift_on</item>
+        <item name="key_mark">@color/phone_key_mark</item>
+        <item name="take_back">@color/phone_take_back</item>
+        <item name="take_back_pressed">@color/phone_take_back_pressed</item>
+        <item name="on_take_back">@color/phone_on_take_back</item>
+        <item name="take_back_icon">@color/phone_take_back_icon</item>
+        <item name="snack_action">@color/phone_snack_action</item>
+        <item name="glaze"></item>
+    </style>
+</resources>

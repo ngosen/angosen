@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A caret between two arrows: the text editing panel. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M9.5,4 C11,4 12,4.8 12,6 C12,4.8 13,4 14.5,4 M12,6 L12,18 M9.5,20 C11,20 12,19.2 12,18 C12,19.2 13,20 14.5,20 M6,9 L3,12 L6,15 M18,9 L21,12 L18,15"
+        android:strokeWidth="1.8"
+        android:strokeColor="?attr/bar_icon"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

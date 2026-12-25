@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Framework theme, no support library: the app must stay small. Night overrides the parent. -->
+    <style name="Theme.NgoSen.Base" parent="android:Theme.DeviceDefault.Light.NoActionBar" />
+
+    <style name="Theme.NgoSen" parent="Theme.NgoSen.Base">
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:colorPrimary">@color/accent</item>
+        <item name="android:colorBackground">@color/surface</item>
+        <item name="android:windowBackground">@color/surface</item>
+        <item name="android:textColorPrimary">@color/on_surface</item>
+        <item name="android:textColorSecondary">@color/on_surface_variant</item>
+        <item name="android:colorControlNormal">@color/on_surface_variant</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">@bool/light_bars</item>
+    </style>
+
+    <!-- Shows nothing itself, only the system's question over the app behind. -->
+    <style name="Theme.NgoSen.Unseen" parent="@android:style/Theme.Translucent.NoTitleBar" />
+</resources>

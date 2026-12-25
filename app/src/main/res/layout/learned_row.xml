@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One word on the Học chữ bạn gõ page, with a cross to forget it or a text button; the
+     cross is named in code, with the word it removes. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Settings.CardRow"
+    android:background="@null"
+    android:clickable="false"
+    android:focusable="false"
+    android:paddingStart="16dp"
+    android:paddingEnd="4dp">
+
+    <!-- Read as one by TalkBack; the buttons beside it act. -->
+    <LinearLayout
+        style="@style/Settings.RowText"
+        android:focusable="true">
+
+        <TextView
+            android:id="@+id/row_title"
+            style="@style/Settings.RowTitle" />
+
+        <TextView
+            android:id="@+id/row_summary"
+            style="@style/Settings.RowSummary"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/row_button"
+        style="@style/Settings.TextButton"
+        android:layout_marginStart="8dp"
+        android:visibility="gone" />
+
+    <ImageButton
+        android:id="@+id/row_remove"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="8dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_row_remove"
+        android:visibility="gone" />
+</LinearLayout>

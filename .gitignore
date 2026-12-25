@@ -1,0 +1,13 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+*.iml
+.idea/
+captures/
+# Signing keys stay out of git.
+*.jks
+*.keystore
+keystore.properties
+/core-jni/target/
+__pycache__/

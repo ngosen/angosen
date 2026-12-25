@@ -1,0 +1,638 @@
+# Everyday sentences written for typing tests (practice and the tap bench); none was typed by a person.
+# Khởi động
+Hôm nay anh có rảnh không?
+Em ăn cơm chưa?
+Cảm ơn anh rất nhiều.
+Mai mình đi cà phê nhé.
+Chiều nay trời mưa to quá.
+Dạ, con biết rồi ạ.
+Sáng mai bảy giờ họp ở phòng lớn.
+Nhà mình hết gạo rồi, chiều nhớ mua nhé.
+Tôi đang học tiếng Việt.
+Anh gửi cho em cái ảnh đó với.
+Đắk Lắk có nhiều cà phê ngon.
+Bạn ơi, cho mình hỏi đường đến chợ Bến Thành với.
+# Chào hỏi
+Chào anh, dạo này anh có khoẻ không?
+Em chào cô ạ, cô mới đi chợ về à?
+Chào bác, sáng nay bác dậy sớm thế!
+Chào chị, lâu lắm rồi mới gặp chị.
+Cháu chào ông, ông đang tưới cây đấy ạ?
+Chào bạn, mình là người mới chuyển đến.
+Con chào mẹ, con đi học đây.
+Chào em, hôm nay đi làm có mệt không?
+Xin chào, rất vui được làm quen với chị.
+Chào cả nhà, mọi người ăn cơm chưa?
+Anh Minh đấy à, lâu quá không thấy anh ghé chơi.
+Chào buổi sáng, chúc em một ngày vui vẻ.
+Bố ơi, con về rồi đây!
+Chào chú, chú vẫn bán hàng ở góc này à?
+Em chào thầy, thầy còn nhớ em không ạ?
+Chào Lan, trông cậu dạo này tươi tắn hẳn.
+Dạ, cháu chào bà, bà ngủ có ngon không ạ?
+Chào anh, anh ăn sáng chưa?
+Chào chị hàng xóm, hôm nay trời đẹp quá nhỉ.
+Tôi xin tự giới thiệu, tôi tên là Tuấn.
+Chào mọi người, em đến hơi muộn một chút.
+Ôi, Hoa đấy à, đi đâu mà vội thế?
+Chào cô, cô cho con gửi lời hỏi thăm chú nhé.
+Mình chào cậu nhé, hẹn mai gặp lại.
+Chào em, em là con nhà ai thế?
+# Nhắn tin hằng ngày
+Em về đến nhà chưa, nhắn anh một tiếng nhé.
+Tối nay mình ăn gì hả anh?
+Mẹ ơi, con tan học rồi, mẹ đón con nhé.
+Anh đang họp, lát nữa anh gọi lại sau.
+Nhớ mua giúp em một bó rau muống nhé.
+Trời sắp mưa đấy, nhớ mang áo mưa theo.
+Con đến lớp rồi, mẹ đừng lo nhé.
+Chiều nay em tan làm muộn, anh ăn trước đi.
+Chị ơi, mai chị có rảnh không?
+Em ngủ chưa, mai nhớ dậy sớm đấy.
+Đường đang tắc lắm, chắc anh về muộn một chút.
+Bố nhắn con là tối nay bố không về ăn cơm.
+Nhà mình hết gạo rồi, ai đi chợ thì mua nhé.
+Mình vừa tới nơi, mọi thứ đều ổn cả.
+Anh nhớ uống thuốc đúng giờ nhé.
+Hôm nay con được cô khen đấy mẹ ạ.
+Cậu đọc tin nhắn thì trả lời mình nhé.
+Sáng mai mấy giờ mình xuất phát hả chị?
+Em để chìa khoá dưới chậu hoa trước cửa.
+Bà ngoại dặn cuối tuần cả nhà về ăn cơm.
+Anh ơi, máy giặt nhà mình lại kêu to rồi.
+Chị nấu cơm rồi, em về sớm mà ăn.
+Mình đang trên đường về, khoảng nửa tiếng nữa tới.
+Con quên áo khoác ở nhà, mẹ mang giúp con được không?
+Ngoài trời lạnh lắm, em mặc thêm áo vào nhé.
+# Gia đình
+Nhà em có bốn người, bố mẹ, em và em trai.
+Mẹ nấu canh chua ngon nhất nhà.
+Cuối tuần nào cả nhà mình cũng về thăm ông bà.
+Bố em làm ruộng, còn mẹ em bán hàng ở chợ.
+Con gái chị năm nay vào lớp một rồi.
+Anh trai em đang học đại học ở Hà Nội.
+Tối nào bà cũng kể chuyện cổ tích cho cháu nghe.
+Ông nội năm nay đã ngoài tám mươi tuổi.
+Chị em mình lâu rồi chưa ngồi nói chuyện với nhau.
+Mẹ dặn con phải học hành chăm chỉ.
+Tết này cả nhà sum họp đông đủ.
+Em gái tôi rất thích vẽ tranh.
+Bố hay dậy sớm pha trà ngồi đọc báo.
+Nhà mình vừa sơn lại, trông sáng sủa hẳn ra.
+Con trai anh hiếu động lắm, chẳng chịu ngồi yên.
+Vợ chồng em cưới nhau được ba năm rồi.
+Mẹ chồng chị thương con dâu như con gái.
+Chú út sắp lấy vợ, cả họ đang chuẩn bị.
+Anh em họ hàng ở xa nên ít khi gặp nhau.
+Bữa cơm gia đình là lúc vui nhất trong ngày.
+Cháu nội của bác vừa biết đi rồi đấy.
+Ngày nhỏ, mẹ hay chở em đi học bằng xe đạp.
+Bố mẹ em đã nghỉ hưu, giờ ở nhà trồng rau.
+Nhà ngoại em ở Cần Thơ, cách đây khá xa.
+Con ngoan, đợi bố đi làm về rồi cả nhà đi chơi.
+# Bạn bè
+Hai đứa mình chơi với nhau từ hồi cấp một.
+Cuối tuần này nhóm mình đi cắm trại không?
+Cậu là người bạn tốt nhất của mình.
+Lâu rồi không gặp, cậu vẫn như xưa nhỉ.
+Mai sang nhà mình học nhóm nhé.
+Bạn thân của em vừa chuyển vào Sài Gòn.
+Có chuyện gì buồn thì cứ kể với mình.
+Tụi mình rủ nhau đi ăn chè đi.
+Hùng ơi, cho mình mượn quyển vở toán với.
+Bạn bè cũ hẹn nhau họp lớp vào tháng sau.
+Lúc khó khăn nhất, cậu là người ở bên mình.
+Mai với mình hay đi bộ quanh hồ mỗi tối.
+Cậu mặc chiếc áo này trông hợp lắm đấy.
+Mình với cậu cãi nhau chút rồi lại làm lành ngay.
+Bạn mới cùng phòng của em rất dễ thương.
+Thứ bảy này cả lớp đi Đà Nẵng chơi đấy.
+Đừng buồn nữa, mai mình dẫn cậu đi ăn bún bò.
+Mấy đứa bạn đại học giờ mỗi người một nơi.
+Cậu nói đúng, mình nên nghe lời cậu sớm hơn.
+Nhóm bạn mình hay tụ tập uống trà đá vỉa hè.
+Có bạn tốt thì đi đâu cũng thấy vui.
+Cậu đến chơi thì mang theo mấy quyển truyện nhé.
+Hai đứa mình giống nhau ở chỗ đều mê đọc sách.
+Cậu giữ sức khoẻ nhé, có gì cứ gọi cho mình.
+Bạn bè lâu năm hiểu nhau chẳng cần nói nhiều.
+# Hẹn gặp
+Bảy giờ tối mai mình gặp nhau ở quán cũ nhé.
+Chiều thứ sáu anh có rảnh không, mình đi uống nước?
+Em đợi chị ở quán chè đối diện trường nhé.
+Mai chín giờ sáng gặp ở công viên được không?
+Mình hẹn nhau ở bến xe lúc sáu giờ nhé.
+Anh đến trễ mười phút, em chờ anh chút nhé.
+Cuối tuần này cả nhóm gặp nhau ăn lẩu nhé.
+Bác ơi, chiều nay cháu qua nhà bác được không ạ?
+Thôi để hôm khác mình gặp, hôm nay mình bận quá.
+Chỗ hẹn đổi sang quán phở đầu ngõ nhé.
+Em tới rồi, anh đang ngồi bàn nào thế?
+Sáng chủ nhật mình đi chợ hoa cùng nhau nhé.
+Hẹn chị trưa mai ăn cơm cùng nhau nhé.
+Mình gặp nhau ở cửa hàng sách gần nhà cậu nhé.
+Anh đến đón em lúc năm giờ chiều được không?
+Mai trời mưa thì mình dời lịch sang hôm khác.
+Tuần sau em về Huế, mình hẹn nhau một bữa nhé.
+Con chờ mẹ ở cổng chợ, mẹ ra ngay nhé.
+Mấy giờ cậu tan học, mình qua đón cho tiện.
+Tối nay mình hẹn ở nhà Tuấn, nhớ đến đúng giờ.
+Nếu kẹt xe thì cứ nhắn, mình chờ được.
+Mình gặp nhau trước cổng bệnh viện nhé.
+Hôm nào chị rảnh thì báo em, mình đi dạo hồ.
+Anh tới trước rồi, em cứ từ từ không cần vội.
+Đến nơi thì gọi em, em ra mở cổng cho.
+# Cảm ơn và xin lỗi
+Cảm ơn anh đã giúp em sửa xe hôm qua.
+Em xin lỗi, em lỡ làm vỡ cái cốc của chị.
+Con cảm ơn mẹ đã nấu món con thích.
+Xin lỗi cậu, mình đến muộn mất rồi.
+Cảm ơn bác nhiều lắm, bác chu đáo quá.
+Cháu xin lỗi bác, cháu không cố ý ạ.
+Mình cảm ơn cậu vì đã luôn lắng nghe.
+Xin lỗi chị, em quên mất lời hẹn hôm qua.
+Cảm ơn em, quà đẹp quá, chị thích lắm.
+Tôi thành thật xin lỗi vì sự chậm trễ này.
+Không có gì đâu, giúp nhau là chuyện nên làm mà.
+Anh xin lỗi vì đã lớn tiếng với em.
+Cảm ơn cô đã dạy dỗ con em suốt một năm qua.
+Con xin lỗi bố, lần sau con không dám nữa.
+Thôi, không sao đâu, em đừng áy náy nữa.
+Cảm ơn mọi người đã đến dự buổi tiệc hôm nay.
+Xin lỗi, cho tôi hỏi đường ra bến xe đi lối nào ạ?
+Cảm ơn chú đã chở cháu về tận nhà.
+Em xin lỗi vì đã trả lời tin nhắn muộn.
+Cảm ơn bạn đã cho mình mượn sách.
+Mẹ xin lỗi, hôm nay mẹ bận quá không đón con được.
+Thật lòng cảm ơn anh, không có anh chắc em không xoay xở nổi.
+Chị xin lỗi nhé, chị nói hơi quá lời.
+Cảm ơn ông bà đã thương yêu cháu.
+Xin lỗi đã làm phiền anh vào giờ này.
+# Hỏi thăm
+Bác dạo này sức khoẻ thế nào rồi ạ?
+Nghe nói chị bị ốm, giờ đã đỡ chưa?
+Công việc của anh dạo này có thuận lợi không?
+Ông bà ở quê vẫn khoẻ chứ cháu?
+Em học hành thế nào, có theo kịp không?
+Con ở xa có ăn uống đầy đủ không?
+Nhà mới của chị ở có quen chưa?
+Cậu đi xa về có mệt lắm không?
+Mẹ bị đau lưng đã đỡ hơn chưa mẹ?
+Cháu bé nhà anh dạo này lớn nhanh không?
+Ngoài đó trời có lạnh lắm không em?
+Chân anh hôm trước bị đau, giờ đi lại được chưa?
+Thi xong rồi, em làm bài có tốt không?
+Chị sinh em bé rồi, mẹ tròn con vuông cả chứ?
+Ở chỗ làm mới, mọi người có dễ chịu không?
+Dạo này bác còn đi tập thể dục buổi sáng không?
+Bố ở nhà một mình có buồn không bố?
+Lâu rồi không nghe tin, cậu vẫn ổn chứ?
+Vườn rau nhà bà năm nay có tốt không ạ?
+Mùa mưa bão, nhà mình dưới quê có sao không?
+Em ngủ có ngon giấc không, sao trông mệt thế?
+Anh chị ở Đà Nẵng có quen với khí hậu chưa?
+Chuyến đi vừa rồi của cả nhà có vui không?
+Nghe tin bác nằm viện, cháu lo quá, bác đỡ chưa ạ?
+Việc học của con bé dạo này thế nào rồi chị?
+# Chúc mừng
+Chúc mừng sinh nhật em, chúc em luôn vui vẻ.
+Chúc mừng năm mới, chúc cả nhà an khang thịnh vượng.
+Chúc mừng anh chị trăm năm hạnh phúc.
+Chúc mừng em đã thi đỗ đại học!
+Chúc mừng chị được thăng chức nhé.
+Chúc mừng gia đình mình có thêm thành viên mới.
+Chúc ông bà sống lâu trăm tuổi.
+Chúc mừng cậu tốt nghiệp, giỏi quá đi!
+Chúc mẹ ngày Tết luôn mạnh khoẻ và vui vẻ.
+Chúc mừng anh đã tìm được công việc mới.
+Chúc cô nhân ngày nhà giáo luôn hạnh phúc.
+Chúc mừng hai bạn nhé, nhớ mời mình ăn cỗ.
+Chúc con sinh nhật vui vẻ, mau lớn và ngoan nhé.
+Chúc mừng tân gia, chúc nhà mới đón nhiều may mắn.
+Chúc mừng bé đã biết đọc rồi, giỏi lắm!
+Năm mới chúc bác vạn sự như ý.
+Chúc mừng em đạt giải nhất cuộc thi vẽ.
+Chúc mừng khai trương, chúc chị buôn may bán đắt.
+Chúc bố tuổi mới thật nhiều sức khoẻ, con thương bố.
+Chúc mừng ngày cưới, chúc hai em sớm có tin vui.
+Chúc cả lớp mình thi tốt và đạt kết quả cao.
+Chúc mừng anh đã về đích đầu tiên, tuyệt quá!
+Chúc các chị em nhân ngày phụ nữ luôn xinh đẹp.
+Chúc mừng cậu đã mua được nhà, cố gắng mãi cũng thành.
+Chúc mừng ông bà kỷ niệm năm mươi năm ngày cưới.
+# Ăn uống
+Trưa nay mình ăn cơm gà nhé.
+Em ơi, cho anh một tô phở bò tái.
+Con ăn thêm bát cơm nữa đi cho no.
+Món canh chua này mẹ nấu ngon quá!
+Tối nay cả nhà mình ra ngoài ăn lẩu không?
+Bác cho cháu xin cốc trà đá với.
+Chị ơi, bún riêu ở đây có cay không?
+Anh không ăn được hành, nhớ dặn quán bỏ ra nhé.
+Sáng nào em cũng ăn bánh mì trứng.
+Cơm nguội rồi, để mẹ hâm lại cho nóng.
+Mai mình đi ăn bún chả ở đầu ngõ đi.
+Cho em thêm ít rau sống và chanh ớt.
+Ăn chậm thôi con, kẻo hóc xương cá.
+Quán này nấu hơi mặn, lần sau mình đổi quán khác.
+Cô ơi, tính tiền cho cháu hai suất cơm rang.
+Bố thích uống cà phê đen không đường.
+Hôm nay trời nóng, mình nấu nồi chè đậu xanh nhé.
+Em đói bụng quá, có gì ăn tạm không anh?
+Món gỏi cuốn này chấm nước mắm hay tương?
+Chú ăn cay được không để cháu cho thêm ớt?
+Tối qua ăn đồ biển xong ai cũng no căng bụng.
+Bạn muốn uống sinh tố bơ hay nước cam?
+Mẹ dặn con ăn sáng xong mới được đi học.
+Nồi cá kho này phải đun lửa nhỏ mới thấm.
+Lâu lắm rồi mình chưa được ăn bánh xèo.
+# Đi chợ
+Sáng mai mẹ đi chợ sớm, con có cần mua gì không?
+Chị ơi, cá này bán bao nhiêu một cân?
+Rau muống hôm nay tươi lắm, lấy cho em hai bó.
+Cô bớt cho cháu chút đi, cháu mua nhiều mà.
+Thịt ba chỉ hôm nay giá bao nhiêu hả bác?
+Em nhớ mua thêm hành lá và mấy quả cà chua.
+Chợ hôm nay đông quá, chen mãi mới vào được.
+Anh chọn giúp em mấy quả xoài chín nhé.
+Tôm này còn sống không chị, cho em xem với.
+Đi chợ về nhớ ghé mua bó hoa cúng rằm.
+Bác lấy cho cháu nửa cân thịt bò thăn.
+Trứng gà ta bao nhiêu một chục vậy cô?
+Mua ít đậu phụ về chiều nay rán ăn.
+Hàng rau đầu chợ bán rẻ hơn hàng trong này.
+Con cầm giúp mẹ cái túi, nặng quá.
+Chị cân lại giúp em, hình như thiếu cân.
+Cuối tuần chợ có nhiều trái cây ngon lắm.
+Mình mua con gà về luộc cúng ông bà nhé.
+Cá rô này đem kho tộ thì ngon phải biết.
+Em quên mang túi vải rồi, xin chị cái túi nhé.
+Bác bán hàng quen gọi mẹ lại cho thêm nắm rau thơm.
+Tầm này chợ vãn rồi, đồ ngon người ta mua hết.
+Hôm nay rau đắt hơn hôm qua nhiều nhỉ.
+Mai anh đi chợ thì mua giúp em ít gừng nhé.
+Mẹ ơi, mình mua thêm ít nho cho bé nhé.
+# Mua bán
+Cái áo này có cỡ nhỏ hơn không chị?
+Anh để giá bao nhiêu thì em lấy luôn?
+Hàng này bên em có giao tận nhà không?
+Em mua hai cái thì có được giảm giá không?
+Đôi giày này đi chật quá, đổi cho em cỡ lớn hơn.
+Bác ơi, cái quạt này bảo hành mấy tháng?
+Hàng mới về hôm qua, chị xem thử đi.
+Mình muốn trả lại món này vì bị lỗi đường may.
+Giá này là giá cuối rồi, em không bớt được nữa.
+Chị gói lại giúp em làm quà tặng nhé.
+Cửa hàng mở cửa đến mấy giờ tối vậy anh?
+Bộ nồi này mua tặng mẹ chắc mẹ thích lắm.
+Màu xanh hết rồi, chỉ còn màu đen thôi chị ạ.
+Em lấy cái này, chị viết hoá đơn giúp em.
+Chỗ này bán đắt hơn chỗ kia mấy chục nghìn.
+Cô cho cháu xem cái túi treo trên kia với.
+Hàng này dùng có bền không hay mau hỏng?
+Hôm nay khai trương nên mua gì cũng được giảm.
+Anh ơi, cái bàn này có màu gỗ sáng không?
+Tôi đặt hàng từ tuần trước mà chưa thấy giao.
+Bạn mặc thử đi, phòng thử đồ ở góc kia.
+Nếu không vừa thì trong ba ngày được đổi hàng nhé.
+Chú bán cho cháu cái ổ khoá loại tốt nhất.
+Em xem kỹ rồi hẵng mua, đừng vội.
+Hàng còn nguyên tem, chưa mở hộp lần nào.
+# Ở tiệm sửa máy
+Anh ơi, điện thoại em bị vỡ màn hình rồi.
+Máy này thay màn hình mất bao nhiêu tiền hả anh?
+Pin chai rồi, chị nên thay pin mới cho máy.
+Chiều nay khoảng năm giờ chị qua lấy máy nhé.
+Máy em cắm sạc mà không vào điện.
+Máy tính của chú bật không lên nguồn luôn.
+Em kiểm tra xong sẽ báo giá trước cho anh.
+Thay pin ở đây được bảo hành mấy tháng vậy em?
+Máy bị rơi xuống nước, giờ còn cứu được không?
+Chắc phải để máy lại đây một ngày em mới sửa xong.
+Bàn phím máy tính bị liệt mấy phím ở hàng đầu.
+Anh sao lưu dữ liệu giúp em trước khi sửa nhé.
+Lỗi này do cổng sạc bẩn, em vệ sinh là được.
+Máy chạy chậm quá, cài lại giúp chị được không?
+Cô nhớ giữ phiếu hẹn để lấy máy và bảo hành.
+Loa điện thoại rè lắm, nghe gọi không rõ.
+Linh kiện chính hãng thì đắt hơn khoảng hai trăm nghìn.
+Máy vẫn trong thời gian bảo hành nên không mất tiền.
+Em thay xong rồi, anh bật lên thử xem nhé.
+Quạt tản nhiệt kêu to quá, chắc phải thay quạt mới.
+Mai cháu có cần mang theo cục sạc không chú?
+Màn hình cứ chớp chớp rồi tắt hẳn.
+Sửa xong mà vẫn lỗi thì chị mang lại em xem miễn phí.
+Em dán giúp anh miếng kính cường lực luôn nhé.
+Máy nóng ran lên mỗi khi sạc, có sao không em?
+# Giao hàng
+Anh giao hàng đến đầu ngõ rồi gọi em ra nhận nhé.
+Đơn hàng của chị hôm nay sẽ giao trước sáu giờ.
+Em đang bận, anh gửi hàng ở bảo vệ giúp em.
+Hàng dễ vỡ, anh cầm cẩn thận giúp em với.
+Chú ơi, nhà cháu ở tầng ba, phòng cuối dãy.
+Bên mình thu tiền khi giao hay chuyển khoản trước?
+Tôi gọi mấy lần mà người nhận không nghe máy.
+Mai trời mưa to có khi giao hàng chậm một chút.
+Chị ơi, phí giao hàng đi quận bên kia là bao nhiêu?
+Gói hàng bị móp một góc, em có được đổi không?
+Anh để hàng trước cửa, em về sẽ lấy.
+Bạn cho mình xin địa chỉ cụ thể để giao nhé.
+Hàng gửi về quê thường mất ba bốn ngày.
+Cháu ra cổng nhận giúp bà cái thùng hàng với.
+Em giao nhầm nhà rồi, nhà chị số mười hai cơ.
+Đơn này khách hẹn giao buổi trưa sau mười hai giờ.
+Anh đợi em năm phút, em xuống liền.
+Tháng này chạy giao hàng được nhiều đơn nên cũng đỡ.
+Hàng đến nơi chị kiểm tra rồi mới ký nhận nhé.
+Có ai ở nhà nhận hàng giúp mẹ không con?
+Đường đang ngập, anh xin phép giao muộn một tiếng.
+Em gửi thêm số điện thoại người nhận cho anh nhé.
+Đồ ăn giao tới nguội hết rồi, tiếc quá.
+Bác tài xế bảo chiều nay mới chở hàng tới được.
+Hàng gửi đi rồi, mai chắc chị sẽ nhận được.
+# Tiền bạc
+Tháng này tiêu nhiều quá, phải tiết kiệm lại thôi.
+Anh chuyển khoản cho em rồi, em kiểm tra giúp nhé.
+Cho mình vay tạm năm trăm nghìn, cuối tháng trả nhé.
+Mẹ đưa con tiền đóng học phí kỳ này.
+Lương về chưa được bao lâu mà đã hết sạch rồi.
+Chị ơi, em gửi chị tiền điện nước tháng trước.
+Mình nên để dành một ít phòng khi ốm đau.
+Tiền thừa đây anh, anh đếm lại giúp em.
+Bố bảo cuối năm sẽ thưởng cho con nếu học giỏi.
+Bạn có tiền lẻ không, mình chỉ có tờ năm trăm.
+Tôi muốn mở sổ tiết kiệm kỳ hạn sáu tháng.
+Giá cả dạo này tăng hết, đi chợ thấy sợ.
+Cháu gửi bác tiền mua gạo, bác cầm lấy đi.
+Em ghi lại các khoản chi mỗi ngày cho dễ nhớ.
+Anh trả tiền bữa này, lần sau em mời nhé.
+Số tài khoản của chị là gì để em chuyển?
+Mỗi tháng mình cố gắng để ra hai triệu.
+Con xin mẹ ít tiền mua sách tham khảo.
+Tiền nhà tháng này chủ nhà tăng thêm ba trăm nghìn.
+Cô ơi, cháu thiếu hai nghìn, mai cháu gửi nốt nhé.
+Mình chia đều ra, mỗi người góp một trăm nghìn.
+Đừng cho người lạ vay tiền, khó đòi lắm.
+Ông bà lì xì cho các cháu mỗi đứa một phong bao.
+Chú ra cây rút tiền gần chợ rút cho tiện.
+Cuối tháng này mình phải trả nốt khoản nợ cũ.
+# Nhà cửa
+Nhà mình định sơn lại tường trước Tết.
+Phòng này hướng nam nên mát quanh năm.
+Anh ơi, vòi nước trong bếp bị rỉ nước rồi.
+Mình đang tìm thuê căn hộ gần chỗ làm.
+Mái nhà bị dột, mưa xuống là nước nhỏ giọt.
+Tiền thuê phòng này đã gồm điện nước chưa chị?
+Cuối tuần này chuyển nhà, nhờ mấy đứa qua phụ nhé.
+Bóng đèn phòng khách cháy rồi, mua bóng mới đi anh.
+Căn nhà này rộng nhưng hơi xa trung tâm.
+Cửa sổ phòng ngủ đóng không khít, gió lùa lạnh lắm.
+Bác chủ nhà dặn không được đóng đinh lên tường.
+Nhà mới có ban công nhỏ để trồng mấy chậu hoa.
+Con dọn phòng cho gọn rồi hẵng đi chơi.
+Khoá cửa bị kẹt, gọi thợ đến sửa giúp em.
+Mình nên lắp thêm rèm cho phòng đỡ nắng.
+Nhà ở tầng cao nên mất điện là phải đi thang bộ.
+Bố muốn xây thêm một gian bếp ở phía sau.
+Chị thấy kê cái tủ ở góc này có hợp không?
+Căn phòng nhỏ nhưng sạch sẽ và đủ ánh sáng.
+Tường nhà bị ẩm mốc, phải chống thấm lại thôi.
+Ngõ vào nhà hơi hẹp, chỉ xe máy đi được thôi.
+Hàng xóm mới chuyển đến tối qua, trông hiền lắm.
+Nhà vệ sinh bị tắc, chú xem giúp cháu với.
+Mình thích căn nhà có sân để bọn trẻ chơi.
+Em ơi, chìa khoá dự phòng để ở đâu nhỉ?
+# Việc nhà
+Con rửa bát giúp mẹ nhé, mẹ đang bận.
+Hôm nay đến lượt ai đổ rác vậy?
+Anh phơi quần áo đi, trời đang nắng đẹp.
+Em lau nhà xong rồi, đừng đi giày vào nhé.
+Cuối tuần cả nhà mình tổng vệ sinh nhé.
+Bà nhờ cháu tưới mấy chậu cây ngoài sân.
+Quần áo khô rồi, con gấp lại cất vào tủ đi.
+Chị nấu cơm, em nhặt rau giúp chị.
+Máy giặt kêu rồi, ai ra phơi đồ hộ với.
+Bố quét sân, còn mẹ lau cửa kính.
+Bát đĩa để đó lát nữa anh rửa cho.
+Con nhớ thay ga giường mỗi tuần một lần.
+Mình chia việc nhà ra cho công bằng đi.
+Em đi làm về mệt, để anh nấu cơm tối nay.
+Cháu là quần áo cho đi học ngày mai chưa?
+Tủ lạnh bừa quá, phải dọn lại thôi.
+Bé tự dọn đồ chơi sau khi chơi xong nhé.
+Sàn bếp bị dầu mỡ, lau mãi không sạch.
+Mẹ ơi, nước lau nhà để ở đâu ạ?
+Bạn giặt riêng áo trắng ra kẻo bị phai màu.
+Chủ nhật này mình lau quạt và giặt rèm cửa.
+Anh đi đổ rác thì mang luôn túi chai lọ ra nhé.
+Con cho mèo ăn chưa, nó kêu từ sáng đến giờ.
+Bếp còn bẩn, nấu xong nhớ lau bếp luôn nhé.
+Mỗi người một tay thì việc nhà xong nhanh thôi.
+# Công việc
+Sáng mai bảy giờ cả phòng họp nhé.
+Anh gửi giúp em bản báo cáo trước trưa nay được không?
+Chiều nay em xin phép về sớm một chút ạ.
+Chị ơi, hợp đồng này cần ai ký vậy?
+Tuần này việc nhiều quá, chắc phải làm thêm giờ rồi.
+Mình vừa nhận lương, tối nay đi ăn mừng nhé!
+Sếp bảo mai nộp kế hoạch cho quý tới.
+Em mới vào làm được ba tháng thôi anh.
+Khách hàng hẹn gặp lúc hai giờ chiều ở quán gần công ty.
+Bạn có biết ai đang tìm người làm kế toán không?
+Tôi đã sửa lại số liệu theo ý chị rồi.
+Hôm nay mất điện nên cả văn phòng nghỉ sớm.
+Anh Hùng xin nghỉ phép ba ngày để về quê.
+Cuối năm công ty có thưởng Tết không em?
+Mình đang phỏng vấn ở một chỗ mới, hồi hộp quá.
+Chị gọi lại cho khách giúp em, họ chờ từ sáng.
+Dự án này phải xong trước cuối tháng.
+Em đi công tác Đà Nẵng đến thứ sáu mới về.
+Máy in tầng hai lại hỏng rồi anh ơi.
+Lan ơi, biên bản cuộc họp hôm qua em để đâu?
+Làm việc nhóm vui hơn làm một mình nhiều.
+Tháng sau mình chuyển sang phòng kinh doanh.
+Anh nhớ mang con dấu theo khi đi gặp đối tác nhé.
+Lương tháng này về chậm mấy hôm, mọi người thông cảm nhé.
+Tôi muốn xin ý kiến anh về cách chia việc trong tuần.
+# Học tập
+Con học bài xong chưa mà đã xem phim?
+Mai lớp mình kiểm tra toán, cậu ôn chưa?
+Em không hiểu bài này, cô giảng lại giúp em được không ạ?
+Thầy dặn cả lớp nộp bài trước thứ hai.
+Tối nay mình ra thư viện học nhóm nhé.
+Kỳ thi cuối kỳ còn hai tuần nữa thôi.
+Bạn cho mình mượn vở ghi chép môn lịch sử với.
+Con được điểm mười môn văn mẹ ạ!
+Năm nay em đăng ký học thêm tiếng Nhật.
+Minh đỗ đại học rồi, cả nhà mừng lắm.
+Học đều mỗi ngày còn hơn thức trắng trước hôm thi.
+Cô giáo khen bài văn của con hay lắm.
+Sáng nay chị dậy sớm để đọc lại bài giảng.
+Đề thi năm nay khó hơn năm ngoái nhiều.
+Em đang làm luận văn, chưa có thời gian đi chơi.
+Họp phụ huynh vào chiều thứ bảy tuần này.
+Con nhớ mang theo thước kẻ và bút chì nhé.
+Môn hoá khó quá, mình cần người kèm thêm.
+Bạn thấy thầy dạy lý năm nay thế nào?
+Học xong lớp mười hai em muốn đi du học.
+Cả lớp được nghỉ học vì trời mưa to.
+Anh chỉ em cách giải bài này với.
+Mỗi tối con đọc sách ít nhất nửa tiếng nhé.
+Học bổng năm nay mình nộp hồ sơ chưa nhỉ?
+Cậu ghi lại giúp mình mấy công thức thầy vừa viết nhé.
+# Đi lại
+Đường đông quá, chắc em đến muộn mười phút.
+Anh đón em ở cổng trường lúc năm giờ nhé.
+Xe hết xăng giữa đường, xui thật.
+Từ đây ra bến xe đi đường nào nhanh nhất?
+Chị đi xe máy hay đi ô tô lên đó?
+Mình đang kẹt xe trên cầu, chưa nhúc nhích được.
+Em nhớ đội mũ bảo hiểm cẩn thận nhé.
+Sáng nào tôi cũng đạp xe đi làm.
+Chỗ này cấm đỗ xe, anh chạy lên chút nữa đi.
+Ra sân bay mất khoảng bao lâu hả anh?
+Tàu chạy lúc sáu giờ sáng, mình ra ga sớm nhé.
+Đến ngã tư thì rẽ trái, đi thêm một đoạn là tới.
+Xe bị thủng lốp, con dắt bộ về nhà.
+Bố chở con đi học được không, con trễ rồi.
+Đoạn đường này đang sửa, bụi lắm.
+Gửi xe ở đâu vậy bác?
+Mai em đi chuyến xe khách sớm nhất về quê.
+Đèn đỏ rồi kìa, dừng lại đi anh!
+Đường trơn lắm, đi chậm thôi con.
+Nhà mình cách chợ chừng hai cây số.
+Chị đặt xe giúp em ra ga Hà Nội với.
+Vé máy bay dịp Tết đắt quá trời.
+Cậu đi thẳng, qua cây xăng là thấy nhà mình.
+Hôm nay đường thoáng, chạy có mười lăm phút là tới.
+Mình lạc đường rồi, bạn gửi lại địa chỉ giúp mình.
+# Du lịch
+Hè này cả nhà mình đi Đà Lạt nhé.
+Khách sạn này gần biển, đi bộ năm phút là tới.
+Anh đã đặt phòng ở Phú Quốc cho ba đêm rồi.
+Đi Hạ Long nhớ ngồi thuyền ngắm vịnh nhé.
+Em muốn ra Huế ăn bún bò và thăm kinh thành.
+Chuyến đi này mình tiết kiệm từ đầu năm đấy.
+Bạn có mang theo kem chống nắng không?
+Ở Sài Gòn có món gì ngon mà rẻ không anh?
+Chụp giúp chị một tấm ảnh ở đây với em.
+Đà Nẵng về đêm đẹp thật, cầu sáng rực.
+Mình đi chơi bốn ngày mà tiêu hết sạch tiền.
+Đồ đạc gọn nhẹ thôi, đừng mang nhiều quá.
+Cuối tuần này đi cắm trại ở ngoại thành không?
+Con thích tắm biển hơn leo núi mẹ ạ.
+Chợ đêm ở đây bán nhiều đồ lưu niệm lắm.
+Hướng dẫn viên dặn tám giờ sáng tập trung ở sảnh.
+Lần đầu em được đi máy bay, háo hức ghê.
+Phố cổ Hội An lên đèn trông như trong tranh.
+Mình nên mua quà gì cho mọi người ở nhà nhỉ?
+Đi du lịch tự túc vừa rẻ vừa thoải mái.
+Sáng mai dậy sớm ngắm bình minh trên biển nhé.
+Anh nhớ mang theo giấy tờ tuỳ thân đấy.
+Mùa này lên Sa Pa chắc lạnh lắm.
+Nhà nghỉ này sạch sẽ, chủ nhà lại dễ thương.
+Tháng sau mình rủ thêm vài người đi Côn Đảo nhé.
+# Thời tiết
+Hôm nay trời nắng gắt, ra đường nhớ che chắn nhé.
+Chiều nay có mưa rào, con mang áo mưa theo.
+Gió mùa về rồi, sáng nay lạnh hẳn.
+Trời nồm quá, nhà cửa ướt hết cả.
+Nghe nói mai có bão vào miền Trung.
+Sài Gòn mùa này chiều nào cũng mưa.
+Trời âm u thế này chắc sắp mưa to.
+Mùa thu Hà Nội mát mẻ dễ chịu thật.
+Nóng thế này mà mất điện thì chịu sao nổi.
+Em nhớ mặc thêm áo ấm, ngoài trời rét lắm.
+Sáng nay sương mù dày, đi xe phải bật đèn.
+Mưa từ đêm qua đến giờ vẫn chưa tạnh.
+Dự báo cuối tuần trời quang, đi chơi được đấy.
+Đường ngập sâu, xe chết máy cả loạt.
+Trời hanh khô, da tay nứt hết rồi.
+Ở Đà Lạt bốn mùa đều se se lạnh.
+Mưa phùn lất phất cả ngày, khó chịu ghê.
+Nắng lên rồi, mang chăn ra phơi đi con.
+Năm nay rét đậm sớm hơn mọi năm.
+Chị ơi, ngoài kia có cầu vồng kìa!
+Trời oi bức quá, chắc tối nay có giông.
+Mấy hôm nay nhiệt độ lên gần bốn mươi độ.
+Lũ về nhanh quá, bà con phải sơ tán gấp.
+Bạn ở đó trời có lạnh không?
+Gió to quá, cây đổ chắn ngang đường rồi.
+# Sức khoẻ
+Dạo này anh thấy trong người không được khoẻ.
+Con bị sốt từ tối qua, mai mẹ cho đi khám.
+Em nhớ uống thuốc sau bữa ăn nhé.
+Ngủ đủ giấc thì làm việc mới tỉnh táo được.
+Bác sĩ dặn bố bớt ăn mặn lại.
+Chị bị đau lưng mấy hôm nay, ngồi lâu là mỏi.
+Uống nhiều nước vào, trời nóng dễ mệt lắm.
+Mình đang ăn kiêng để giảm cân.
+Bạn đã tiêm phòng cúm năm nay chưa?
+Sáng nào ông cũng dậy sớm tập thể dục.
+Mẹ bị cảm nhẹ, nghỉ ngơi vài hôm là khỏi.
+Đừng thức khuya quá, hại sức khoẻ lắm.
+Em đau răng quá, chiều nay phải đi nha sĩ.
+Cuối năm công ty cho đi khám sức khoẻ định kỳ.
+Ăn nhiều rau xanh và hoa quả cho khoẻ người.
+Con bị ho, mẹ pha nước chanh mật ong cho uống nhé.
+Anh bỏ thuốc lá được ba tháng rồi đấy.
+Ngồi máy tính nhiều nên mắt em hay mỏi.
+Bà ngoại vừa xuất viện, cả nhà yên tâm rồi.
+Đi bộ mỗi tối nửa tiếng giúp ngủ ngon hơn.
+Chị thấy chóng mặt, cho chị ngồi nghỉ chút.
+Vết thương còn sưng, đừng để dính nước nhé.
+Lúc nào mệt quá thì xin nghỉ một hôm đi em.
+Tôi phải kiêng đồ ngọt vì đường huyết hơi cao.
+Ở bệnh viện xếp hàng chờ cả buổi sáng.
+# Thể thao và giải trí
+Tối nay đội tuyển đá, ra quán xem cùng nhé.
+Cuối tuần mình đi đánh cầu lông không?
+Anh Tuấn bơi giỏi lắm, mỗi sáng bơi một tiếng.
+Phim này hay lắm, em xem hai lần rồi.
+Chiều nay lớp con có trận bóng đá với lớp bên.
+Bạn thích nghe nhạc gì nhất?
+Tối thứ bảy cả nhóm đi hát nhé.
+Ông với bố ngồi đánh cờ cả buổi chiều.
+Đội nhà thắng rồi, cả xóm hò reo ầm ĩ!
+Em đang tập chạy bộ, mỗi ngày ba cây số.
+Rạp chiếu phim gần nhà mới mở, rộng lắm.
+Chị đăng ký học nhảy vào tối thứ ba và thứ năm.
+Ngày mai có giải chạy quanh hồ, cậu tham gia không?
+Hôm qua cả nhà đi xem xiếc vui ơi là vui.
+Mình mê đọc truyện trinh thám từ hồi cấp hai.
+Trận chung kết tối qua căng thẳng đến phút cuối.
+Con muốn học đàn hay học vẽ?
+Hè này cho con đi học bơi nhé mẹ.
+Cuối tuần anh hay đi câu cá ở hồ gần nhà.
+Tối nay trên truyền hình có ca nhạc hay đấy.
+Mai và Hoa rủ nhau đi xem triển lãm tranh.
+Đá bóng xong ra uống nước mía cho mát nhé.
+Mình thua ván này rồi, chơi lại ván nữa đi.
+Bóng chuyền bãi biển nhìn vui mà mệt phết.
+Tối nào bố cũng xem thời sự rồi mới đi ngủ.
+# Tục ngữ ca dao
+Có công mài sắt, có ngày nên kim.
+Ăn quả nhớ kẻ trồng cây.
+Uống nước nhớ nguồn.
+Gần mực thì đen, gần đèn thì sáng.
+Một cây làm chẳng nên non, ba cây chụm lại nên hòn núi cao.
+Tốt gỗ hơn tốt nước sơn.
+Đi một ngày đàng, học một sàng khôn.
+Không thầy đố mày làm nên.
+Lá lành đùm lá rách.
+Thương người như thể thương thân.
+Ăn cây nào, rào cây ấy.
+Nước chảy đá mòn.
+Có chí thì nên.
+Một con ngựa đau, cả tàu bỏ cỏ.
+Bầu ơi thương lấy bí cùng, tuy rằng khác giống nhưng chung một giàn.
+Chớ thấy sóng cả mà ngã tay chèo.
+Ăn có nhai, nói có nghĩ.
+Học ăn, học nói, học gói, học mở.
+Cái nết đánh chết cái đẹp.
+Tiên học lễ, hậu học văn.
+Uốn cây từ thuở còn non, dạy con từ thuở con còn bi bô.
+Ở hiền gặp lành.
+Một điều nhịn, chín điều lành.
+Lời nói chẳng mất tiền mua, lựa lời mà nói cho vừa lòng nhau.
+Công cha như núi Thái Sơn, nghĩa mẹ như nước trong nguồn chảy ra.

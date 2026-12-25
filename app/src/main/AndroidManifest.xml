@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- A key strength the user set needs the vibrator itself; granted at install, no prompt. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- Dictation over the keys, asked for only once the user starts or chooses it; Google's service
+         records on this app's behalf. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
+
+    <!-- To find Google's voice keyboard and speech service; hidden from apps otherwise. -->
+    <queries>
+        <intent>
+            <action android:name="android.view.InputMethod" />
+        </intent>
+        <!-- The phone's page for keyboard vibration. -->
+        <intent>
+            <action android:name="android.settings.KEYBOARD_VIBRATION_SETTINGS" />
+        </intent>
+        <package android:name="com.google.android.tts" />
+        <package android:name="com.google.android.googlequicksearchbox" />
+    </queries>
+
+    <application
+        android:name=".NgoSenApp"
+        android:allowBackup="true"
+        android:backupAgent=".BackupAgent"
+        android:fullBackupOnly="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true">
+
+        <!-- A copy comes back into a process without NgoSenApp, which would otherwise look for it too soon. -->
+        <property
+            android:name="android.app.backup.PROPERTY_USE_RESTRICTED_BACKUP_MODE"
+            android:value="true" />
+
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="true"
+            android:theme="@style/Theme.NgoSen"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Settings pages opened from the main one. No keyboard pops up on arrival: the keyboard
+             page has a try field, and the user taps it when ready. -->
+        <activity
+            android:name=".AppearanceSettingsActivity"
+            android:exported="false"
+            android:label="@string/page_appearance"
+            android:theme="@style/Theme.NgoSen"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+
+        <activity
+            android:name=".KeyboardSettingsActivity"
+            android:exported="false"
+            android:label="@string/page_feel"
+            android:theme="@style/Theme.NgoSen"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+
+        <activity
+            android:name=".FixSettingsActivity"
+            android:exported="false"
+            android:label="@string/page_fix"
+            android:theme="@style/Theme.NgoSen"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+
+        <activity
+            android:name=".ClipSettingsActivity"
+            android:exported="false"
+            android:label="@string/page_clips"
+            android:theme="@style/Theme.NgoSen"
+            android:windowSoftInputMode="stateAlwaysHidden|adjustResize" />
+
+        <activity
+            android:name=".VoiceSettingsActivity"
+            android:exported="false"
+            android:label="@string/page_voice"
+            android:theme="@style/Theme.NgoSen"
+            android:windowSoftInputMode="stateAlwaysHidden|adjustResize" />
+
+        <activity
+            android:name=".HelpActivity"
+            android:exported="false"
+            android:label="@string/page_help"
+            android:theme="@style/Theme.NgoSen"
+            android:windowSoftInputMode="stateAlwaysHidden|adjustResize" />
+
+        <!-- No field of its own: the keyboard the add dialog opens must not stay up after it. -->
+        <activity
+            android:name=".ShorthandSettingsActivity"
+            android:exported="false"
+            android:label="@string/page_shorthand"
+            android:theme="@style/Theme.NgoSen"
+            android:windowSoftInputMode="stateAlwaysHidden|adjustResize" />
+
+        <!-- Its search and add fields bring the keyboard up only when tapped. -->
+        <activity
+            android:name=".LearnSettingsActivity"
+            android:exported="false"
+            android:label="@string/learn_words"
+            android:theme="@style/Theme.NgoSen"
+            android:windowSoftInputMode="stateAlwaysHidden|adjustResize" />
+
+        <activity
+            android:name=".BackupActivity"
+            android:exported="false"
+            android:label="@string/page_backup"
+            android:theme="@style/Theme.NgoSen"
+            android:windowSoftInputMode="stateAlwaysHidden|adjustResize" />
+
+        <!-- Has keys of its own and no field: the keyboard never opens here. -->
+        <activity
+            android:name=".SwipePracticeActivity"
+            android:exported="false"
+            android:label="@string/swipe_practice"
+            android:theme="@style/Theme.NgoSen"
+            android:windowSoftInputMode="stateAlwaysHidden|adjustResize" />
+
+        <activity
+            android:name=".LicencesActivity"
+            android:exported="false"
+            android:theme="@style/Theme.NgoSen" />
+
+        <activity
+            android:name=".MicPermissionActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/Theme.NgoSen.Unseen" />
+
+        <!-- Hands a picture from the clipboard history to the app it is pasted into, one at a time. -->
+        <provider
+            android:name=".ClipProvider"
+            android:authorities="${applicationId}.clips"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
+        <service
+            android:name=".NgoSenIme"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data
+                android:name="android.view.im"
+                android:resource="@xml/method" />
+        </service>
+    </application>
+</manifest>

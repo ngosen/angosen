@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand colours from the Linux edition's DESIGN.md. -->
+    <color name="enamel">#1C6B5F</color>
+    <color name="on_enamel">#F0F5EE</color>
+
+    <!-- Settings screen, light. Accent is enamel; text contrast on surface is above 7:1. -->
+    <color name="surface">#F7F9F6</color>
+    <color name="on_surface">#1B1F1D</color>
+    <color name="on_surface_variant">#48504C</color>
+    <color name="accent">#1C6B5F</color>
+    <color name="on_accent">#FFFFFF</color>
+    <!-- Settings cards: white on the surface; the icon well and note share the shift-key tint. -->
+    <color name="card">#FFFFFF</color>
+    <color name="card_line">#E1E6E2</color>
+    <color name="tint">#D4E8E2</color>
+    <color name="on_tint">#1C6B5F</color>
+    <color name="danger">#A3352A</color>
+
+    <!-- Keyboard: the rest of its colours come in tints, from tools/key-colours.py. -->
+    <color name="key_shadow">#38000000</color>
+    <color name="bubble_shadow">#47000000</color>
+    <!-- Pictures of a light and a dark keyboard, the same day and night. -->
+    <color name="sample_light">#E4E7E3</color>
+    <color name="sample_light_key">#FFFFFF</color>
+    <color name="sample_dark">#1A1E1C</color>
+    <color name="sample_dark_key">#545C58</color>
+    <color name="sample_edge">#8A928E</color>
+    <!-- The undo bar after deleting from the clipboard history: dark on the light keyboard,
+         light on the dark one. -->
+    <color name="snack">#2B302D</color>
+    <!-- A bar action that does not apply to the selected copy (Ghim on a masked one). -->
+    <color name="bar_off">#8A928E</color>
+    <color name="on_snack">#E8ECE9</color>
+</resources>

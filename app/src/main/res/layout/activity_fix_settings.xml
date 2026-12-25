@@ -1,0 +1,293 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:ignore="TooManyViews">
+
+    <LinearLayout
+        android:id="@+id/header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="8dp">
+
+        <ImageButton
+            android:id="@+id/back"
+            style="@style/Settings.Back"
+            android:contentDescription="@string/page_back" />
+
+        <TextView
+            android:id="@+id/title"
+            style="@style/Settings.PageTitle"
+            android:text="@string/page_fix" />
+    </LinearLayout>
+
+    <ScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="32dp">
+
+            <TextView
+                android:id="@+id/bar_heading"
+                style="@style/Settings.Section"
+                android:text="@string/section_suggestions" />
+
+            <LinearLayout
+                style="@style/Settings.Card">
+
+                <LinearLayout
+                    android:id="@+id/row_suggest_words"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/suggest_words" />
+
+                        <TextView
+                            style="@style/Settings.RowSummary"
+                            android:text="@string/suggest_words_summary" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/switch_suggest_words"
+                        style="@style/Settings.RowControl"
+                        android:layout_marginStart="16dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/row_emoji_suggest"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/emoji_suggest" />
+
+                        <TextView
+                            style="@style/Settings.RowSummary"
+                            android:text="@string/emoji_suggest_summary" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/switch_emoji_suggest"
+                        style="@style/Settings.RowControl"
+                        android:layout_marginStart="16dp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/fix_heading"
+                style="@style/Settings.Section"
+                android:text="@string/section_fix" />
+
+            <LinearLayout
+                style="@style/Settings.Card">
+
+                <LinearLayout
+                    android:id="@+id/row_marks"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/guess_marks" />
+
+                        <TextView
+                            style="@style/Settings.RowSummary"
+                            android:text="@string/guess_marks_summary" />
+
+                        <TextView
+                            style="@style/Settings.Example"
+                            android:text="@string/guess_marks_example" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/switch_marks"
+                        style="@style/Settings.RowControl"
+                        android:layout_marginStart="16dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/row_misspellings"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/fix_misspellings" />
+
+                        <TextView
+                            style="@style/Settings.RowSummary"
+                            android:text="@string/fix_misspellings_summary" />
+
+                        <TextView
+                            style="@style/Settings.Example"
+                            android:text="@string/fix_misspellings_example" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/switch_misspellings"
+                        style="@style/Settings.RowControl"
+                        android:layout_marginStart="16dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/row_fix"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/fix_typos" />
+
+                        <TextView
+                            style="@style/Settings.Example"
+                            android:text="@string/fix_typos_example" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/switch_fix"
+                        style="@style/Settings.RowControl"
+                        android:layout_marginStart="16dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/fix_level"
+                    style="@style/Settings.CardBlock">
+
+                    <TextView
+                        style="@style/Settings.RowTitle"
+                        android:text="@string/section_fix_level" />
+
+                    <LinearLayout
+                        android:id="@+id/group_fix"
+                        style="@style/Settings.Cells">
+
+                        <RadioButton
+                            android:id="@+id/fix_cautious"
+                            style="@style/Settings.CardCell" />
+
+                        <RadioButton
+                            android:id="@+id/fix_medium"
+                            style="@style/Settings.CardCell" />
+
+                        <RadioButton
+                            android:id="@+id/fix_strong"
+                            style="@style/Settings.CardCell" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/fix_level_summary"
+                        style="@style/Settings.RowSummary" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                style="@style/Settings.PageNote"
+                android:text="@string/fix_note" />
+
+            <TextView
+                android:id="@+id/kept_heading"
+                style="@style/Settings.Section"
+                android:text="@string/kept_title" />
+
+            <LinearLayout
+                android:id="@+id/group_kept"
+                style="@style/Settings.Cells"
+                android:layout_marginHorizontal="@dimen/card_margin">
+
+                <RadioButton
+                    android:id="@+id/kept_1"
+                    style="@style/Settings.Cell" />
+
+                <RadioButton
+                    android:id="@+id/kept_2"
+                    style="@style/Settings.Cell" />
+
+                <RadioButton
+                    android:id="@+id/kept_3"
+                    style="@style/Settings.Cell" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/Settings.PageNote"
+                android:text="@string/kept_summary" />
+
+            <TextView
+                android:id="@+id/kept_note"
+                style="@style/Settings.Note"
+                android:visibility="gone"
+                android:text="@string/kept_needs_learning" />
+
+            <TextView
+                android:id="@+id/caps_heading"
+                style="@style/Settings.Section"
+                android:text="@string/section_caps" />
+
+            <LinearLayout
+                style="@style/Settings.Card">
+
+                <LinearLayout
+                    android:id="@+id/row_auto_caps"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/auto_caps" />
+
+                        <TextView
+                            style="@style/Settings.RowSummary"
+                            android:text="@string/auto_caps_summary" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/switch_auto_caps"
+                        style="@style/Settings.RowControl"
+                        android:layout_marginStart="16dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/row_period"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/double_space" />
+
+                        <TextView
+                            style="@style/Settings.RowSummary"
+                            android:text="@string/double_space_summary" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/switch_period"
+                        style="@style/Settings.RowControl"
+                        android:layout_marginStart="16dp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

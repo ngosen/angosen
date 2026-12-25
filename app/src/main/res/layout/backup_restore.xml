@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What a backup file holds, each part to take or leave. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingTop="8dp">
+
+        <TextView
+            android:id="@+id/made"
+            style="@style/Settings.RowSummary"
+            android:paddingHorizontal="24dp"
+            android:paddingBottom="8dp" />
+
+        <LinearLayout
+            android:id="@+id/part_settings"
+            style="@style/Settings.CardRow"
+            android:paddingHorizontal="24dp">
+
+            <CheckBox
+                style="@style/Settings.RowControl"
+                android:layout_marginEnd="12dp" />
+
+            <LinearLayout style="@style/Settings.RowText">
+
+                <TextView
+                    style="@style/Settings.RowTitle"
+                    android:tag="title" />
+
+                <TextView
+                    android:id="@+id/part_settings_summary"
+                    style="@style/Settings.RowSummary" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/part_shortcuts"
+            style="@style/Settings.CardRow"
+            android:paddingHorizontal="24dp">
+
+            <CheckBox
+                style="@style/Settings.RowControl"
+                android:layout_marginEnd="12dp" />
+
+            <LinearLayout style="@style/Settings.RowText">
+
+                <TextView
+                    style="@style/Settings.RowTitle"
+                    android:tag="title" />
+
+                <TextView
+                    style="@style/Settings.RowSummary"
+                    android:text="@string/backup_take_shortcuts_summary" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/part_themes"
+            style="@style/Settings.CardRow"
+            android:paddingHorizontal="24dp">
+
+            <CheckBox
+                style="@style/Settings.RowControl"
+                android:layout_marginEnd="12dp" />
+
+            <LinearLayout style="@style/Settings.RowText">
+
+                <TextView
+                    style="@style/Settings.RowTitle"
+                    android:tag="title" />
+
+                <TextView
+                    style="@style/Settings.RowSummary"
+                    android:text="@string/backup_take_themes_summary" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/part_words"
+            style="@style/Settings.CardRow"
+            android:paddingHorizontal="24dp">
+
+            <CheckBox
+                style="@style/Settings.RowControl"
+                android:layout_marginEnd="12dp" />
+
+            <LinearLayout style="@style/Settings.RowText">
+
+                <TextView
+                    style="@style/Settings.RowTitle"
+                    android:tag="title" />
+
+                <TextView
+                    style="@style/Settings.RowSummary"
+                    android:text="@string/backup_take_words_summary" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

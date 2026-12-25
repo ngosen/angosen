@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Clock: emoji used lately. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M21,12 A9,9 0 1,1 3,12 A9,9 0 1,1 21,12 Z M12,7 L12,12 L15.5,14"
+        android:strokeWidth="2"
+        android:strokeColor="?attr/bar_icon"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

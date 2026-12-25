@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Naming one folder leaves out all else; only the one file the backup agent packs is ever in it.
+     Nothing goes from phone to phone by cable: a missing section would let everything through. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="file" path="auto-backup/" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" />
+        <exclude domain="file" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+    </device-transfer>
+</data-extraction-rules>

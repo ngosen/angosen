@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:ignore="TooManyViews">
+
+    <LinearLayout
+        android:id="@+id/header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="8dp">
+
+        <ImageButton
+            android:id="@+id/back"
+            style="@style/Settings.Back"
+            android:contentDescription="@string/page_back" />
+
+        <TextView
+            android:id="@+id/title"
+            style="@style/Settings.PageTitle"
+            android:text="@string/page_voice" />
+    </LinearLayout>
+
+    <ScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="32dp">
+
+            <LinearLayout
+                style="@style/Settings.Card"
+                android:layout_marginTop="8dp">
+
+                <LinearLayout
+                    android:id="@+id/row_voice_google"
+                    style="@style/Settings.CardRow">
+
+                    <RadioButton
+                        android:id="@+id/radio_voice_google"
+                        style="@style/Settings.RowControl"
+                        android:layout_marginStart="@dimen/radio_inset"
+                        android:layout_marginEnd="16dp" />
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/voice_google" />
+
+                        <TextView
+                            style="@style/Settings.RowSummary"
+                            android:text="@string/voice_google_summary" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/row_voice_inside"
+                    style="@style/Settings.CardRow">
+
+                    <RadioButton
+                        android:id="@+id/radio_voice_inside"
+                        style="@style/Settings.RowControl"
+                        android:layout_marginStart="@dimen/radio_inset"
+                        android:layout_marginEnd="16dp" />
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/voice_inside" />
+
+                        <TextView
+                            android:id="@+id/voice_inside_summary"
+                            style="@style/Settings.RowSummary"
+                            android:text="@string/voice_inside_summary" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/voice_missing"
+                style="@style/Settings.Note"
+                android:orientation="vertical"
+                android:paddingVertical="0dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/voice_missing"
+                    android:textColor="@color/on_tint"
+                    android:textSize="14sp" />
+
+                <Button
+                    android:id="@+id/voice_install"
+                    style="@style/Settings.TextButton"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/voice_install" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/Settings.PageNote"
+                android:text="@string/voice_note" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

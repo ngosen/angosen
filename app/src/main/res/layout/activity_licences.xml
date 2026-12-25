@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/scroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:fillViewport="true">
+
+    <!-- Rows, sections or the text itself are added in code, from the assets the build packed. -->
+    <LinearLayout
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="32dp">
+
+        <ImageButton
+            android:id="@+id/back"
+            style="@style/Settings.Back"
+            android:contentDescription="@string/page_back" />
+
+        <TextView
+            android:id="@+id/title"
+            style="@style/Settings.PageTitle" />
+
+        <TextView
+            android:id="@+id/lead"
+            style="@style/Settings.Lead"
+            android:visibility="gone" />
+    </LinearLayout>
+</ScrollView>

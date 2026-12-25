@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="page_margin">24dp</dimen>
+    <dimen name="card_margin">16dp</dimen>
+    <!-- Half the 8dp between two tint cells; the grid gives up as much at its sides. -->
+    <dimen name="tint_gap">4dp</dimen>
+    <dimen name="tint_margin">12dp</dimen>
+    <!-- As tall as the keyboard's own bar: InputFrame.BAR_DP. -->
+    <dimen name="keyboard_bar">44dp</dimen>
+    <dimen name="preview_strip">40dp</dimen>
+    <!-- The framework radio button draws its circle inset; pull it back onto the text margin. -->
+    <dimen name="radio_inset">-6dp</dimen>
+</resources>

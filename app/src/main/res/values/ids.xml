@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TalkBack's custom action on a clipboard history cell. -->
+    <item name="action_clip_delete" type="id" />
+    <item name="action_clip_pin" type="id" />
+</resources>

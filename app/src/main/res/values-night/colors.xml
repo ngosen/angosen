@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings screen, dark: a lighter enamel keeps the accent readable on the dark surface. -->
+    <color name="surface">#111413</color>
+    <color name="on_surface">#E8ECE9</color>
+    <color name="on_surface_variant">#B4BDB8</color>
+    <color name="accent">#7FD3C2</color>
+    <color name="on_accent">#0E1A17</color>
+    <!-- Cards a step above the surface. Text on the tint is the plain light text: the accent on
+         it would fall short of 4.5:1. The light red would be lost on the dark card. -->
+    <color name="card">#1C2120</color>
+    <color name="card_line">#2A302E</color>
+    <color name="tint">#2F5A52</color>
+    <color name="on_tint">#E8ECE9</color>
+    <color name="danger">#FFB4A9</color>
+
+    <!-- Keyboard: the rest of its colours come in tints, from tools/key-colours.py. -->
+    <color name="key_shadow">#8C000000</color>
+    <color name="bubble_shadow">#99000000</color>
+    <!-- The undo bar after deleting from the clipboard history: dark on the light keyboard,
+         light on the dark one. -->
+    <color name="snack">#E8ECE9</color>
+    <color name="on_snack">#1B1F1D</color>
+</resources>

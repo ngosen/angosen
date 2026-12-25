@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- settingsActivity puts a gear next to Ngó Sen in the system keyboard list. -->
+<input-method xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:settingsActivity="io.github.ngosen.android.SettingsActivity"
+    android:supportsInlineSuggestions="true"
+    android:supportsSwitchingToNextInputMethod="true"
+    tools:targetApi="30">
+    <subtype
+        android:imeSubtypeLocale="vi_VN"
+        android:imeSubtypeMode="keyboard"
+        android:label="@string/subtype_vietnamese" />
+</input-method>

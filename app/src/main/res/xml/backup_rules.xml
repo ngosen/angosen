@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older read this instead of data_extraction_rules.xml. Naming one folder leaves
+     out all else; only the one file the backup agent packs is ever in it. -->
+<full-backup-content>
+    <include domain="file" path="auto-backup/" />
+</full-backup-content>

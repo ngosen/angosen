@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:ignore="TooManyViews">
+
+    <LinearLayout
+        android:id="@+id/header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="8dp">
+
+        <ImageButton
+            android:id="@+id/back"
+            style="@style/Settings.Back"
+            android:contentDescription="@string/page_back" />
+
+        <TextView
+            android:id="@+id/title"
+            style="@style/Settings.PageTitle"
+            android:text="@string/page_help" />
+    </LinearLayout>
+
+    <ScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="32dp">
+
+            <TextView
+                android:id="@+id/gestures_heading"
+                style="@style/Settings.Section"
+                android:text="@string/section_gestures" />
+
+            <LinearLayout
+                style="@style/Settings.Card">
+
+                <LinearLayout
+                    style="@style/Settings.CardInfo">
+
+                    <TextView
+                        style="@style/Settings.TipDo"
+                        android:text="@string/tip_hold" />
+
+                    <TextView
+                        style="@style/Settings.TipGives"
+                        android:text="@string/tip_hold_gives" />
+                </LinearLayout>
+
+                <LinearLayout
+                    style="@style/Settings.CardInfo">
+
+                    <TextView
+                        style="@style/Settings.TipDo"
+                        android:text="@string/tip_vowel" />
+
+                    <TextView
+                        style="@style/Settings.TipGives"
+                        android:text="@string/tip_vowel_gives" />
+                </LinearLayout>
+
+                <LinearLayout
+                    style="@style/Settings.CardInfo">
+
+                    <TextView
+                        style="@style/Settings.TipDo"
+                        android:text="@string/tip_space" />
+
+                    <TextView
+                        style="@style/Settings.TipGives"
+                        android:text="@string/tip_space_gives" />
+                </LinearLayout>
+
+                <LinearLayout
+                    style="@style/Settings.CardInfo">
+
+                    <TextView
+                        style="@style/Settings.TipDo"
+                        android:text="@string/tip_switch" />
+
+                    <TextView
+                        style="@style/Settings.TipGives"
+                        android:text="@string/tip_switch_gives" />
+                </LinearLayout>
+
+                <LinearLayout
+                    style="@style/Settings.CardInfo">
+
+                    <TextView
+                        style="@style/Settings.TipDo"
+                        android:text="@string/tip_erase" />
+
+                    <TextView
+                        style="@style/Settings.TipGives"
+                        android:text="@string/tip_erase_gives" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/better_heading"
+                style="@style/Settings.Section"
+                android:text="@string/section_better" />
+
+            <LinearLayout
+                style="@style/Settings.Card">
+
+                <LinearLayout
+                    android:id="@+id/row_swipe_practice"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/swipe_practice" />
+
+                        <TextView
+                            style="@style/Settings.RowSummary"
+                            android:text="@string/swipe_practice_summary" />
+                    </LinearLayout>
+
+                    <ImageView
+                        style="@style/Settings.Chevron"
+                        android:contentDescription="@null" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/row_report"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/report_title" />
+
+                        <TextView
+                            android:id="@+id/report_summary"
+                            style="@style/Settings.RowSummary" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/about_heading"
+                style="@style/Settings.Section"
+                android:text="@string/section_about" />
+
+            <LinearLayout
+                style="@style/Settings.Card">
+
+                <LinearLayout
+                    android:id="@+id/row_licences"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/licences_title" />
+
+                        <TextView
+                            style="@style/Settings.RowSummary"
+                            android:text="@string/licences_row_summary" />
+                    </LinearLayout>
+
+                    <ImageView
+                        style="@style/Settings.Chevron"
+                        android:contentDescription="@null" />
+                </LinearLayout>
+
+                <LinearLayout
+                    style="@style/Settings.CardInfo">
+
+                    <TextView
+                        style="@style/Settings.TipDo"
+                        android:text="@string/version" />
+
+                    <TextView
+                        android:id="@+id/version_value"
+                        style="@style/Settings.TipGives" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

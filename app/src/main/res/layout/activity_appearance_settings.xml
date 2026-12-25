@@ -1,0 +1,1318 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:orientation="vertical"
+    tools:ignore="TooManyViews">
+
+    <!-- Back and title scroll with the settings: the docked keyboard takes the room a pinned
+         header would. -->
+    <LinearLayout
+        android:id="@+id/header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="8dp">
+
+        <ImageButton
+            android:id="@+id/back"
+            style="@style/Settings.Back"
+            android:contentDescription="@string/page_back" />
+
+        <TextView
+            android:id="@+id/title"
+            style="@style/Settings.PageTitle"
+            android:text="@string/page_appearance" />
+    </LinearLayout>
+
+    <io.github.ngosen.android.TabbedScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="32dp">
+
+            <!-- The four parts of the page. LookTabs keeps the strip in sight once the title has
+                 scrolled away; it slides sideways only where large letters do not fit. -->
+            <HorizontalScrollView
+                android:id="@+id/look_tabs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/surface"
+                android:elevation="1dp"
+                android:outlineProvider="none"
+                android:fillViewport="true"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_tabs"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="8dp">
+
+                    <TextView
+                        android:id="@+id/tab_colours"
+                        style="@style/Settings.Tab"
+                        android:text="@string/tab_colours" />
+
+                    <TextView
+                        android:id="@+id/tab_size"
+                        style="@style/Settings.Tab"
+                        android:text="@string/tab_size" />
+
+                    <TextView
+                        android:id="@+id/tab_letters"
+                        style="@style/Settings.Tab"
+                        android:text="@string/tab_letters" />
+
+                    <TextView
+                        android:id="@+id/tab_tools"
+                        style="@style/Settings.Tab"
+                        android:text="@string/tab_tools" />
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <LinearLayout
+                android:id="@+id/look_colours"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/colours_heading"
+                    style="@style/Settings.Section"
+                    android:text="@string/section_colours" />
+
+                <LinearLayout
+                    android:id="@+id/group_colours"
+                    android:layout_width="match_parent"
+                    android:baselineAligned="false"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/card_margin"
+                    android:divider="@drawable/gap_8"
+                    android:orientation="horizontal"
+                    android:showDividers="middle">
+
+                    <RadioButton
+                        android:id="@+id/colours_phone"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="76dp"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:drawableTop="@drawable/ic_colours_phone"
+                        android:drawablePadding="6dp"
+                        android:gravity="center"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="10dp"
+                        android:text="@string/colours_phone"
+                        android:textColor="@color/on_surface"
+                        android:textSize="16sp" />
+
+                    <RadioButton
+                        android:id="@+id/colours_light"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="76dp"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:drawableTop="@drawable/ic_colours_light"
+                        android:drawablePadding="6dp"
+                        android:gravity="center"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="10dp"
+                        android:text="@string/colours_light"
+                        android:textColor="@color/on_surface"
+                        android:textSize="16sp" />
+
+                    <RadioButton
+                        android:id="@+id/colours_dark"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="76dp"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:drawableTop="@drawable/ic_colours_dark"
+                        android:drawablePadding="6dp"
+                        android:gravity="center"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="10dp"
+                        android:text="@string/colours_dark"
+                        android:textColor="@color/on_surface"
+                        android:textSize="16sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/colours_note"
+                    style="@style/Settings.Note" />
+
+                <TextView
+                    android:id="@+id/tint_heading"
+                    style="@style/Settings.Section"
+                    android:text="@string/section_tint" />
+
+                <GridLayout
+                    android:id="@+id/group_tint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/tint_margin">
+
+                    <RadioButton
+                        android:id="@+id/tint_jade"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:drawablePadding="6dp"
+                        android:gravity="center"
+                        android:minHeight="76dp"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="10dp"
+                        android:text="@string/tint_jade"
+                        android:textColor="@color/on_surface"
+                        android:textSize="14sp" />
+
+                    <RadioButton
+                        android:id="@+id/tint_lotus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:drawablePadding="6dp"
+                        android:gravity="center"
+                        android:minHeight="76dp"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="10dp"
+                        android:text="@string/tint_lotus"
+                        android:textColor="@color/on_surface"
+                        android:textSize="14sp" />
+
+                    <RadioButton
+                        android:id="@+id/tint_violet"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:drawablePadding="6dp"
+                        android:gravity="center"
+                        android:minHeight="76dp"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="10dp"
+                        android:text="@string/tint_violet"
+                        android:textColor="@color/on_surface"
+                        android:textSize="14sp" />
+
+                    <RadioButton
+                        android:id="@+id/tint_sea"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:drawablePadding="6dp"
+                        android:gravity="center"
+                        android:minHeight="76dp"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="10dp"
+                        android:text="@string/tint_sea"
+                        android:textColor="@color/on_surface"
+                        android:textSize="14sp" />
+
+                    <RadioButton
+                        android:id="@+id/tint_clay"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:drawablePadding="6dp"
+                        android:gravity="center"
+                        android:minHeight="76dp"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="10dp"
+                        android:text="@string/tint_clay"
+                        android:textColor="@color/on_surface"
+                        android:textSize="14sp" />
+
+                    <RadioButton
+                        android:id="@+id/tint_grey"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:drawablePadding="6dp"
+                        android:gravity="center"
+                        android:minHeight="76dp"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="10dp"
+                        android:text="@string/tint_grey"
+                        android:textColor="@color/on_surface"
+                        android:textSize="14sp" />
+
+                    <RadioButton
+                        android:id="@+id/tint_phone"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:drawablePadding="6dp"
+                        android:gravity="center"
+                        android:minHeight="76dp"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="10dp"
+                        android:text="@string/tint_phone"
+                        android:textColor="@color/on_surface"
+                        android:textSize="14sp" />
+                </GridLayout>
+
+                <TextView
+                    android:id="@+id/sets_heading"
+                    style="@style/Settings.Section"
+                    android:text="@string/section_sets" />
+
+                <GridLayout
+                    android:id="@+id/group_sets"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/tint_margin">
+
+                    <RadioButton
+                        android:id="@+id/set_celadon"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:drawablePadding="8dp"
+                        android:gravity="center"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="10dp"
+                        android:text="@string/set_celadon"
+                        android:textColor="@color/on_surface"
+                        android:textSize="14sp" />
+
+                    <RadioButton
+                        android:id="@+id/set_cobalt"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:drawablePadding="8dp"
+                        android:gravity="center"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="10dp"
+                        android:text="@string/set_cobalt"
+                        android:textColor="@color/on_surface"
+                        android:textSize="14sp" />
+
+                    <RadioButton
+                        android:id="@+id/set_eel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:drawablePadding="8dp"
+                        android:gravity="center"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="10dp"
+                        android:text="@string/set_eel"
+                        android:textColor="@color/on_surface"
+                        android:textSize="14sp" />
+                </GridLayout>
+
+                <TextView
+                    android:id="@+id/themes_heading"
+                    style="@style/Settings.Section"
+                    android:text="@string/section_themes" />
+
+                <GridLayout
+                    android:id="@+id/group_themes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/tint_margin">
+
+                    <Button
+                        android:id="@+id/theme_add"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_add_tile"
+                        android:drawableTop="@drawable/ic_add"
+                        android:drawablePadding="4dp"
+                        android:gravity="center"
+                        android:minWidth="0dp"
+                        android:minHeight="76dp"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="10dp"
+                        android:stateListAnimator="@null"
+                        android:text="@string/theme_add"
+                        android:textAllCaps="false"
+                        android:textColor="@color/on_surface"
+                        android:textSize="14sp" />
+                </GridLayout>
+
+                <TextView
+                    android:id="@+id/themes_note"
+                    style="@style/Settings.Note" />
+
+                <LinearLayout
+                    android:id="@+id/photo_card"
+                    style="@style/Settings.Card"
+                    android:layout_marginTop="8dp"
+                    android:paddingHorizontal="16dp"
+                    android:paddingTop="16dp"
+                    android:showDividers="none">
+
+                    <io.github.ngosen.android.PhotoPlaceView
+                        android:id="@+id/photo_place"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/photo_place" />
+
+                    <TextView
+                        style="@style/Settings.RowSummary"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/photo_place_summary" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:importantForAccessibility="no"
+                            android:text="@string/photo_zoom" />
+
+                        <TextView
+                            android:id="@+id/zoom_value"
+                            style="@style/Settings.RowTitle"
+                            android:layout_width="wrap_content"
+                            android:importantForAccessibility="no" />
+                    </LinearLayout>
+
+                    <SeekBar
+                        android:id="@+id/zoom_seek"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="-16dp"
+                        android:minHeight="48dp"
+                        android:contentDescription="@string/photo_zoom"
+                        android:saveEnabled="false" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:importantForAccessibility="no"
+                            android:text="@string/photo_cover" />
+
+                        <TextView
+                            android:id="@+id/photo_value"
+                            style="@style/Settings.RowTitle"
+                            android:layout_width="wrap_content"
+                            android:importantForAccessibility="no" />
+                    </LinearLayout>
+
+                    <SeekBar
+                        android:id="@+id/photo_seek"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="-16dp"
+                        android:minHeight="48dp"
+                        android:contentDescription="@string/photo_cover"
+                        android:saveEnabled="false" />
+
+                    <TextView
+                        style="@style/Settings.RowSummary"
+                        android:text="@string/photo_cover_summary" />
+
+                    <TextView
+                        style="@style/Settings.RowTitle"
+                        android:layout_marginTop="16dp"
+                        android:text="@string/theme_marks" />
+
+                    <!-- Saved while hidden, with no theme, they would come back with none chosen. -->
+
+                    <LinearLayout
+                        android:id="@+id/marks"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="-6dp"
+                        android:orientation="horizontal">
+
+                        <RadioButton
+                            android:id="@+id/mark_jade"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_weight="1"
+                            android:button="@null"
+                            android:contentDescription="@string/tint_jade"
+                            android:saveEnabled="false" />
+
+                        <RadioButton
+                            android:id="@+id/mark_lotus"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_weight="1"
+                            android:button="@null"
+                            android:contentDescription="@string/tint_lotus"
+                            android:saveEnabled="false" />
+
+                        <RadioButton
+                            android:id="@+id/mark_violet"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_weight="1"
+                            android:button="@null"
+                            android:contentDescription="@string/tint_violet"
+                            android:saveEnabled="false" />
+
+                        <RadioButton
+                            android:id="@+id/mark_sea"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_weight="1"
+                            android:button="@null"
+                            android:contentDescription="@string/tint_sea"
+                            android:saveEnabled="false" />
+
+                        <RadioButton
+                            android:id="@+id/mark_clay"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_weight="1"
+                            android:button="@null"
+                            android:contentDescription="@string/tint_clay"
+                            android:saveEnabled="false" />
+
+                        <RadioButton
+                            android:id="@+id/mark_grey"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_weight="1"
+                            android:button="@null"
+                            android:contentDescription="@string/tint_grey"
+                            android:saveEnabled="false" />
+
+                        <RadioButton
+                            android:id="@+id/mark_phone"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_weight="1"
+                            android:button="@null"
+                            android:contentDescription="@string/tint_phone"
+                            android:saveEnabled="false" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/Settings.RowSummary"
+                        android:text="@string/theme_colours_note" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <Button
+                            android:id="@+id/photo_change"
+                            style="@style/Settings.TextButton"
+                            android:text="@string/photo_change" />
+
+                        <Button
+                            android:id="@+id/photo_remove"
+                            style="@style/Settings.TextButton"
+                            android:layout_marginStart="8dp"
+                            android:text="@string/theme_delete"
+                            android:textColor="@color/danger" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/glass_card"
+                    style="@style/Settings.Card"
+                    android:layout_marginTop="24dp">
+
+                    <LinearLayout
+                        android:id="@+id/row_glass"
+                        style="@style/Settings.CardRow">
+
+                        <LinearLayout style="@style/Settings.RowText">
+
+                            <TextView
+                                    style="@style/Settings.RowTitle"
+                                    android:text="@string/glass" />
+
+                            <TextView
+                                    style="@style/Settings.RowSummary"
+                                    android:text="@string/glass_summary" />
+                        </LinearLayout>
+
+                        <Switch
+                            android:id="@+id/switch_glass"
+                            style="@style/Settings.RowControl"
+                            android:layout_marginStart="16dp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/glass_slider"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="16dp"
+                        android:paddingTop="16dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                style="@style/Settings.RowTitle"
+                                android:layout_width="0dp"
+                                android:layout_weight="1"
+                                android:importantForAccessibility="no"
+                                android:text="@string/glass_density" />
+
+                            <TextView
+                                android:id="@+id/glass_value"
+                                style="@style/Settings.RowTitle"
+                                android:layout_width="wrap_content"
+                                android:importantForAccessibility="no" />
+                        </LinearLayout>
+
+                        <SeekBar
+                            android:id="@+id/glass_seek"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="-16dp"
+                            android:contentDescription="@string/glass_density"
+                            android:minHeight="48dp" />
+
+                        <TextView
+                            style="@style/Settings.RowSummary"
+                            android:text="@string/glass_density_summary" />
+
+                        <Button
+                            android:id="@+id/glass_reset"
+                            style="@style/Settings.TextButton"
+                            android:text="@string/raise_reset" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/glass_note"
+                    style="@style/Settings.PageNote"
+                    android:text="@string/glass_preview_note" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/look_size"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/height_heading"
+                    style="@style/Settings.Section"
+                    android:text="@string/section_height" />
+
+                <!-- Five choices side by side; on a narrow screen or at large font sizes they stack. -->
+                <LinearLayout
+                    android:id="@+id/group_height"
+                    android:layout_width="match_parent"
+                    android:baselineAligned="false"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/card_margin"
+                    android:divider="@drawable/gap_8"
+                    android:orientation="horizontal"
+                    android:showDividers="middle">
+
+                    <RadioButton
+                        android:id="@+id/height_lowest"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="56dp"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="6dp"
+                        android:textColor="@color/on_surface"
+                        android:textSize="16sp" />
+
+                    <RadioButton
+                        android:id="@+id/height_low"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="56dp"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="6dp"
+                        android:textColor="@color/on_surface"
+                        android:textSize="16sp" />
+
+                    <RadioButton
+                        android:id="@+id/height_normal"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="56dp"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="6dp"
+                        android:textColor="@color/on_surface"
+                        android:textSize="16sp" />
+
+                    <RadioButton
+                        android:id="@+id/height_tall"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="56dp"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="6dp"
+                        android:textColor="@color/on_surface"
+                        android:textSize="16sp" />
+
+                    <RadioButton
+                        android:id="@+id/height_tallest"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="56dp"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="6dp"
+                        android:textColor="@color/on_surface"
+                        android:textSize="16sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    style="@style/Settings.Card"
+                    android:layout_marginTop="12dp">
+
+                    <LinearLayout
+                        android:id="@+id/row_digit_row"
+                        style="@style/Settings.CardRow">
+
+                        <LinearLayout style="@style/Settings.RowText">
+
+                            <TextView
+                                style="@style/Settings.RowTitle"
+                                android:text="@string/digit_row" />
+
+                            <TextView
+                                style="@style/Settings.RowSummary"
+                                android:text="@string/digit_row_summary" />
+                        </LinearLayout>
+
+                        <Switch
+                            android:id="@+id/switch_digit_row"
+                            style="@style/Settings.RowControl"
+                            android:layout_marginStart="16dp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/one_hand_heading"
+                    style="@style/Settings.Section"
+                    android:text="@string/section_one_hand" />
+
+                <!-- Three choices side by side, as the key height; at large font sizes they stack. -->
+                <LinearLayout
+                    android:id="@+id/group_one_hand"
+                    android:layout_width="match_parent"
+                    android:baselineAligned="false"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/card_margin"
+                    android:divider="@drawable/gap_8"
+                    android:orientation="horizontal"
+                    android:showDividers="middle">
+
+                    <RadioButton
+                        android:id="@+id/one_hand_off"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="56dp"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:padding="6dp"
+                        android:textColor="@color/on_surface"
+                        android:textSize="16sp" />
+
+                    <RadioButton
+                        android:id="@+id/one_hand_left"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="56dp"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:padding="6dp"
+                        android:textColor="@color/on_surface"
+                        android:textSize="16sp" />
+
+                    <RadioButton
+                        android:id="@+id/one_hand_right"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="56dp"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:padding="6dp"
+                        android:textColor="@color/on_surface"
+                        android:textSize="16sp" />
+
+                </LinearLayout>
+
+                <TextView
+                    style="@style/Settings.PageNote"
+                    android:text="@string/one_hand_summary" />
+
+                <TextView
+                    android:id="@+id/raise_heading"
+                    style="@style/Settings.Section"
+                    android:text="@string/section_raise" />
+
+                <LinearLayout
+                    style="@style/Settings.Card"
+                    android:paddingHorizontal="16dp"
+                    android:showDividers="none"
+                    android:paddingTop="16dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/raise_label"
+                            style="@style/Settings.RowTitle"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:text="@string/raise_portrait" />
+
+                        <TextView
+                            android:id="@+id/raise_value"
+                            style="@style/Settings.RowTitle"
+                            android:layout_width="wrap_content"
+                            android:importantForAccessibility="no" />
+                    </LinearLayout>
+
+                    <SeekBar
+                        android:id="@+id/raise_seek"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="-16dp"
+                        android:minHeight="48dp"
+                        android:contentDescription="@string/raise_description" />
+
+                    <TextView
+                        style="@style/Settings.RowSummary"
+                        android:text="@string/raise_summary" />
+
+                    <Button
+                        android:id="@+id/raise_reset"
+                        style="@style/Settings.TextButton"
+                        android:text="@string/raise_reset" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/width_heading"
+                    style="@style/Settings.Section"
+                    android:text="@string/section_width" />
+
+                <TextView
+                    style="@style/Settings.PageNote"
+                    android:layout_marginTop="0dp"
+                    android:layout_marginBottom="8dp"
+                    android:text="@string/width_summary" />
+
+                <!-- As the heights: side by side, stacked on a narrow screen or at large font sizes. -->
+                <LinearLayout
+                    android:id="@+id/group_width"
+                    android:layout_width="match_parent"
+                    android:baselineAligned="false"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/card_margin"
+                    android:divider="@drawable/gap_8"
+                    android:orientation="horizontal"
+                    android:showDividers="middle">
+
+                    <RadioButton
+                        android:id="@+id/width_narrow"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="56dp"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="6dp"
+                        android:textColor="@color/on_surface"
+                        android:textSize="16sp" />
+
+                    <RadioButton
+                        android:id="@+id/width_medium"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="56dp"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="6dp"
+                        android:textColor="@color/on_surface"
+                        android:textSize="16sp" />
+
+                    <RadioButton
+                        android:id="@+id/width_wide"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="56dp"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="6dp"
+                        android:textColor="@color/on_surface"
+                        android:textSize="16sp" />
+
+                    <RadioButton
+                        android:id="@+id/width_wider"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="56dp"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="6dp"
+                        android:textColor="@color/on_surface"
+                        android:textSize="16sp" />
+
+                    <RadioButton
+                        android:id="@+id/width_widest"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="56dp"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="6dp"
+                        android:textColor="@color/on_surface"
+                        android:textSize="16sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/look_letters"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/font_heading"
+                    style="@style/Settings.Section"
+                    android:text="@string/section_font" />
+
+                <LinearLayout
+                    android:id="@+id/group_font"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/card_margin"
+                    android:baselineAligned="false"
+                    android:divider="@drawable/gap_8"
+                    android:orientation="horizontal"
+                    android:showDividers="middle">
+
+                    <RadioButton
+                        android:id="@+id/font_phone"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="80dp"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="8dp"
+                        android:text="@string/font_phone"
+                        android:textColor="@color/on_surface"
+                        android:textSize="14sp" />
+
+                    <RadioButton
+                        android:id="@+id/font_round"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="80dp"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="8dp"
+                        android:text="@string/font_round"
+                        android:textColor="@color/on_surface"
+                        android:textSize="14sp" />
+
+                    <RadioButton
+                        android:id="@+id/font_bold"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="80dp"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="8dp"
+                        android:text="@string/font_bold"
+                        android:textColor="@color/on_surface"
+                        android:textSize="14sp" />
+
+                    <RadioButton
+                        android:id="@+id/font_serif"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="80dp"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="8dp"
+                        android:text="@string/font_serif"
+                        android:textColor="@color/on_surface"
+                        android:textSize="14sp" />
+
+                    <RadioButton
+                        android:id="@+id/font_hand"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="80dp"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:gravity="center"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="8dp"
+                        android:text="@string/font_hand"
+                        android:textColor="@color/on_surface"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/Settings.PageNote"
+                    android:text="@string/font_summary" />
+
+                <TextView
+                    android:id="@+id/label_heading"
+                    style="@style/Settings.Section"
+                    android:text="@string/section_label" />
+
+                <LinearLayout
+                    style="@style/Settings.Card"
+                    android:paddingHorizontal="16dp"
+                    android:showDividers="none"
+                    android:paddingTop="16dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/label_label"
+                            style="@style/Settings.RowTitle"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:importantForAccessibility="no"
+                            android:text="@string/label_size" />
+
+                        <TextView
+                            android:id="@+id/label_value"
+                            style="@style/Settings.RowTitle"
+                            android:layout_width="wrap_content"
+                            android:importantForAccessibility="no" />
+                    </LinearLayout>
+
+                    <SeekBar
+                        android:id="@+id/label_seek"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="-16dp"
+                        android:minHeight="48dp"
+                        android:contentDescription="@string/section_label" />
+
+                    <TextView
+                        style="@style/Settings.RowSummary"
+                        android:text="@string/label_summary" />
+
+                    <Button
+                        android:id="@+id/label_reset"
+                        style="@style/Settings.TextButton"
+                        android:text="@string/raise_reset" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/emoji_heading"
+                    style="@style/Settings.Section"
+                    android:text="@string/section_emoji_size" />
+
+                <LinearLayout
+                    android:id="@+id/group_emoji"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/card_margin"
+                    android:baselineAligned="false"
+                    android:divider="@drawable/gap_8"
+                    android:orientation="horizontal"
+                    android:showDividers="middle">
+
+                    <RadioButton
+                        android:id="@+id/emoji_normal"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:minHeight="96dp"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:contentDescription="@string/emoji_size_normal"
+                        android:gravity="bottom|center_horizontal"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="8dp"
+                        android:textColor="@color/on_surface"
+                        android:textSize="16sp" />
+
+                    <RadioButton
+                        android:id="@+id/emoji_large"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:minHeight="96dp"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:contentDescription="@string/emoji_size_large"
+                        android:gravity="bottom|center_horizontal"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="8dp"
+                        android:textColor="@color/on_surface"
+                        android:textSize="16sp" />
+
+                    <RadioButton
+                        android:id="@+id/emoji_largest"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:minHeight="96dp"
+                        android:background="@drawable/bg_height_cell"
+                        android:button="@null"
+                        android:contentDescription="@string/emoji_size_largest"
+                        android:gravity="bottom|center_horizontal"
+                        android:paddingHorizontal="2dp"
+                        android:paddingVertical="8dp"
+                        android:textColor="@color/on_surface"
+                        android:textSize="16sp" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/Settings.PageNote"
+                    android:text="@string/emoji_size_summary" />
+
+                <LinearLayout
+                    style="@style/Settings.Card"
+                    android:layout_marginTop="16dp">
+
+                    <LinearLayout
+                        android:id="@+id/row_preview"
+                        style="@style/Settings.CardRow">
+
+                        <LinearLayout style="@style/Settings.RowText">
+
+                            <TextView
+                                    style="@style/Settings.RowTitle"
+                                    android:text="@string/preview" />
+
+                            <TextView
+                                    style="@style/Settings.RowSummary"
+                                    android:text="@string/preview_summary" />
+                        </LinearLayout>
+
+                        <Switch
+                            android:id="@+id/switch_preview"
+                            style="@style/Settings.RowControl"
+                            android:layout_marginStart="16dp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/look_tools"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/toolbar_heading"
+                    style="@style/Settings.Section"
+                    android:text="@string/section_toolbar" />
+
+                <LinearLayout
+                    android:id="@+id/toolbar_tiles"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/card_margin"
+                    android:divider="@drawable/gap_8"
+                    android:orientation="vertical"
+                    android:showDividers="middle" />
+
+                <TextView
+                    android:id="@+id/toolbar_room"
+                    style="@style/Settings.PageNote"
+                    android:accessibilityLiveRegion="polite" />
+
+                <TextView
+                    android:id="@+id/toolbar_absent"
+                    style="@style/Settings.Note"
+                    android:visibility="gone" />
+
+                <TextView
+                    style="@style/Settings.PageNote"
+                    android:text="@string/toolbar_note" />
+
+                <Button
+                    android:id="@+id/toolbar_reset"
+                    style="@style/Settings.TextButton"
+                    android:layout_marginStart="12dp"
+                    android:text="@string/raise_reset" />
+
+                <LinearLayout
+                    android:id="@+id/hidden_tools"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Settings.Section"
+                        android:text="@string/tools_hidden_heading" />
+
+                    <LinearLayout
+                        android:id="@+id/hidden_tiles"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="@dimen/card_margin"
+                        android:divider="@drawable/gap_8"
+                        android:orientation="vertical"
+                        android:showDividers="middle" />
+
+                    <TextView
+                        style="@style/Settings.PageNote"
+                        android:text="@string/tools_hidden_note" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/grid_reset"
+                    style="@style/Settings.TextButton"
+                    android:layout_marginStart="12dp"
+                    android:text="@string/tools_reset" />
+            </LinearLayout>
+        </LinearLayout>
+    </io.github.ngosen.android.TabbedScrollView>
+
+    <!-- The keyboard as it will look, docked under the settings, with its toolbar; the strip
+         above them hides both. -->
+    <io.github.ngosen.android.PreviewDock
+        android:id="@+id/dock"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/surface"
+        android:elevation="8dp"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/preview_strip"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/preview_strip"
+            android:background="?android:attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="20dp"
+            android:paddingEnd="8dp">
+
+            <TextView
+                android:id="@+id/preview_label"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/on_surface_variant"
+                android:textSize="14sp" />
+
+            <ImageView
+                android:id="@+id/preview_arrow"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginHorizontal="10dp"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_expand" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/preview_bar"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/keyboard_bar"
+            android:importantForAccessibility="noHideDescendants" />
+
+        <FrameLayout
+            android:id="@+id/preview_keys"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+    </io.github.ngosen.android.PreviewDock>
+</LinearLayout>

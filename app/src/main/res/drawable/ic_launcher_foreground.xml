@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Linux edition's colour tray icon (32x32) scaled into the adaptive-icon safe zone, with the
+     rotation baked into the paths so the pink gradient runs along each shoot. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M 51.122 74.651 C 48.013 71.996 46.669 68.635 45.161 64.865 L 35.736 41.838 C 33.716 36.788 34.678 32.999 35.342 32.238 C 36.349 32.331 41.143 33.817 44.464 38.348 L 54.446 61.151 C 55.954 64.921 57.298 68.282 56.878 72.349 A 3.100 3.100 0 0 1 51.122 74.651 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="54.000" android:startY="73.500" android:endX="37.199" android:endY="31.495">
+                <item android:offset="0.62" android:color="#F1EAD9" />
+                <item android:offset="0.8" android:color="#ECC3A6" />
+                <item android:offset="1" android:color="#E6A98A" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M 51.122 72.349 C 50.702 68.282 52.046 64.921 53.554 61.151 L 63.536 38.348 C 66.857 33.817 71.651 32.331 72.658 32.238 C 73.322 32.999 74.284 36.788 72.264 41.838 L 62.839 64.865 C 61.331 68.635 59.987 71.996 56.878 74.651 A 3.100 3.100 0 0 1 51.122 72.349 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="54.000" android:startY="73.500" android:endX="70.801" android:endY="31.495">
+                <item android:offset="0.62" android:color="#F1EAD9" />
+                <item android:offset="0.8" android:color="#ECC3A6" />
+                <item android:offset="1" android:color="#E6A98A" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

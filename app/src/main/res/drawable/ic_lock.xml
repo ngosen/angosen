@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Padlock: a copy the app marked sensitive, shown masked. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M7,11 L17,11 A1,1 0 0,1 18,12 L18,19 A1,1 0 0,1 17,20 L7,20 A1,1 0 0,1 6,19 L6,12 A1,1 0 0,1 7,11 Z M8.5,11 L8.5,8 A3.5,3.5 0 0,1 15.5,8 L15.5,11"
+        android:strokeWidth="2"
+        android:strokeColor="?attr/bar_icon"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

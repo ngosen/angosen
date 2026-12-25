@@ -1,0 +1,414 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The main settings page. Same shape as the other pages, which may pin a header above
+     the scroll view, so SettingsPage handles them all alike. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:ignore="TooManyViews,UselessParent">
+
+    <ScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="32dp">
+
+            <TextView
+                style="@style/Settings.Title"
+                android:layout_marginTop="40dp"
+                android:text="@string/app_name" />
+
+            <!-- Shown until Ngó Sen is enabled and selected: one step at a time. -->
+            <LinearLayout
+                android:id="@+id/setup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/card_margin"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_setup"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:id="@+id/setup_step"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/on_accent"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/setup_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/on_accent"
+                    android:textSize="18sp" />
+
+                <TextView
+                    android:id="@+id/setup_summary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textColor="@color/on_accent"
+                    android:textSize="14sp" />
+
+                <Button
+                    android:id="@+id/setup_button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:minHeight="48dp"
+                    android:paddingHorizontal="20dp"
+                    android:background="@drawable/bg_setup_button"
+                    android:stateListAnimator="@null"
+                    android:textAllCaps="false"
+                    android:textColor="@color/accent"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/setup_done"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:textColor="@color/on_accent"
+                    android:textSize="14sp"
+                    android:text="@string/setup_enable_on" />
+            </LinearLayout>
+
+            <EditText
+                android:id="@+id/try_field"
+                style="@style/Settings.TryField"
+                android:hint="@string/try_hint"
+                android:importantForAutofill="no"
+                android:inputType="textMultiLine|textCapSentences"
+                android:layout_marginTop="16dp" />
+
+            <LinearLayout
+                style="@style/Settings.Card"
+                android:layout_marginTop="16dp">
+
+                <LinearLayout
+                    style="@style/Settings.CardBlock">
+
+                    <TextView
+                        android:id="@+id/method_label"
+                        style="@style/Settings.RowTitle"
+                        android:text="@string/section_method" />
+
+                    <LinearLayout
+                        android:id="@+id/group_method"
+                        style="@style/Settings.Cells">
+
+                        <RadioButton
+                            android:id="@+id/radio_telex"
+                            style="@style/Settings.CardCell" />
+
+                        <RadioButton
+                            android:id="@+id/radio_vni"
+                            style="@style/Settings.CardCell" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/row_swipe_typing"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/swipe_typing" />
+
+                        <TextView
+                            style="@style/Settings.RowSummary"
+                            android:text="@string/swipe_typing_summary" />
+
+                        <TextView
+                            android:id="@+id/swipe_marks_note"
+                            style="@style/Settings.RowSummary"
+                            android:layout_marginTop="4dp"
+                            android:visibility="gone"
+                            android:text="@string/swipe_marks_note" />
+
+                        <TextView
+                            android:id="@+id/swipe_split_note"
+                            style="@style/Settings.RowSummary"
+                            android:layout_marginTop="4dp"
+                            android:visibility="gone"
+                            android:text="@string/swipe_split_note" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/switch_swipe_typing"
+                        style="@style/Settings.RowControl"
+                        android:layout_marginStart="16dp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/typing_heading"
+                style="@style/Settings.Section"
+                android:text="@string/section_typing" />
+
+            <LinearLayout
+                style="@style/Settings.Card">
+
+                <LinearLayout
+                    android:id="@+id/row_page_fix"
+                    style="@style/Settings.CardRow">
+
+                    <ImageView
+                        style="@style/Settings.NavIcon"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_nav_fix" />
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/page_fix" />
+
+                        <TextView
+                            android:id="@+id/page_fix_status"
+                            style="@style/Settings.RowSummary" />
+                    </LinearLayout>
+
+                    <ImageView
+                        style="@style/Settings.Chevron"
+                        android:contentDescription="@null" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/row_page_shorthand"
+                    style="@style/Settings.CardRow">
+
+                    <ImageView
+                        style="@style/Settings.NavIcon"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_nav_shorthand" />
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/page_shorthand" />
+
+                        <TextView
+                            android:id="@+id/page_shorthand_status"
+                            style="@style/Settings.RowSummary" />
+                    </LinearLayout>
+
+                    <ImageView
+                        style="@style/Settings.Chevron"
+                        android:contentDescription="@null" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/row_page_learn"
+                    style="@style/Settings.CardRow">
+
+                    <ImageView
+                        style="@style/Settings.NavIcon"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_nav_learn" />
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/learn_words" />
+
+                        <TextView
+                            android:id="@+id/page_learn_status"
+                            style="@style/Settings.RowSummary" />
+                    </LinearLayout>
+
+                    <ImageView
+                        style="@style/Settings.Chevron"
+                        android:contentDescription="@null" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/keyboard_heading"
+                style="@style/Settings.Section"
+                android:text="@string/section_keyboard" />
+
+            <LinearLayout
+                style="@style/Settings.Card">
+
+                <LinearLayout
+                    android:id="@+id/row_page_appearance"
+                    style="@style/Settings.CardRow">
+
+                    <ImageView
+                        style="@style/Settings.NavIcon"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_nav_keyboard" />
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/page_appearance" />
+
+                        <TextView
+                            android:id="@+id/page_appearance_status"
+                            style="@style/Settings.RowSummary" />
+                    </LinearLayout>
+
+                    <ImageView
+                        style="@style/Settings.Chevron"
+                        android:contentDescription="@null" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/row_page_keyboard"
+                    style="@style/Settings.CardRow">
+
+                    <ImageView
+                        style="@style/Settings.NavIcon"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_nav_feel" />
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/page_feel" />
+
+                        <TextView
+                            android:id="@+id/page_feel_status"
+                            style="@style/Settings.RowSummary" />
+                    </LinearLayout>
+
+                    <ImageView
+                        style="@style/Settings.Chevron"
+                        android:contentDescription="@null" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/row_page_clips"
+                    style="@style/Settings.CardRow">
+
+                    <ImageView
+                        style="@style/Settings.NavIcon"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_nav_clips" />
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/page_clips" />
+
+                        <TextView
+                            android:id="@+id/page_clips_status"
+                            style="@style/Settings.RowSummary" />
+                    </LinearLayout>
+
+                    <ImageView
+                        style="@style/Settings.Chevron"
+                        android:contentDescription="@null" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/row_page_voice"
+                    style="@style/Settings.CardRow">
+
+                    <ImageView
+                        style="@style/Settings.NavIcon"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_nav_voice" />
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/page_voice" />
+
+                        <TextView
+                            android:id="@+id/page_voice_status"
+                            style="@style/Settings.RowSummary" />
+                    </LinearLayout>
+
+                    <ImageView
+                        style="@style/Settings.Chevron"
+                        android:contentDescription="@null" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/more_heading"
+                style="@style/Settings.Section"
+                android:text="@string/section_more" />
+
+            <LinearLayout
+                style="@style/Settings.Card">
+
+                <LinearLayout
+                    android:id="@+id/row_page_backup"
+                    style="@style/Settings.CardRow">
+
+                    <ImageView
+                        style="@style/Settings.NavIcon"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_nav_backup" />
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/page_backup" />
+
+                        <TextView
+                            android:id="@+id/page_backup_status"
+                            style="@style/Settings.RowSummary" />
+                    </LinearLayout>
+
+                    <ImageView
+                        style="@style/Settings.Chevron"
+                        android:contentDescription="@null" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/row_page_help"
+                    style="@style/Settings.CardRow">
+
+                    <ImageView
+                        style="@style/Settings.NavIcon"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_nav_help" />
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/page_help" />
+
+                        <TextView
+                            style="@style/Settings.RowSummary"
+                            android:text="@string/page_help_summary" />
+                    </LinearLayout>
+
+                    <ImageView
+                        style="@style/Settings.Chevron"
+                        android:contentDescription="@null" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One shortcut on the Gõ tắt page: a switch for a shipped one, an arrow to edit the user's. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Settings.CardRow">
+
+    <LinearLayout style="@style/Settings.RowText">
+
+        <TextView
+            android:id="@+id/row_title"
+            style="@style/Settings.RowTitle" />
+
+        <TextView
+            android:id="@+id/row_summary"
+            style="@style/Settings.RowSummary"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <Switch
+        android:id="@+id/row_switch"
+        style="@style/Settings.RowControl"
+        android:layout_marginStart="16dp"
+        android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/row_chevron"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:layout_marginStart="12dp"
+        android:contentDescription="@null"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_chevron_right"
+        android:visibility="gone" />
+</LinearLayout>

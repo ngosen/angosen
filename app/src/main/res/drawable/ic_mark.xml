@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The two lotus shoots of the launcher icon, cropped to the shoots, in the key mark colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="26dp"
+    android:height="28dp"
+    android:viewportWidth="26"
+    android:viewportHeight="28">
+    <group android:translateX="-3" android:translateY="-1.5">
+        <group android:translateX="16" android:translateY="25.75" android:rotation="-111.8">
+            <path android:fillColor="?attr/key_mark" android:pathData="M0 -1.55 C1.81 -2.50 3.62 -2.50 5.65 -2.50 L18.09 -2.60 C20.81 -2.60 22.39 -1.45 22.62 -1.00 C22.39 -0.55 20.81 1.40 18.09 2.10 L5.65 2.50 C3.62 2.50 1.81 2.50 0 1.55 A1.55 1.55 0 0 1 0 -1.55 Z" />
+        </group>
+        <group android:translateX="16" android:translateY="25.75" android:rotation="-68.2">
+            <path android:fillColor="?attr/key_mark" android:pathData="M0 -1.55 C1.81 -2.50 3.62 -2.50 5.65 -2.50 L18.09 -2.10 C20.81 -1.40 22.39 0.55 22.62 1.00 C22.39 1.45 20.81 2.60 18.09 2.60 L5.65 2.50 C3.62 2.50 1.81 2.50 0 1.55 A1.55 1.55 0 0 1 0 -1.55 Z" />
+        </group>
+    </group>
+</vector>

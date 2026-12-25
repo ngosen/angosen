@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A plus in the corner of a tool hidden from the grid. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="16dp"
+        android:height="16dp"
+        android:drawable="@drawable/ic_add"
+        android:end="6dp"
+        android:gravity="top|end"
+        android:top="6dp" />
+</layer-list>

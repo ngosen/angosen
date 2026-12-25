@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:ignore="TooManyViews">
+
+    <LinearLayout
+        android:id="@+id/header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="8dp">
+
+        <ImageButton
+            android:id="@+id/back"
+            style="@style/Settings.Back"
+            android:contentDescription="@string/page_back" />
+
+        <TextView
+            android:id="@+id/title"
+            style="@style/Settings.PageTitle"
+            android:text="@string/page_clips" />
+    </LinearLayout>
+
+    <ScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="32dp">
+
+            <LinearLayout
+                style="@style/Settings.Card"
+                android:layout_marginTop="8dp">
+
+                <LinearLayout
+                    android:id="@+id/row_clips"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/clips_setting" />
+
+                        <TextView
+                            style="@style/Settings.RowSummary"
+                            android:text="@string/clips_setting_summary" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/switch_clips"
+                        style="@style/Settings.RowControl"
+                        android:layout_marginStart="16dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/clips_keep"
+                    style="@style/Settings.CardBlock">
+
+                    <TextView
+                        style="@style/Settings.RowTitle"
+                        android:text="@string/clips_keep" />
+
+                    <LinearLayout
+                        android:id="@+id/group_clips_keep"
+                        style="@style/Settings.Cells">
+
+                        <RadioButton
+                            android:id="@+id/clips_keep_ten_minutes"
+                            style="@style/Settings.CardCell" />
+
+                        <RadioButton
+                            android:id="@+id/clips_keep_hour"
+                            style="@style/Settings.CardCell" />
+
+                        <RadioButton
+                            android:id="@+id/clips_keep_four_hours"
+                            style="@style/Settings.CardCell" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/Settings.RowSummary"
+                        android:text="@string/clips_keep_summary" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/row_clip_pictures"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/clips_pictures" />
+
+                        <TextView
+                            style="@style/Settings.RowSummary"
+                            android:text="@string/clips_pictures_summary" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/switch_clip_pictures"
+                        style="@style/Settings.RowControl"
+                        android:layout_marginStart="16dp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/privacy_heading"
+                style="@style/Settings.Section"
+                android:text="@string/section_privacy" />
+
+            <TextView
+                style="@style/Settings.PageNote"
+                android:text="@string/clips_private" />
+
+            <TextView
+                style="@style/Settings.PageNote"
+                android:text="@string/clips_incognito" />
+
+            <TextView
+                style="@style/Settings.PageNote"
+                android:text="@string/clips_off" />
+
+            <LinearLayout
+                style="@style/Settings.Card"
+                android:layout_marginTop="16dp">
+
+                <LinearLayout
+                    android:id="@+id/row_clips_where"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/clips_where" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:id="@+id/clips_where_arrow"
+                        style="@style/Settings.Chevron"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_expand" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/clips_where_text"
+                    style="@style/Settings.CardBlock"
+                    android:visibility="gone">
+
+                    <TextView
+                        style="@style/Settings.RowSummary"
+                        android:text="@string/clips_where_text" />
+
+                    <TextView
+                        style="@style/Settings.RowSummary"
+                        android:layout_marginTop="12dp"
+                        android:text="@string/clips_where_pictures" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

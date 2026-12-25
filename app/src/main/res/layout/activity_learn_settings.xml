@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:ignore="TooManyViews">
+
+    <LinearLayout
+        android:id="@+id/header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="8dp">
+
+        <ImageButton
+            android:id="@+id/back"
+            style="@style/Settings.Back"
+            android:contentDescription="@string/page_back" />
+
+        <TextView
+            android:id="@+id/title"
+            style="@style/Settings.PageTitle"
+            android:text="@string/learn_words" />
+    </LinearLayout>
+
+    <ScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="32dp">
+
+            <LinearLayout
+                style="@style/Settings.Card"
+                android:layout_marginTop="8dp">
+
+                <LinearLayout
+                    android:id="@+id/row_learn"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/learn_switch" />
+
+                        <TextView
+                            style="@style/Settings.RowSummary"
+                            android:text="@string/learn_words_summary" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/switch_learn"
+                        style="@style/Settings.RowControl"
+                        android:layout_marginStart="16dp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                style="@style/Settings.PageNote"
+                android:text="@string/learn_words_private" />
+
+            <!-- Says why the lists are missing: opening, not opened, or the old words unreadable. -->
+            <TextView
+                android:id="@+id/store_note"
+                style="@style/Settings.Note"
+                android:accessibilityLiveRegion="polite"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/lists"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/new_heading"
+                    style="@style/Settings.Section" />
+
+                <TextView
+                    style="@style/Settings.PageNote"
+                    android:layout_marginTop="0dp"
+                    android:paddingBottom="12dp"
+                    android:text="@string/learned_new_summary" />
+
+                <EditText
+                    android:id="@+id/search"
+                    style="@style/Settings.TryField"
+                    android:drawableStart="@drawable/ic_search"
+                    android:drawablePadding="12dp"
+                    android:hint="@string/learned_search_hint"
+                    android:imeOptions="actionSearch|flagNoPersonalizedLearning"
+                    android:importantForAutofill="no"
+                    android:inputType="text|textNoSuggestions"
+                    android:minHeight="48dp"
+                    android:singleLine="true"
+                    android:textSize="16sp" />
+
+                <!-- Filled in code, the most learned first. -->
+                <LinearLayout
+                    android:id="@+id/card_new"
+                    style="@style/Settings.Card"
+                    android:layout_marginTop="8dp" />
+
+                <Button
+                    android:id="@+id/new_more"
+                    style="@style/Settings.TextButton"
+                    android:layout_marginStart="@dimen/card_margin"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/new_empty"
+                    style="@style/Settings.Note"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/mine_heading"
+                    style="@style/Settings.Section" />
+
+                <TextView
+                    style="@style/Settings.PageNote"
+                    android:layout_marginTop="0dp"
+                    android:paddingBottom="12dp"
+                    android:text="@string/mine_summary" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/card_margin"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/mine_field"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:hint="@string/mine_hint"
+                        android:imeOptions="actionDone|flagNoPersonalizedLearning"
+                        android:importantForAutofill="no"
+                        android:inputType="text|textNoSuggestions"
+                        android:minHeight="48dp"
+                        android:singleLine="true"
+                        android:textSize="16sp" />
+
+                    <Button
+                        android:id="@+id/mine_add"
+                        style="@style/Settings.TextButton"
+                        android:layout_marginStart="8dp"
+                        android:text="@string/mine_add" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/card_mine"
+                    style="@style/Settings.Card"
+                    android:layout_marginTop="8dp" />
+
+                <TextView
+                    android:id="@+id/corrections_heading"
+                    style="@style/Settings.Section" />
+
+                <TextView
+                    style="@style/Settings.PageNote"
+                    android:layout_marginTop="0dp"
+                    android:paddingBottom="12dp"
+                    android:text="@string/corrections_summary" />
+
+                <LinearLayout
+                    android:id="@+id/card_corrections"
+                    style="@style/Settings.Card" />
+
+                <TextView
+                    android:id="@+id/corrections_empty"
+                    style="@style/Settings.Note"
+                    android:text="@string/corrections_none"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- How the last action on the lists ended. -->
+            <TextView
+                android:id="@+id/lists_note"
+                style="@style/Settings.Note"
+                android:accessibilityLiveRegion="polite"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/forget_heading"
+                style="@style/Settings.Section"
+                android:text="@string/section_forget" />
+
+            <LinearLayout style="@style/Settings.Card">
+
+                <LinearLayout
+                    android:id="@+id/row_forget"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            android:id="@+id/forget_title"
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/learned_forget"
+                            android:textColor="@color/danger" />
+
+                        <TextView
+                            style="@style/Settings.RowSummary"
+                            android:text="@string/learned_forget_summary" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/learned_note"
+                style="@style/Settings.Note"
+                android:accessibilityLiveRegion="polite"
+                android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

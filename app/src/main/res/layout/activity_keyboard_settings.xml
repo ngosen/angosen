@@ -1,0 +1,386 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:ignore="TooManyViews">
+
+    <!-- Back, title and, on the keyboard page, the try field: pinned above the scrolling
+         settings when the phone is upright, scrolled with them otherwise (see SettingsPage). -->
+    <LinearLayout
+        android:id="@+id/header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="8dp">
+
+        <ImageButton
+            android:id="@+id/back"
+            style="@style/Settings.Back"
+            android:contentDescription="@string/page_back" />
+
+        <TextView
+            android:id="@+id/title"
+            style="@style/Settings.PageTitle"
+            android:text="@string/page_feel" />
+
+        <EditText
+            android:id="@+id/try_field"
+            style="@style/Settings.TryField"
+            android:hint="@string/try_hint"
+            android:importantForAutofill="no"
+            android:inputType="textMultiLine|textCapSentences"
+            android:layout_marginTop="12dp" />
+    </LinearLayout>
+
+    <ScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="32dp">
+
+            <LinearLayout
+                style="@style/Settings.Card"
+                android:layout_marginTop="8dp">
+
+                <LinearLayout
+                    android:id="@+id/row_vibrate"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                                style="@style/Settings.RowTitle"
+                                android:text="@string/vibrate" />
+
+                        <TextView
+                                style="@style/Settings.RowSummary"
+                                android:text="@string/vibrate_summary" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/switch_vibrate"
+                        style="@style/Settings.RowControl"
+                        android:layout_marginStart="16dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/row_vibrate_phone"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                                style="@style/Settings.RowTitle"
+                                android:text="@string/vibrate_phone" />
+
+                        <TextView
+                                android:id="@+id/vibrate_phone_status"
+                                style="@style/Settings.RowSummary" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_marginStart="12dp"
+                        android:contentDescription="@null"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_chevron_right" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/group_vibrate_level"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="16dp"
+                    android:paddingTop="12dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:importantForAccessibility="no"
+                            android:text="@string/vibrate_level" />
+
+                        <TextView
+                            android:id="@+id/vibrate_level_value"
+                            style="@style/Settings.RowTitle"
+                            android:layout_width="wrap_content"
+                            android:importantForAccessibility="no" />
+                    </LinearLayout>
+
+                    <SeekBar
+                        android:id="@+id/vibrate_level_seek"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="-16dp"
+                        android:minHeight="48dp"
+                        android:contentDescription="@string/vibrate_level" />
+
+                    <TextView
+                        android:id="@+id/vibrate_level_summary"
+                        style="@style/Settings.RowSummary"
+                        android:text="@string/vibrate_level_summary" />
+
+                    <Button
+                        android:id="@+id/vibrate_level_reset"
+                        style="@style/Settings.TextButton"
+                        android:text="@string/raise_reset" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/row_key_sounds"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/key_sounds" />
+
+                        <TextView
+                            android:id="@+id/key_sounds_summary"
+                            style="@style/Settings.RowSummary" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/switch_key_sounds"
+                        style="@style/Settings.RowControl"
+                        android:layout_marginStart="16dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/group_key_sounds"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:divider="@drawable/divider_card"
+                    android:orientation="vertical"
+                    android:showDividers="middle">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:divider="@drawable/divider_card"
+                        android:orientation="vertical"
+                        android:showDividers="middle">
+
+                        <LinearLayout
+                            android:id="@+id/row_sound_phone"
+                            style="@style/Settings.CardRow">
+
+                            <RadioButton
+                                android:id="@+id/radio_sound_phone"
+                                style="@style/Settings.RowControl"
+                                android:layout_marginStart="@dimen/radio_inset"
+                                android:layout_marginEnd="16dp" />
+
+                            <LinearLayout style="@style/Settings.RowText">
+
+                                <TextView
+                                    style="@style/Settings.RowTitle"
+                                    android:text="@string/sound_phone" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/row_sound_cream"
+                            style="@style/Settings.CardRow">
+
+                            <RadioButton
+                                android:id="@+id/radio_sound_cream"
+                                style="@style/Settings.RowControl"
+                                android:layout_marginStart="@dimen/radio_inset"
+                                android:layout_marginEnd="16dp" />
+
+                            <LinearLayout style="@style/Settings.RowText">
+
+                                <TextView
+                                    style="@style/Settings.RowTitle"
+                                    android:text="@string/sound_cream" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/row_sound_holy_panda"
+                            style="@style/Settings.CardRow">
+
+                            <RadioButton
+                                android:id="@+id/radio_sound_holy_panda"
+                                style="@style/Settings.RowControl"
+                                android:layout_marginStart="@dimen/radio_inset"
+                                android:layout_marginEnd="16dp" />
+
+                            <LinearLayout style="@style/Settings.RowText">
+
+                                <TextView
+                                    style="@style/Settings.RowTitle"
+                                    android:text="@string/sound_holy_panda" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/row_sound_alpaca"
+                            style="@style/Settings.CardRow">
+
+                            <RadioButton
+                                android:id="@+id/radio_sound_alpaca"
+                                style="@style/Settings.RowControl"
+                                android:layout_marginStart="@dimen/radio_inset"
+                                android:layout_marginEnd="16dp" />
+
+                            <LinearLayout style="@style/Settings.RowText">
+
+                                <TextView
+                                    style="@style/Settings.RowTitle"
+                                    android:text="@string/sound_alpaca" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/row_sound_topre"
+                            style="@style/Settings.CardRow">
+
+                            <RadioButton
+                                android:id="@+id/radio_sound_topre"
+                                style="@style/Settings.RowControl"
+                                android:layout_marginStart="@dimen/radio_inset"
+                                android:layout_marginEnd="16dp" />
+
+                            <LinearLayout style="@style/Settings.RowText">
+
+                                <TextView
+                                    style="@style/Settings.RowTitle"
+                                    android:text="@string/sound_topre" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="16dp"
+                            android:paddingTop="12dp">
+
+                            <TextView
+                                style="@style/Settings.RowTitle"
+                                android:layout_width="0dp"
+                                android:layout_weight="1"
+                                android:importantForAccessibility="no"
+                                android:text="@string/key_sound_volume" />
+
+                            <TextView
+                                android:id="@+id/key_sound_volume_value"
+                                style="@style/Settings.RowTitle"
+                                android:layout_width="wrap_content"
+                                android:importantForAccessibility="no" />
+                        </LinearLayout>
+
+                        <SeekBar
+                            android:id="@+id/key_sound_volume_seek"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:contentDescription="@string/key_sound_volume"
+                            android:minHeight="48dp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/hold_heading"
+                style="@style/Settings.Section"
+                android:text="@string/section_hold" />
+
+            <LinearLayout
+                style="@style/Settings.Card">
+
+                <LinearLayout
+                    android:id="@+id/row_hold_symbols"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/hold_symbols" />
+
+                        <TextView
+                            style="@style/Settings.RowSummary"
+                            android:text="@string/hold_symbols_summary" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/switch_hold_symbols"
+                        style="@style/Settings.RowControl"
+                        android:layout_marginStart="16dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="16dp"
+                    android:paddingTop="12dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:importantForAccessibility="no"
+                            android:text="@string/hold_time" />
+
+                        <TextView
+                            android:id="@+id/hold_value"
+                            style="@style/Settings.RowTitle"
+                            android:layout_width="wrap_content"
+                            android:importantForAccessibility="no" />
+                    </LinearLayout>
+
+                    <SeekBar
+                        android:id="@+id/hold_seek"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="-16dp"
+                        android:minHeight="48dp"
+                        android:contentDescription="@string/hold_time" />
+
+                    <TextView
+                        style="@style/Settings.RowSummary"
+                        android:text="@string/hold_summary" />
+
+                    <Button
+                        android:id="@+id/hold_reset"
+                        style="@style/Settings.TextButton"
+                        android:text="@string/raise_reset" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

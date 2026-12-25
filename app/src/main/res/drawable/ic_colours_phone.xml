@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="46dp"
+    android:height="28dp"
+    android:viewportWidth="46"
+    android:viewportHeight="28">
+    <path
+        android:fillColor="@color/sample_light"
+        android:pathData="M6,0.5 h34 a5.5,5.5 0 0,1 5.5,5.5 v16 a5.5,5.5 0 0,1 -5.5,5.5 h-34 a5.5,5.5 0 0,1 -5.5,-5.5 v-16 a5.5,5.5 0 0,1 5.5,-5.5 z" />
+    <path
+        android:fillColor="@color/sample_dark"
+        android:pathData="M23,0.5 h17 a5.5,5.5 0 0,1 5.5,5.5 v16 a5.5,5.5 0 0,1 -5.5,5.5 h-17 z" />
+    <path
+        android:fillColor="@color/sample_light_key"
+        android:pathData="M5,5 h6 a1,1 0 0,1 1,1 v5 a1,1 0 0,1 -1,1 h-6 a1,1 0 0,1 -1,-1 v-5 a1,1 0 0,1 1,-1 z M14.5,5 h6 a1,1 0 0,1 1,1 v5 a1,1 0 0,1 -1,1 h-6 a1,1 0 0,1 -1,-1 v-5 a1,1 0 0,1 1,-1 z M5,15 h6 a1,1 0 0,1 1,1 v5 a1,1 0 0,1 -1,1 h-6 a1,1 0 0,1 -1,-1 v-5 a1,1 0 0,1 1,-1 z M14.5,15 h6 a1,1 0 0,1 1,1 v5 a1,1 0 0,1 -1,1 h-6 a1,1 0 0,1 -1,-1 v-5 a1,1 0 0,1 1,-1 z" />
+    <path
+        android:fillColor="@color/sample_dark_key"
+        android:pathData="M25.5,5 h6 a1,1 0 0,1 1,1 v5 a1,1 0 0,1 -1,1 h-6 a1,1 0 0,1 -1,-1 v-5 a1,1 0 0,1 1,-1 z M35,5 h6 a1,1 0 0,1 1,1 v5 a1,1 0 0,1 -1,1 h-6 a1,1 0 0,1 -1,-1 v-5 a1,1 0 0,1 1,-1 z M25.5,15 h6 a1,1 0 0,1 1,1 v5 a1,1 0 0,1 -1,1 h-6 a1,1 0 0,1 -1,-1 v-5 a1,1 0 0,1 1,-1 z M35,15 h6 a1,1 0 0,1 1,1 v5 a1,1 0 0,1 -1,1 h-6 a1,1 0 0,1 -1,-1 v-5 a1,1 0 0,1 1,-1 z" />
+    <path
+        android:pathData="M6,0.5 h34 a5.5,5.5 0 0,1 5.5,5.5 v16 a5.5,5.5 0 0,1 -5.5,5.5 h-34 a5.5,5.5 0 0,1 -5.5,-5.5 v-16 a5.5,5.5 0 0,1 5.5,-5.5 z"
+        android:strokeWidth="1"
+        android:strokeColor="@color/sample_edge" />
+</vector>

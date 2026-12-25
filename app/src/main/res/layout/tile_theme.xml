@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A theme of the user's own; its picture is its name. -->
+<RadioButton xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_height_cell"
+    android:button="@null"
+    android:foregroundGravity="center"
+    android:minHeight="76dp"
+    android:paddingHorizontal="2dp"
+    android:paddingVertical="10dp" />

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Makes a new theme: dashed, as it holds none yet. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/card_line">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/surface" />
+            <stroke android:width="1.5dp" android:color="@color/sample_edge" android:dashWidth="5dp" android:dashGap="4dp" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+</ripple>
