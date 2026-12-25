@@ -1199,7 +1199,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         glass?.wanted = wantsGlass()
         frame?.glassPercent = prefs.glassPercent
         showPhoto()
-        kb.keyHeight = prefs.keyHeight
+        kb.keyHeight = prefs.keyHeight(landscape())
         kb.holdMs = prefs.holdMs
         kb.holdSymbols = prefs.holdSymbols
         // Keys typed into the emoji search go to its own word, not the field's.

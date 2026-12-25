@@ -279,7 +279,7 @@ internal class AppearanceSettingsActivity : SettingsPage(), KeyboardView.Listene
     private fun showKeys() {
         val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         keys.letters = prefs.method.letters(prefs.digitRow)
-        keys.keyHeight = prefs.keyHeight
+        keys.keyHeight = prefs.keyHeight(landscape)
         keys.holdMs = prefs.holdMs
         keys.holdSymbols = prefs.holdSymbols
         keys.labelPercent = prefs.labelPercent
@@ -325,6 +325,9 @@ internal class AppearanceSettingsActivity : SettingsPage(), KeyboardView.Listene
      * label is never cut. The cell is its own radio button.
      */
     private fun heightChoices() {
+        val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        findViewById<TextView>(R.id.height_heading)
+            .setText(if (landscape) R.string.section_height_landscape else R.string.section_height)
         stackWhenLarge(R.id.group_height)
         val cells = mapOf(
             KeyHeight.LOWEST to (R.id.height_lowest to R.string.height_lowest),
@@ -336,7 +339,7 @@ internal class AppearanceSettingsActivity : SettingsPage(), KeyboardView.Listene
         for ((height, ids) in cells) {
             cellText(ids.first, ids.second, if (height == KeyHeight.DEFAULT) R.string.height_default_summary else null)
         }
-        radioRows(cells.mapValues { (_, ids) -> ids.first to ids.first }, prefs.keyHeight) { prefs.keyHeight = it }
+        radioRows(cells.mapValues { (_, ids) -> ids.first to ids.first }, prefs.keyHeight(landscape)) { prefs.setKeyHeight(landscape, it) }
     }
 
     /** The docked keys take their colours as they are made, so the page is made again in place. */

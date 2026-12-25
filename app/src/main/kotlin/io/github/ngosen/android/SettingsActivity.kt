@@ -2,6 +2,7 @@ package io.github.ngosen.android
 
 import android.app.AlertDialog
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
@@ -51,7 +52,7 @@ internal class SettingsActivity : SettingsPage() {
     private fun showStatus() {
         val vi = Locale.forLanguageTag("vi")
         val height = getString(
-            when (prefs.keyHeight) {
+            when (prefs.keyHeight(resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE)) {
                 KeyHeight.LOWEST -> R.string.height_lowest
                 KeyHeight.LOW -> R.string.height_low
                 KeyHeight.NORMAL -> R.string.height_normal

@@ -52,7 +52,7 @@ internal class SwipePracticeActivity : SettingsPage(), KeyboardView.Listener {
 
         keys = KeyboardView(KeyContext.of(this, R.style.Theme_NgoSen, prefs.keyColours, prefs.keyTint), this).apply {
             letters = prefs.method.letters(prefs.digitRow)
-            keyHeight = prefs.keyHeight
+            keyHeight = prefs.keyHeight(sideways)
             labelPercent = prefs.labelPercent
             lettering = Lettering.of(this@SwipePracticeActivity, prefs.keyFont)
             holdSymbols = prefs.holdSymbols

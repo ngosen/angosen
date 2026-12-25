@@ -5,6 +5,9 @@
 - Swipe typing is no longer labelled experimental; it stays off by default.
 - The keyboard learns where your fingers land separately when held sideways, and on tablets and
   unfolded phones.
+- On a tablet held sideways the keys are taller, fill the width and are arranged like an iPad's,
+  with Tab, Caps Lock and Shift on both sides. They no longer start split; the tool grid splits them.
+- Key height is set separately for upright and sideways.
 - A word fixed as a typo no longer teaches the keyboard where its keys are touched.
 - "Quên thói quen chạm" makes the keyboard forget where your fingers land.
 - A backup file now carries where your fingers land. Version 0.9.0 cannot open files saved by

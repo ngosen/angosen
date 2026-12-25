@@ -638,6 +638,12 @@
                     style="@style/Settings.Section"
                     android:text="@string/section_height" />
 
+                <TextView
+                    style="@style/Settings.PageNote"
+                    android:layout_marginTop="0dp"
+                    android:layout_marginBottom="8dp"
+                    android:text="@string/height_summary" />
+
                 <!-- Five choices side by side; on a narrow screen or at large font sizes they stack. -->
                 <LinearLayout
                     android:id="@+id/group_height"

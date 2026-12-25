@@ -32,7 +32,17 @@ internal class Prefs(private val context: Context) {
 
     init {
         keepOldDefaults()
+        keepOneHeight()
         keepOnlyPhoto()
+    }
+
+    /** One height once served both ways of holding the phone: sideways starts from it, then goes its own way. */
+    private fun keepOneHeight() {
+        if (prefs.contains(HEIGHTS_APART)) return
+        val edit = prefs.edit().putBoolean(HEIGHTS_APART, true)
+        val old = prefs.getString(KEY_HEIGHT, null)
+        if (old != null && !prefs.contains(KEY_HEIGHT_LANDSCAPE)) edit.putString(KEY_HEIGHT_LANDSCAPE, old)
+        edit.apply()
     }
 
     /** Test builds kept a single photo in settings of its own: it becomes the first theme. */
@@ -72,9 +82,13 @@ internal class Prefs(private val context: Context) {
         get() = Method.fromId(prefs.getString(METHOD, null))
         set(value) = prefs.edit().putString(METHOD, value.id).apply()
 
-    var keyHeight: KeyHeight
-        get() = KeyHeight.fromId(prefs.getString(KEY_HEIGHT, null))
-        set(value) = prefs.edit().putString(KEY_HEIGHT, value.id).apply()
+    /** How tall the keys are, kept apart for upright and sideways: the hands hold it otherwise. */
+    fun keyHeight(landscape: Boolean): KeyHeight = KeyHeight.fromId(prefs.getString(heightKey(landscape), null))
+
+    fun setKeyHeight(landscape: Boolean, value: KeyHeight) =
+        prefs.edit().putString(heightKey(landscape), value.id).apply()
+
+    private fun heightKey(landscape: Boolean) = if (landscape) KEY_HEIGHT_LANDSCAPE else KEY_HEIGHT
 
     /** The font on the keys. */
     var keyFont: KeyFont
@@ -448,7 +462,8 @@ internal class Prefs(private val context: Context) {
         DOUBLE_SPACE to doubleSpacePeriod,
         HOLD_SYMBOLS to holdSymbols,
         HOLD_MS to holdMs,
-        KEY_HEIGHT to keyHeight.id,
+        KEY_HEIGHT to keyHeight(landscape = false).id,
+        KEY_HEIGHT_LANDSCAPE to keyHeight(landscape = true).id,
         KEY_FONT to keyFont.id,
         LABEL_PERCENT to labelPercent,
         EMOJI_SIZE to emojiSize.id,
@@ -496,6 +511,10 @@ internal class Prefs(private val context: Context) {
                 is Float -> edit.putFloat(key.name, value)
                 is String -> edit.putString(key.name, value)
             }
+        }
+        // A file from before the two heights went apart holds the one for both.
+        if (KEY_HEIGHT in settings && KEY_HEIGHT_LANDSCAPE !in settings) {
+            edit.putString(KEY_HEIGHT_LANDSCAPE, settings[KEY_HEIGHT] as String?)
         }
         // They hold the choices of the phone they come from: nothing older is left to keep.
         return edit.putBoolean(DEFAULTS_SEEN, true).putBoolean(TYPING_DEFAULTS_SEEN, true).commit()
@@ -557,6 +576,10 @@ internal class Prefs(private val context: Context) {
         const val FIX_MISSPELLINGS = "fix_misspellings"
         const val CHAT_SHORTHAND = "chat_shorthand"
         const val KEY_HEIGHT = "key_height"
+        const val KEY_HEIGHT_LANDSCAPE = "key_height_landscape"
+
+        /** Set once the one height kept before was given to both ways of holding the phone. */
+        const val HEIGHTS_APART = "key_heights_apart"
         const val KEY_FONT = "key_font"
         const val SIDEWAYS_WIDTH = "sideways_width"
         const val TABLET_WIDTH = "tablet_width"
@@ -586,6 +609,8 @@ internal class Prefs(private val context: Context) {
             SettingKey(HOLD_SYMBOLS, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(HOLD_MS, Kind.NUMBER, Goes.ANYWHERE),
             SettingKey(KEY_HEIGHT, Kind.TEXT, Goes.ANYWHERE),
+            SettingKey(KEY_HEIGHT_LANDSCAPE, Kind.TEXT, Goes.ANYWHERE),
+            SettingKey(HEIGHTS_APART, Kind.FLAG, Goes.NOWHERE),
             SettingKey(KEY_FONT, Kind.TEXT, Goes.ANYWHERE),
             SettingKey(LABEL_PERCENT, Kind.NUMBER, Goes.ANYWHERE),
             SettingKey(EMOJI_SIZE, Kind.TEXT, Goes.ANYWHERE),

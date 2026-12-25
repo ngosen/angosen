@@ -124,7 +124,9 @@
     <string name="photo_no_picker">Máy không có ứng dụng nào để chọn ảnh.</string>
     <string name="glass_set_note">Men gốm cần nền đặc. Chọn lại một màu bàn phím ở trên là nền trong mờ dùng được.</string>
     <string name="glass_photo_note">Ảnh của bạn thay cho nền trong mờ. Chọn lại một màu bàn phím ở trên là dùng được.</string>
-    <string name="section_height">Chiều cao phím</string>
+    <string name="section_height">Chiều cao phím khi cầm dọc</string>
+    <string name="section_height_landscape">Chiều cao phím khi xoay ngang</string>
+    <string name="height_summary">Cầm dọc và xoay ngang chỉnh riêng. Xoay máy để chỉnh chiều còn lại.</string>
     <string name="height_lowest">Rất thấp</string>
     <string name="height_low">Thấp</string>
     <string name="height_normal">Vừa</string>

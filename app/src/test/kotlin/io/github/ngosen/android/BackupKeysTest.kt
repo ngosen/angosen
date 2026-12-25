@@ -25,7 +25,9 @@ class BackupKeysTest {
     fun everySettingHoldsWhatItsRowSays() {
         val names = Regex("val ([A-Z_]+) = (.*)").findAll(prefs).associate { m ->
             m.groupValues[1] to Regex("\"([a-z_]+)\"").findAll(m.groupValues[2]).map { it.groupValues[1] }.toList()
-        } + ("raiseKey" to listOf("raise_portrait", "raise_landscape"))
+        } + ("raiseKey" to listOf("raise_portrait", "raise_landscape")) +
+            ("heightKey" to listOf("key_height", "key_height_landscape")) +
+            ("splitKey" to listOf("split", "split_phone", "split_tablet"))
         val kinds = mapOf("Boolean" to Kind.FLAG, "Int" to Kind.NUMBER, "Float" to Kind.FRACTION, "String" to Kind.TEXT)
         val seen = mutableMapOf<String, MutableSet<Kind>>()
         for (call in Regex("(?:get|put)(Boolean|Int|Float|String)\\(([^,]+),").findAll(prefs)) {
