@@ -44,7 +44,7 @@ internal class SettingsActivity : SettingsPage() {
         listen { showMethod(prefs.method); showStatus() }
 
         bindSwitch(R.id.row_swipe_typing, R.id.switch_swipe_typing, prefs.swipeTyping) { prefs.swipeTyping = it; showSwipeNotes() }
-        bindSwitch(R.id.row_swipe_floating, R.id.switch_swipe_floating, prefs.swipeFloating) { prefs.swipeFloating = it }
+        bindSwitch(R.id.row_swipe_floating, R.id.switch_swipe_floating, prefs.swipeFloating) { prefs.swipeFloating = it; showSwipeNotes() }
     }
 
     private fun open(page: Class<*>) = startActivity(Intent(this, page))
@@ -128,7 +128,8 @@ internal class SettingsActivity : SettingsPage() {
         // Swiping on every keyboard includes the floating one.
         findViewById<View>(R.id.row_swipe_floating).visibility = if (prefs.swipeTyping) View.GONE else View.VISIBLE
         val wide = KeyboardFit.splitAtFirst(resources.configuration.smallestScreenWidthDp)
-        findViewById<View>(R.id.swipe_marks_note).visibility = if (prefs.swipeTyping) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.swipe_marks_note).visibility =
+            if (prefs.swipeTyping || prefs.swipeFloating) View.VISIBLE else View.GONE
         findViewById<View>(R.id.swipe_split_note).visibility = if (prefs.split(wide, resources.tabletSideways())) View.VISIBLE else View.GONE
     }
 
