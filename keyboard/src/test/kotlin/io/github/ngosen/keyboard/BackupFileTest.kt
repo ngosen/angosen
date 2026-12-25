@@ -121,7 +121,8 @@ class BackupFileTest {
         fun touch(text: String) = read(zip(info("touch", format = "3"), "touch" to text))
         val got = touch("habits-lift\t1;a:0.1,0.0,1000\nhabits-new\t?\n") as Read.Contents
         assertEquals(mapOf("habits-lift" to "1;a:0.1,0.0,40"), got.contents.touch)
-        for (bad in listOf("habits-lift\n", "habits-lift\t\n", "habits-lift\t1;a:9,0,1\n", "habits\t1;a:0,0,1\nhabits\t1;a:0,0,1\n")) {
+        val long = "habits-lift\t1;" + (0 until 400).joinToString(";") { "${'a' + it}x:0,0,1" } + "\n"
+        for (bad in listOf(long, "habits-lift\n", "habits-lift\t\n", "habits-lift\t1;a:9,0,1\n", "habits\t1;a:0,0,1\nhabits\t1;a:0,0,1\n")) {
             assertEquals(bad, Read.Refused(Why.DAMAGED), touch(bad))
         }
     }

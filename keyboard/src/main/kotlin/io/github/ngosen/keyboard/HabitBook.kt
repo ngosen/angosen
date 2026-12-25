@@ -64,13 +64,22 @@ class HabitBook(private val store: Store) {
         changed.clear()
     }
 
-    /**
-     * Reads the habits again after the store's were forgotten or restored. All held here are
-     * dropped, the changed ones too: saving those would undo it. [habits] is another object after.
-     */
-    fun reload() {
+    /** The store's habits were forgotten: drops those held here too, or saving them would undo it. */
+    fun forgotten() {
         loaded.clear()
         changed.clear()
+        habits = load(current)
+    }
+
+    /**
+     * Habits were restored to the store: takes up those that know more than the ones held here,
+     * which may have learned since they were last saved.
+     */
+    fun restored() {
+        for (key in loaded.keys.toList()) {
+            val held = loaded.remove(key)!!
+            if (load(key).touches > held.touches) changed -= key else loaded[key] = held
+        }
         habits = load(current)
     }
 

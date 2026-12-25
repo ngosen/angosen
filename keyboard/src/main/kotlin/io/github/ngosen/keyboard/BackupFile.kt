@@ -89,6 +89,9 @@ object BackupFile {
         THEMES to MB / 16, AUTO to MB / 16, TOUCH to MB / 16,
     )
 
+    /** The longest text of one set of touch habits; a letter takes about 30 characters. */
+    private const val MOST_HABITS = 3_000
+
     /** The most bytes of one photo; the app's own copies are far smaller. */
     private const val MOST_PHOTO = 8 * MB
 
@@ -202,8 +205,9 @@ object BackupFile {
                 once(pairs(text).filter { (key, _) -> key in HabitBook.ALL_KEYS }).mapValues { (_, saved) ->
                     val habits = TouchHabits.decode(saved)
                     if (habits.isEmpty()) damaged()
-                    // Whatever the file claims, it must not outweigh what the phone goes on to learn.
-                    habits.capped(HabitBook.FEW).encode()
+                    // Whatever the file claims, it must not outweigh what the phone goes on to learn,
+                    // nor grow in later backups past what a file may hold.
+                    habits.capped(HabitBook.FEW).encode().also { if (it.length > MOST_HABITS) damaged() }
                 }
             },
             auto = parts[AUTO]?.let { text ->

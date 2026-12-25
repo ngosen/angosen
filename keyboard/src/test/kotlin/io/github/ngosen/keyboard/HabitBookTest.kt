@@ -93,7 +93,7 @@ class HabitBookTest {
         book.habits.learn("d", 0.1f, 0f)
         book.changed()
         for (key in HabitBook.ALL_KEYS) kept.values.remove(key)
-        book.reload()
+        book.forgotten()
         book.save()
         assertTrue(book.habits.isEmpty())
         book.use(lift = false)
@@ -252,10 +252,27 @@ class HabitBookTest {
         book.habits.learn("a", -0.2f, 0f)
         book.changed()
         HabitBook.restore(kept, mapOf("habits-lift" to habits(40)))
-        book.reload()
+        book.restored()
         book.save()
         assertEquals(0.1f, book.habits.offset("a").dx, 0.001f)
         assertEquals(habits(40), kept.values["habits-lift"])
+    }
+
+    @Test
+    fun aRestoreKeepsWhatAKeyboardInUseLearnedButHasNotSaved() {
+        val kept = Kept()
+        val book = HabitBook(kept)
+        book.use(lift = true)
+        repeat(60) { book.habits.learn("a", -0.2f, 0f) }
+        book.changed()
+        // The store has none of the sixty yet, so the restore finds nothing to lose there.
+        HabitBook.restore(kept, mapOf("habits-lift" to habits(40), "habits-lift-land" to habits(40)))
+        book.restored()
+        book.save()
+        assertEquals(60, book.habits.touches)
+        assertEquals(60, TouchHabits.decode(kept.values.getValue("habits-lift")).touches)
+        book.use(lift = true, landscape = true)
+        assertEquals(40, book.habits.touches)
     }
 
     @Test

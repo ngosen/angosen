@@ -187,12 +187,17 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         book = HabitBook(touchStore)
         chooser = KeyChooser(book.habits)
         learner = TouchLearner(book.habits)
-        habitsListener = touchStore.onReplaced {
-            book.reload()
-            useHabits()
-            // The character waiting for its finger was typed under the old ones.
-            keyboard?.unlearn()
-        }
+        habitsListener = touchStore.listen(
+            onForgotten = {
+                book.forgotten()
+                useHabits()
+                keyboard?.unlearn()
+            },
+            onRestored = {
+                book.restored()
+                useHabits()
+            },
+        )
         learned = Learned.words(this)
         // Suggestions on screen may come from what was just forgotten.
         learned.onForgotten = onForgotten

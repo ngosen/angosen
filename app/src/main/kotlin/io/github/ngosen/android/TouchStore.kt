@@ -26,29 +26,30 @@ internal class TouchStore(context: Context) : HabitBook.Store {
     /** Drops every mode's saved habits and tells the keyboard to drop the ones it holds. */
     fun forget() {
         prefs.edit().apply { for (key in HabitBook.ALL_KEYS) remove(key) }.apply()
-        tell()
+        tell(FORGOTTEN)
     }
 
     /** Takes the habits of a backup file in, as [HabitBook.restore] does, and tells the keyboard. */
-    fun restore(saved: Map<String, String>): Boolean = HabitBook.restore(this, saved).also { if (it) tell() }
+    fun restore(saved: Map<String, String>): Boolean = HabitBook.restore(this, saved).also { if (it) tell(RESTORED) }
 
     // A counter, not the keys themselves: the keyboard's own saves must not reach its listener, and
     // removing a key that was never saved notifies none.
-    private fun tell() = prefs.edit().putInt(REPLACED, prefs.getInt(REPLACED, 0) + 1).apply()
+    private fun tell(what: String) = prefs.edit().putInt(what, prefs.getInt(what, 0) + 1).apply()
 
     /**
-     * Calls [onReplaced] when the habits were forgotten or restored, from the settings screen. The
+     * Calls [onForgotten] or [onRestored] when the settings screen did that to the habits. The
      * caller keeps the returned listener: SharedPreferences holds it only weakly.
      */
-    fun onReplaced(onReplaced: () -> Unit): SharedPreferences.OnSharedPreferenceChangeListener =
+    fun listen(onForgotten: () -> Unit, onRestored: () -> Unit): SharedPreferences.OnSharedPreferenceChangeListener =
         SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == REPLACED) onReplaced()
+            if (key == FORGOTTEN) onForgotten() else if (key == RESTORED) onRestored()
         }.also { prefs.registerOnSharedPreferenceChangeListener(it) }
 
     fun unlisten(listener: SharedPreferences.OnSharedPreferenceChangeListener) =
         prefs.unregisterOnSharedPreferenceChangeListener(listener)
 
     private companion object {
-        const val REPLACED = "replaced"
+        const val FORGOTTEN = "forgotten"
+        const val RESTORED = "restored"
     }
 }
