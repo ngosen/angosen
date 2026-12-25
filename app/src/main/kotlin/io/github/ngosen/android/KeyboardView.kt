@@ -30,6 +30,7 @@ import io.github.ngosen.keyboard.Layout
 import io.github.ngosen.keyboard.Layouts
 import io.github.ngosen.keyboard.MarkBubble
 import io.github.ngosen.keyboard.MarkChange
+import io.github.ngosen.keyboard.Pinch
 import io.github.ngosen.keyboard.PlacedKey
 import io.github.ngosen.keyboard.Presses
 import io.github.ngosen.keyboard.Shift
@@ -89,6 +90,9 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
 
         /** A finger was drawn over the letters and lifted, with [swipes] on. */
         fun onSwiped(swipe: Swipe) = Unit
+
+        /** Two fingers moved apart ([spread]) or together on the keys, with [pinches] on. */
+        fun onPinched(spread: Boolean) = Unit
     }
 
     val shift: Shift get() = presses.shift
@@ -303,6 +307,8 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             trail.end()
             listener.onSwiped(swipe)
         }
+
+        override fun pinched(spread: Boolean) = this@KeyboardView.pinched(spread)
     }, SWIPE_MIN_DP * density, density).apply { letters = Layouts.LETTERS }
     // Wider vertical than horizontal gaps keep the rows visibly apart, as on iOS.
     private val gapX get() = (if (onTablet()) TABLET_GAP_DP else GAP_DP) * density
@@ -655,6 +661,12 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
 
     /** Whether a finger drawn over the letters makes a word; only with [onLift]. */
     var swipes by presses::swipes
+
+    /** Whether two fingers may pinch the keyboard into another shape; only with [onLift]. */
+    var pinches by presses::pinches
+
+    // The fingers that pinched are still down: nothing more comes of them.
+    private var pinchSpent = false
 
     /** Whether a character waits for its finger to lift; never in Chuẩn. */
     val waiting get() = presses.waiting
@@ -1254,6 +1266,12 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         // Hidden under a panel, the keys stay the gesture's target: a finger landing where the
         // panel takes no touch would still reach them. Only the cancel that opening sends counts.
         if (visibility != VISIBLE && event.actionMasked != MotionEvent.ACTION_CANCEL) return true
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+            pinchSpent = false
+            gapFingers.clear()
+            gapPinch = null
+        }
+        if (pinchSpent && event.actionMasked != MotionEvent.ACTION_CANCEL) return true
         // The keys' place on the screen, from pointer 0 (the only raw position before API 29).
         presses.origin(event.rawX - event.x, event.rawY - event.y)
         when (event.actionMasked) {
@@ -1269,8 +1287,12 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
                 // a touch just past the edge keys still reaches them, as at the screen's edge.
                 if (KeyboardFit.beside(x, width.toFloat(), keySides, handFor(width), STRIP_SLACK_DP * density)) return true
                 // Held as a trackpad the keys are gone: a second finger anywhere selects.
-                if (!presses.tracking && geometry?.inGap(x, event.getY(i), GAP_SLACK_DP * density) == true) return true
+                if (!presses.tracking && geometry?.inGap(x, event.getY(i), GAP_SLACK_DP * density) == true) {
+                    landedInGap(event, i)
+                    return true
+                }
                 val onKeys = event.getY(i) <= keyAreaHeight(height) + BAND_SLACK_DP * density
+                if (onKeys && presses.pair(event.getPointerId(i), x, event.getY(i), event.eventTime)) return true
                 presses.landing(onKeys)
                 // A key that acted on this landing (Shift) shows its new state even when this
                 // finger is turned away below.
@@ -1281,6 +1303,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
                 presses.press(event.getPointerId(i), event.getX(i), event.getY(i), event.eventTime)
             }
             MotionEvent.ACTION_MOVE -> {
+                if (pinchedInGap(event)) return true
                 // Each sample batched into this event in order, at its own time: the trackpad
                 // reads the finger's speed from them.
                 for (h in 0 until event.historySize) {
@@ -1314,10 +1337,47 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             MotionEvent.ACTION_CANCEL -> {
                 clearPreview()
                 presses.cancel()
+                gapPinch = null
             }
         }
         invalidate()
         return true
+    }
+
+    // Two fingers between split keys, where one hand pinches them together: they type nothing.
+    private val gapFingers = mutableListOf<Int>()
+    private var gapPinch: Pinch? = null
+
+    private fun landedInGap(event: MotionEvent, i: Int) {
+        // Whoever lifted meanwhile is out.
+        gapFingers.retainAll { event.findPointerIndex(it) >= 0 && it != event.getPointerId(i) }
+        gapFingers += event.getPointerId(i)
+        val first = event.findPointerIndex(gapFingers[0])
+        gapPinch = if (!pinches || gapFingers.size != 2) null else {
+            Pinch(event.getX(first), event.getY(first), event.getX(i), event.getY(i), rowHeight, density)
+        }
+    }
+
+    private fun pinchedInGap(event: MotionEvent): Boolean {
+        val pinch = gapPinch ?: return false
+        val (a, b) = gapFingers.map(event::findPointerIndex)
+        if (a < 0 || b < 0) {
+            gapPinch = null
+            return false
+        }
+        pinch.first(event.getX(a), event.getY(a))
+        pinch.second(event.getX(b), event.getY(b))
+        val spread = pinch.spread() ?: return false
+        gapPinch = null
+        pinched(spread)
+        return true
+    }
+
+    private fun pinched(spread: Boolean) {
+        pinchSpent = true
+        clearPreview()
+        // The keys must not move in the middle of the touch event that moves them.
+        post { listener.onPinched(spread) }
     }
 
     private fun stopTimers() {

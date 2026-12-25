@@ -332,6 +332,27 @@
                         style="@style/Settings.RowControl"
                         android:layout_marginStart="16dp" />
                 </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/row_pinches"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/pinches" />
+
+                        <TextView
+                            style="@style/Settings.RowSummary"
+                            android:text="@string/pinches_summary" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/switch_pinches"
+                        style="@style/Settings.RowControl"
+                        android:layout_marginStart="16dp" />
+                </LinearLayout>
             </LinearLayout>
 
             <TextView

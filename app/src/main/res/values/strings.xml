@@ -573,6 +573,10 @@
     <string name="tip_switch_gives">đổi tiếng Việt, tiếng Anh</string>
     <string name="tip_erase">Giữ phím xoá</string>
     <string name="tip_erase_gives">xoá từng chữ, càng giữ càng nhanh</string>
+    <string name="tip_pinch">Chụm hai ngón trên phím</string>
+    <string name="tip_pinch_gives">thu thành bàn phím nổi</string>
+    <string name="tip_spread">Bung hai ngón trên phím</string>
+    <string name="tip_spread_gives">về như cũ, hoặc chia đôi trên màn hình rộng</string>
     <string name="section_better">Giúp Ngó Sen tốt hơn</string>
 
     <string name="enter_go">Đi</string>
@@ -654,6 +658,8 @@
     <!-- Góp nét vuốt: sentences to swipe, and the strokes kept from it. -->
     <string name="swipe_typing">Gõ vuốt</string>
     <string name="swipe_typing_summary">Rê ngón qua các chữ không dấu rồi nhấc tay để viết cả từ, dấu tự thêm.</string>
+    <string name="pinches">Chụm, bung hai ngón để đổi cỡ bàn phím</string>
+    <string name="pinches_summary">Chụm hai ngón trên phím để thu thành bàn phím nổi, bung ra để về như cũ. Trên màn hình rộng, bung ra để chia đôi phím, chụm lại để gom.</string>
     <string name="swipe_floating">Gõ vuốt trên bàn phím nổi</string>
     <string name="swipe_floating_summary">Bàn phím nổi nhỏ gọn, vuốt bằng một ngón cái nhanh hơn chạm từng phím.</string>
     <string name="swipe_marks_note">Chạm phím dấu ngay sau đó để đổi dấu, chạm phím xoá để bỏ cả từ.</string>

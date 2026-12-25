@@ -57,6 +57,7 @@ internal class KeyboardSettingsActivity : SettingsPage() {
 
         showLevel = vibrateLevel()
         bindSwitch(R.id.row_preview, R.id.switch_preview, prefs.keyPreview) { prefs.keyPreview = it }
+        bindSwitch(R.id.row_pinches, R.id.switch_pinches, prefs.pinches) { prefs.pinches = it }
         bindSwitch(R.id.row_hold_symbols, R.id.switch_hold_symbols, prefs.holdSymbols) { prefs.holdSymbols = it }
         holdTime()
         bindSwitch(R.id.row_vibrate, R.id.switch_vibrate, prefs.vibrate) {

@@ -50,6 +50,10 @@ private class Recorder : Presses.Output {
 
     override fun stillThere() = there
 
+    override fun pinched(spread: Boolean) {
+        done += if (spread) "spread" else "pinch"
+    }
+
     /** Whether the app fixes the next word a key ends, and the last text ended one. */
     var fixes = false
 
@@ -1554,5 +1558,179 @@ class PressesTest {
         tap(key(KeyKind.CHAR, "%"))
         tap(key(KeyKind.SPACE))
         assertEquals(listOf("text %", "text  ", "page LETTERS"), out.done)
+    }
+
+    /** a at x=150, l at x=850 or so: two thumbs' width apart on this board. */
+    private fun pair(first: PlacedKey, second: PlacedKey, after: Long = 40): Boolean {
+        presses.onLift = true
+        presses.pinches = true
+        down(0, first)
+        clock.advance(after)
+        if (presses.pair(1, second.centerX, second.centerY)) return true
+        down(1, second)
+        return false
+    }
+
+    /** Both fingers go [each] px outward along the row, in [steps], [ms] apart. */
+    private fun apart(first: PlacedKey, second: PlacedKey, each: Float, steps: Int = 8, ms: Long = 40) {
+        for (i in 1..steps) {
+            clock.advance(ms)
+            presses.move(0, first.centerX - each * i / steps, first.centerY)
+            presses.move(1, second.centerX + each * i / steps, second.centerY)
+        }
+    }
+
+    private val s get() = key(KeyKind.CHAR, "s")
+    private val l get() = key(KeyKind.CHAR, "l")
+
+    @Test
+    fun twoKeysLandingTogetherTypeInTheirOrderWhicheverLiftsFirst() {
+        for (firstUp in 0..1) {
+            out.done.clear()
+            assertTrue(pair(a, b))
+            clock.advance(30)
+            up(firstUp, if (firstUp == 0) a else b)
+            up(1 - firstUp, if (firstUp == 0) b else a)
+            assertEquals(listOf("text a", "text b"), out.done)
+        }
+    }
+
+    @Test
+    fun theSecondLetterBeginsToWaitOnlyOnceTheFirstIsWritten() {
+        pair(a, b)
+        assertEquals(1, out.waits)
+        up(0, a)
+        assertEquals(listOf("text a"), out.done)
+        assertEquals(2, out.waits)
+    }
+
+    @Test
+    fun aKeyKeptBackSoundsOnceAsItLands() {
+        out.heard.clear()
+        pair(a, b)
+        assertEquals(listOf("a", "b"), out.heard)
+        up(0, a)
+        up(1, b)
+        assertEquals(listOf("a", "b"), out.heard)
+    }
+
+    @Test
+    fun fingersThatRestAreTyping() {
+        pair(a, b)
+        clock.advance(Pinch.REST_MS - 1)
+        assertEquals(emptyList<String>(), out.done)
+        clock.advance(1)
+        assertEquals(listOf("text a"), out.done)
+        up(1, b)
+        assertEquals(listOf("text a", "text b"), out.done)
+    }
+
+    @Test
+    fun aThirdFingerWritesBothInOrder() {
+        pair(a, b)
+        down(2, l)
+        assertEquals(listOf("text a", "text b"), out.done)
+        up(2, l)
+        assertEquals(listOf("text a", "text b", "text l"), out.done)
+    }
+
+    @Test
+    fun landingLaterIsPlainTyping() {
+        assertEquals(false, pair(a, b, after = Pinch.TOGETHER_MS + 1))
+        assertEquals(listOf("text a"), out.done)
+    }
+
+    @Test
+    fun aSlowSpreadAndAPinchActOnceAndWriteNothing() {
+        presses.onLift = true
+        presses.swipes = true
+        pair(s, l)
+        apart(s, l, 60f)
+        presses.lift(0, 0f, 0f)
+        presses.lift(1, 0f, 0f)
+        clock.advance(2000)
+        assertEquals(listOf("spread"), out.done)
+        out.done.clear()
+        pair(s, l)
+        apart(s, l, -60f)
+        presses.lift(1, 0f, 0f)
+        presses.lift(0, 0f, 0f)
+        clock.advance(2000)
+        assertEquals(listOf("pinch"), out.done)
+        assertTrue(presses.held.isEmpty())
+        assertEquals(false, presses.waiting)
+    }
+
+    @Test
+    fun aPinchGivenUpHalfWayWritesNothingAndASmallDriftTypes() {
+        pair(s, l)
+        apart(s, l, 25f)
+        presses.lift(0, 0f, 0f)
+        presses.lift(1, 0f, 0f)
+        assertEquals(emptyList<String>(), out.done)
+        pair(s, l)
+        apart(s, l, 3f, steps = 1)
+        up(0, s)
+        up(1, l)
+        assertEquals(listOf("text s", "text l"), out.done)
+    }
+
+    @Test
+    fun fingersGoingTheSameWayAreNoPinch() {
+        pair(s, l)
+        for (i in 1..2) {
+            clock.advance(20)
+            presses.move(0, s.centerX + 40f * i, s.centerY)
+            presses.move(1, l.centerX + 40f * i, l.centerY)
+        }
+        clock.advance(Pinch.REST_MS)
+        assertEquals("text s", out.done.first())
+    }
+
+    @Test
+    fun theAppSettlesAPairAsItDoesALetter() {
+        pair(a, b)
+        assertTrue(presses.waiting)
+        presses.resolve(commit = true)
+        assertEquals(listOf("text a", "text b"), out.done)
+        presses.cancel()
+        out.done.clear()
+        pair(a, b)
+        presses.resolve(commit = false)
+        up(0, a)
+        up(1, b)
+        clock.advance(2000)
+        assertEquals(emptyList<String>(), out.done)
+    }
+
+    @Test
+    fun aPalmTakenBackLeavesTheOtherFingerTyping() {
+        for (palm in 0..1) {
+            out.done.clear()
+            pair(a, b)
+            presses.drop(palm)
+            up(1 - palm, if (palm == 0) b else a)
+            assertEquals(listOf(if (palm == 0) "text b" else "text a"), out.done)
+        }
+    }
+
+    @Test
+    fun aPairWaitsOnlyWhereItMayPinch() {
+        presses.onLift = true
+        down(0, a)
+        assertEquals("switched off", false, presses.pair(1, b.centerX, b.centerY))
+        presses.cancel()
+        presses.pinches = true
+        down(0, key(KeyKind.SHIFT))
+        assertEquals("after Shift", false, presses.pair(1, b.centerX, b.centerY))
+        presses.cancel()
+        down(0, a)
+        val erase = key(KeyKind.BACKSPACE)
+        assertEquals("before Backspace", false, presses.pair(1, erase.centerX, erase.centerY))
+        presses.cancel()
+        presses.geometry = Geometry(Layouts.PHONE, 1000f, 400f)
+        val one = key(KeyKind.CHAR, "1")
+        down(0, one)
+        assertEquals("on a pad", false, presses.pair(1, one.centerX, one.centerY))
     }
 }
