@@ -113,6 +113,7 @@ impl Word {
         };
         word.typing.set_guessing(GUESSING);
         word.typing.set_offering_english(true);
+        word.typing.set_offering_marks(true);
         word
     }
 
@@ -145,6 +146,7 @@ impl Word {
         self.typing.set_macros(self.macros.as_ref());
         self.typing.set_suggesting(self.suggesting);
         self.typing.set_offering_english(true);
+        self.typing.set_offering_marks(true);
         self.typing.set_correcting(self.corrects());
         self.typing.set_counting_plain_words(self.counting_plain);
     }
