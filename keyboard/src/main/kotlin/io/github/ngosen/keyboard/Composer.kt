@@ -706,7 +706,9 @@ class Composer(
      */
     fun swipe(swipe: Swipe): Boolean {
         slipFixed = false
-        if (!vietnamese || address) return false
+        if (!vietnamese) return false
+        // The Space a swipe adds would break an address; a search in the same field takes words.
+        if (address && (inAddress ?: readAddress()) != false) return false
         if (needsSync) sync()
         val before = beforeCaret(1)?.text ?: field.textBeforeCursor(1)?.toString() ?: ""
         var casing = swipe.shift
@@ -732,6 +734,8 @@ class Composer(
         }
         shown = engine.preedit()
         edit("", shown)
+        // No keys typed this word, so an address mark after it has none to put back.
+        tokenKeys = null
         swiped = Swiped(shown, words.filter { it != first })
         // Like a typed word: the first Space after it ends a word, so a second makes the period.
         last = LastKey(viaEngine = false, before = "", after = shown, spaceAfterWord = false)

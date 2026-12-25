@@ -192,13 +192,13 @@ class FieldKindTest {
     }
 
     @Test
-    fun swipesGoWhereSuggestionsDoButNotIntoAddresses() {
+    fun swipesGoWhereSuggestionsDo() {
         // The Google app's search box asks for no suggestions but searches: swipes are welcome.
         assertTrue(FieldKind.swipes(0xa0001, 0x10000003))
         assertTrue(FieldKind.swipes(0x1, 0))
-        // A field that asks for no suggestions without searching, an address bar, a password.
+        assertTrue(FieldKind.swipes(0x280011, 0x2)) // Chrome's address bar
+        // A field that asks for no suggestions without searching, a password.
         assertFalse(FieldKind.swipes(0x80001, 0))
-        assertFalse(FieldKind.swipes(0x11, 0x10000002))
         assertFalse(FieldKind.swipes(0x81, 0x10000003))
     }
 

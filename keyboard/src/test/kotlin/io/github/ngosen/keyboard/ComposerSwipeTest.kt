@@ -128,6 +128,46 @@ class ComposerSwipeTest {
     }
 
     @Test
+    fun aSearchIsSwipedInAnAddressBar() {
+        val (c, f, e) = setup("tôi")
+        c.address = true
+        assertTrue(c.swipe(swipe()))
+        c.text("s")
+        e.swipes = listOf("ăn")
+        assertTrue(c.swipe(swipe()))
+        assertEquals("tối ăn", f.text)
+        c.backspace()
+        assertEquals("tối ", f.text)
+    }
+
+    @Test
+    fun aSwipeLeavesAnAddressAlone() {
+        val (c, f, _) = setup("tôi")
+        c.address = true
+        f.text = "ngosen.org/"
+        c.start(f.text.length, true)
+        assertFalse(c.swipe(swipe()))
+        assertEquals("ngosen.org/", f.text)
+        c.text(" ")
+        assertTrue(c.swipe(swipe()))
+        assertEquals("ngosen.org/ tôi", f.text)
+    }
+
+    @Test
+    fun anAddressMarkAfterASwipeLeavesTheWord() {
+        val (c, f, e) = setup("tôi")
+        c.address = true
+        c.text("a")
+        c.text(" ")
+        c.swipe(swipe())
+        c.text(".")
+        c.text("v")
+        assertEquals("a tôi.v", f.text)
+        assertEquals("", e.preedit())
+        assertFalse(c.swipe(swipe()))
+    }
+
+    @Test
     fun aToneKeyTappedAfterASwipeChangesTheWord() {
         val (c, f, _) = setup("tôi")
         c.swipe(swipe())

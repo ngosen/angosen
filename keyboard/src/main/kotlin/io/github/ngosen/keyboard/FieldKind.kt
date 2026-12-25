@@ -78,11 +78,10 @@ object FieldKind {
 
     /**
      * Whether a swiped word may be written here: wherever suggestions are given, search boxes
-     * that ask for none included, since a swiped word is never corrected; not in an address
-     * bar, where a word may be part of an address.
+     * that ask for none included, since a swiped word is never corrected. An address bar mostly
+     * takes searches; [Composer.swipe] leaves an address in it alone.
      */
-    fun swipes(inputType: Int, imeOptions: Int): Boolean =
-        suggestions(inputType, imeOptions) && !address(inputType)
+    fun swipes(inputType: Int, imeOptions: Int): Boolean = suggestions(inputType, imeOptions)
 
     /**
      * Whether a word typed plain here may join the swipe words once typed twice: where words are
