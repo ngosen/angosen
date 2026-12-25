@@ -3,6 +3,9 @@
 ## Unreleased
 
 - Swipe typing is no longer labelled experimental; it stays off by default.
+- The keyboard learns where your fingers land separately when held sideways, and on tablets and
+  unfolded phones.
+- "Quên thói quen chạm" makes the keyboard forget where your fingers land.
 
 ## 0.9.0 - 2026-12-25
 

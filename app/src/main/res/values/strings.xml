@@ -542,6 +542,11 @@
     <string name="learned_forget_message">Mọi chữ bàn phím đã học từ bạn sẽ bị xoá khỏi máy này và không lấy lại được. Gợi ý trở lại như lúc mới cài.\n\nNếu có tự sao lưu lên Google, lần sao lưu tới cũng bỏ chữ đã học. Tệp bạn đã lưu và bản sao của máy cũ thì không đổi.</string>
     <string name="learned_forget_yes">Quên</string>
     <string name="learned_forget_no">Huỷ</string>
+    <string name="touch_forget">Quên thói quen chạm</string>
+    <string name="touch_forget_summary">Bàn phím nhớ ngón tay bạn hay chạm lệch về phía nào của mỗi phím để nhận đúng phím hơn.</string>
+    <string name="touch_forget_title">Quên thói quen chạm?</string>
+    <string name="touch_forget_message">Bàn phím sẽ học lại từ đầu chỗ ngón tay bạn hay chạm. Chữ đã học vẫn giữ nguyên.</string>
+    <string name="touch_forgotten">Đã quên thói quen chạm</string>
     <string name="learned_forgetting">Đang quên…</string>
     <string name="learned_forgotten">Đã quên chữ đã học</string>
     <string name="learned_forget_failed">Chưa xoá hết được chữ đã học. Bấm “Quên hết chữ đã học” để thử lại; nếu không, bàn phím sẽ thử lại lần tới khi khởi động.</string>

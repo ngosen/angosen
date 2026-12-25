@@ -218,6 +218,23 @@
                             android:text="@string/learned_forget_summary" />
                     </LinearLayout>
                 </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/row_touch_forget"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/touch_forget"
+                            android:textColor="@color/danger" />
+
+                        <TextView
+                            style="@style/Settings.RowSummary"
+                            android:text="@string/touch_forget_summary" />
+                    </LinearLayout>
+                </LinearLayout>
             </LinearLayout>
 
             <TextView
