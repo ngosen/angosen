@@ -747,8 +747,9 @@ class Presses(
             out.swipeChanged()
             return
         }
-        wordEnded()
+        // The swipe first ends the word typed before it, which may fix that word.
         out.swiped(s)
+        wordEnded()
         shift.consumed()
     }
 

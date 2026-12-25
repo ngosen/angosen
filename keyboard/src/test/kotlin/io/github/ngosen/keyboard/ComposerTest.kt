@@ -3396,13 +3396,35 @@ class ComposerTest {
     }
 
     @Test
-    fun onlyAFixOfTheLettersMeansKeysWereMissed() {
-        fun moved(typed: String, made: String) = Composer.Fix(typed, made, " ", "", "").movedKeys
-        assertTrue(moved("cqc", "các"))
-        assertTrue(moved("phmi", "phim"))
-        assertFalse(moved("Toi", "Tôi"))
-        assertFalse(moved("di", "đi"))
-        assertFalse(moved("lổi", "lỗi"))
+    fun aFixOfTheLettersIsASlipUntilTheNextKey() {
+        val e = FakeEngine()
+        val c = fixedAtSpace(FakeField("anh "), e)
+        assertTrue(c.slipFixed)
+        c.text("e")
+        assertFalse(c.slipFixed)
+    }
+
+    @Test
+    fun marksAddedToTheRightLettersAreNoSlip() {
+        val e = FakeEngine()
+        e.fixes["di"] = "đi"
+        val c = started(FakeField(), e)
+        c.changing = true
+        typeAll(c, "di ")
+        assertEquals("đi", c.fix?.made)
+        assertFalse(c.slipFixed)
+    }
+
+    @Test
+    fun aStrayKeyDroppedAndAKeyMovedAcrossASpaceAreSlips() {
+        val c = started(FakeField())
+        typeAll(c, "vieeq ")
+        assertTrue(c.slipFixed)
+        val e = FakeEngine()
+        e.spaceSlips["nguoif" to "wddi"] = "người" to "đi"
+        val moved = started(FakeField("anh "), e)
+        typeAll(moved, "nguoif wddi ")
+        assertTrue(moved.slipFixed)
     }
 
     @Test

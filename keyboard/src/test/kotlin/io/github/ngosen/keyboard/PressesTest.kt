@@ -53,7 +53,7 @@ private class Recorder : Presses.Output {
     /** Whether the app fixes the next word a key ends, and the last text ended one. */
     var fixes = false
 
-    override fun slipFixed() = fixes && done.last() in listOf("text  ", "text ,", "enter")
+    override fun slipFixed() = fixes && done.last() in listOf("text  ", "text ,", "enter", "swipe")
 
     var before: Char? = null
 
@@ -1404,6 +1404,23 @@ class PressesTest {
         // From there the finger chooses among them.
         presses.move(0, o.centerX - 300f, o.centerY)
         assertEquals(null, presses.swipe)
+    }
+
+    @Test
+    fun aTypedWordTheSwipeEndedWithAFixTeachesNothing() {
+        for (fixed in listOf(true, false)) {
+            val habits = TouchHabits()
+            swiping()
+            presses.learner = TouchLearner(habits)
+            out.fixes = fixed
+            tap(letter("a"))
+            clock.advance(1000)
+            down(0, letter("t"))
+            drag(0, letter("t"), letter("i"), 240)
+            up(0, letter("i"))
+            assertEquals("swipe", out.done.last())
+            assertEquals(fixed, habits.isEmpty())
+        }
     }
 
     @Test

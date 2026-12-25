@@ -347,10 +347,14 @@ class Composer(
      * The field ended with [old] before the change and ends with [new] after it, both with [key],
      * the key that ended the word.
      */
-    class Fix(val typed: String, val made: String, internal val key: String, internal val old: String, internal val new: String) {
-        /** Whether other letters were meant than those touched, not only marks added to them. */
-        val movedKeys get() = EmojiList.fold(typed) != EmojiList.fold(made)
-    }
+    class Fix(val typed: String, val made: String, internal val key: String, internal val old: String, internal val new: String)
+
+    /**
+     * Whether the last key, or the Space a swipe put, fixed letters typed before it: some were not
+     * the ones meant. Marks added to the right letters are no such fix.
+     */
+    var slipFixed = false
+        private set
 
     /** The change the last key made, while Backspace or [takeBack] may still undo it. */
     var fix: Fix? = null
@@ -700,6 +704,7 @@ class Composer(
      * words it may mean go to the strip. False when nothing was written.
      */
     fun swipe(swipe: Swipe): Boolean {
+        slipFixed = false
         if (!vietnamese || address) return false
         if (needsSync) sync()
         val before = beforeCaret(1)?.text ?: field.textBeforeCursor(1)?.toString() ?: ""
@@ -1111,6 +1116,7 @@ class Composer(
     }
 
     private fun textKey(s: String, near: Touch) {
+        slipFixed = false
         swapped = null
         // A key typed into the swiped word makes it a typed word; Backspace then takes a letter.
         swiped = null
@@ -1459,6 +1465,8 @@ class Composer(
         // Left as typed, the change must not count as made, or the next one starts from it.
         if (change != null && !applies && !reaches) engine.editDropped()
         val word = engine.takeDroppedWord()
+        slipFixed = reaches || word.isNotEmpty() ||
+            applies && EmojiList.fold(change!!.first) != EmojiList.fold(change.second)
         val preedit = engine.preedit()
         shown = preedit
         // The words before changed too: putting back this word alone would leave them so.
@@ -1884,6 +1892,7 @@ class Composer(
      * Enter to the app.
      */
     fun enter(): Boolean {
+        slipFixed = false
         forgetAddress()
         swiped = null
         last = null
