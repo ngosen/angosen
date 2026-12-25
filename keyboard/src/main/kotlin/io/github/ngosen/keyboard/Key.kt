@@ -1,7 +1,7 @@
 package io.github.ngosen.keyboard
 
 /** What a key does. Only [CHAR] keys carry text; the rest are drawn as icons or labels by the view. */
-enum class KeyKind { CHAR, SHIFT, BACKSPACE, ENTER, SPACE, SYMBOLS, LETTERS, MORE_SYMBOLS, PHONE_SYMBOLS, PHONE }
+enum class KeyKind { CHAR, SHIFT, BACKSPACE, ENTER, SPACE, SYMBOLS, LETTERS, MORE_SYMBOLS, PHONE_SYMBOLS, PHONE, TAB, CAPS_LOCK, EMOJI }
 
 /**
  * One key. [width] is in key units: every row of a layout spans the same number of units,
@@ -20,7 +20,8 @@ data class Row(val keys: List<Key>, val indent: Float = 0f) {
     val units: Float get() = keys.sumOf { it.width.toDouble() }.toFloat() + 2 * indent
 }
 
-data class Layout(val rows: List<Row>) {
+/** [standsFor] is the page a tablet's larger page is another arrangement of; see [page]. */
+data class Layout(val rows: List<Row>, private val standsFor: Layout? = null) {
     init {
         require(rows.isNotEmpty()) { "a layout needs at least one row" }
         val first = rows.first().units
@@ -28,4 +29,7 @@ data class Layout(val rows: List<Row>) {
     }
 
     val units: Float get() = rows.first().units
+
+    /** The page these keys are, however they are arranged: what to compare with those of [Layouts]. */
+    val page: Layout get() = standsFor ?: this
 }

@@ -80,8 +80,8 @@ object Alternates {
         // A phone number's + has no other key on its pad.
         layout === Layouts.PHONE && key.text == "0" -> "+"
         !symbols -> null
-        layout == Layouts.LETTERS -> DIGITS[key.text] ?: MARKS[key.text]
-        layout == Layouts.LETTERS_WITH_DIGITS -> MARKS[key.text]
+        layout.page == Layouts.LETTERS -> DIGITS[key.text] ?: MARKS[key.text]
+        layout.page == Layouts.LETTERS_WITH_DIGITS -> MARKS[key.text]
         else -> null
     }
 }

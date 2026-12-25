@@ -129,6 +129,16 @@ object KeyboardFit {
      */
     fun splitAtFirst(smallestDp: Int): Boolean = smallestDp >= SPLIT_MIN_DP
 
+    /** The narrowest screen, sideways, that takes a tablet's keys: an unfolded phone is narrower. */
+    const val TABLET_MIN_DP = 960
+
+    /**
+     * Whether a screen [widthDp] wide now, its shorter side [smallestDp], is a tablet held
+     * sideways: it lies on a table more than in two hands, and gets tall keys across its width.
+     */
+    fun tabletSideways(widthDp: Int, smallestDp: Int, landscape: Boolean): Boolean =
+        landscape && smallestDp >= SPLIT_MIN_DP && widthDp >= TABLET_MIN_DP
+
     /** The width of one half in a key area [area] px wide, where [dp] px make a dp. */
     fun splitHalf(area: Float, dp: Float): Float =
         SPLIT_KEYS * minOf(SPLIT_KEY_DP * dp, area / (2 * SPLIT_KEYS + SPLIT_MIN_GAP_KEYS))
@@ -147,13 +157,14 @@ object KeyboardFit {
         hand: Hand = Hand.BOTH,
         stretch: Float = 1f,
         sideRoom: Float = 0f,
+        tabletShare: Float? = null,
     ): Sides {
         // A cutout narrows nothing here: a camera hole is a small spot beside the bar or the top
         // row, which ToolColumn keeps the side buttons clear of; the keys only stay out of it.
-        val wanted = if (hand == Hand.BOTH) {
-            keyAreaWidth(width, rowHeight, landscape, stretch, sideRoom)
-        } else {
-            width * ONE_HAND_SHARE
+        val wanted = when {
+            hand != Hand.BOTH -> width * ONE_HAND_SHARE
+            tabletShare != null -> width * tabletShare
+            else -> keyAreaWidth(width, rowHeight, landscape, stretch, sideRoom)
         }
         val area = minOf(wanted, width - cutLeft - cutRight)
         val left = when (hand) {

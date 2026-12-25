@@ -161,4 +161,22 @@ class KeyboardFitTest {
         val sideways = KeyboardFit.sides(1000f, 40f, true)
         assertFalse(KeyboardFit.beside(10f, 1000f, sideways, KeyboardFit.Hand.BOTH, 10f))
     }
+
+    @Test
+    fun onlyATabletHeldSidewaysTakesTabletKeys() {
+        assertTrue(KeyboardFit.tabletSideways(1280, 800, landscape = true))
+        assertTrue(KeyboardFit.tabletSideways(1007, 601, landscape = true))
+        assertFalse(KeyboardFit.tabletSideways(800, 800, landscape = false))
+        // An unfolded phone, and a phone held sideways.
+        assertFalse(KeyboardFit.tabletSideways(841, 701, landscape = true))
+        assertFalse(KeyboardFit.tabletSideways(1000, 450, landscape = true))
+    }
+
+    @Test
+    fun aTabletsKeysTakeTheWholeWidthUntilTheUserNarrowsThem() {
+        val widest = SidewaysWidth.fromId(null, tablet = true)
+        assertSides(0f, 0f, KeyboardFit.sides(1280f, 86f, true, tabletShare = widest.tabletShare))
+        assertSides(128f, 128f, KeyboardFit.sides(1280f, 86f, true, tabletShare = SidewaysWidth.NARROW.tabletShare))
+        assertEquals(SidewaysWidth.NARROW, SidewaysWidth.fromId(null))
+    }
 }

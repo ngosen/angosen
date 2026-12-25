@@ -1910,6 +1910,23 @@ class Composer(
         return !applied(engine.enter()).also { refresh() }
     }
 
+    /** Ends the word being typed, before a key the app handles itself, such as Tab. */
+    fun endWord() {
+        slipFixed = false
+        forgetAddress()
+        swiped = null
+        last = null
+        swapped = null
+        dropped = null
+        fixed = false
+        picked = false
+        if (vietnamese && !needsSync && shown.isNotEmpty() && caretAfter(shown)) finishWord() else engine.reset()
+        shown = ""
+        // The key may put text here or move to another field: read before the next letter.
+        needsSync = true
+        refresh()
+    }
+
     /** Puts what the engine did to the word shown into the field; returns [took]. */
     private fun applied(took: Boolean): Boolean {
         val commit = engine.takeCommit()

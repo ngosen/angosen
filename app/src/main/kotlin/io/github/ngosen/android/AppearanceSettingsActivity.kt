@@ -286,8 +286,8 @@ internal class AppearanceSettingsActivity : SettingsPage(), KeyboardView.Listene
         keys.lettering = Lettering.of(this, prefs.keyFont)
         keys.raiseDp = prefs.raiseDp(landscape)
         keys.hand = prefs.oneHand
-        keys.split = prefs.split(KeyboardFit.splitAtFirst(resources.configuration.smallestScreenWidthDp))
-        keys.sidewaysWidth = prefs.sidewaysWidth
+        keys.split = prefs.split(KeyboardFit.splitAtFirst(resources.configuration.smallestScreenWidthDp), resources.tabletSideways())
+        keys.sidewaysWidth = prefs.sidewaysWidth(resources.tabletSideways())
         keys.english = prefs.english
         keys.haptics = prefs.vibrate
         keys.previewEnabled = prefs.keyPreview
@@ -656,8 +656,9 @@ internal class AppearanceSettingsActivity : SettingsPage(), KeyboardView.Listene
         outState.putInt(REVEAL, revealNext)
     }
 
-    /** The five sideways widths, as the key height's cells; the narrowest is the default. */
+    /** The five sideways widths, as the key height's cells; the narrowest is the default, on a tablet the widest. */
     private fun widthChoices() {
+        val tablet = resources.tabletSideways()
         stackWhenLarge(R.id.group_width)
         val cells = mapOf(
             SidewaysWidth.NARROW to (R.id.width_narrow to R.string.width_narrow),
@@ -667,9 +668,9 @@ internal class AppearanceSettingsActivity : SettingsPage(), KeyboardView.Listene
             SidewaysWidth.WIDEST to (R.id.width_widest to R.string.width_widest),
         )
         for ((width, ids) in cells) {
-            cellText(ids.first, ids.second, if (width == SidewaysWidth.DEFAULT) R.string.height_default_summary else null)
+            cellText(ids.first, ids.second, if (width == SidewaysWidth.default(tablet)) R.string.height_default_summary else null)
         }
-        radioRows(cells.mapValues { (_, ids) -> ids.first to ids.first }, prefs.sidewaysWidth) { prefs.sidewaysWidth = it }
+        radioRows(cells.mapValues { (_, ids) -> ids.first to ids.first }, prefs.sidewaysWidth(tablet)) { prefs.setSidewaysWidth(tablet, it) }
     }
 
     /** Off, left or right, as the key height's cells; the keyboard's own buttons change it too. */

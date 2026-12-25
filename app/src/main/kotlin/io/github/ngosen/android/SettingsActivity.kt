@@ -125,7 +125,7 @@ internal class SettingsActivity : SettingsPage() {
     private fun showSwipeNotes() {
         val wide = KeyboardFit.splitAtFirst(resources.configuration.smallestScreenWidthDp)
         findViewById<View>(R.id.swipe_marks_note).visibility = if (prefs.swipeTyping) View.VISIBLE else View.GONE
-        findViewById<View>(R.id.swipe_split_note).visibility = if (prefs.split(wide)) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.swipe_split_note).visibility = if (prefs.split(wide, resources.tabletSideways())) View.VISIBLE else View.GONE
     }
 
     /** On or off, with how many new words only when the store is open already: never opened here. */

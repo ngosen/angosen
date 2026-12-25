@@ -74,6 +74,9 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
          */
         fun onEnterHeld(): Boolean = false
 
+        /** The Tab key, which only a tablet has. */
+        fun onTab() = Unit
+
         /** A character began to wait for its finger (the lift mode): note where it would go. */
         fun onWaitStarted() = Unit
 
@@ -210,6 +213,13 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
 
         override fun enterHeld() = listener.onEnterHeld()
 
+        override fun tab() = listener.onTab()
+
+        override fun emoji() {
+            // Opens what holding Enter opens.
+            listener.onEnterHeld()
+        }
+
         override fun trackpad(on: Boolean) {
             // The keys fade out as on an iPhone, so the whole board reads as one pad.
             clearPreview()
@@ -238,7 +248,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         }
 
         override fun struck(k: PlacedKey) {
-            sounds?.down(k.key, layout)
+            sounds?.down(k.key, geometry?.layout ?: layout)
         }
 
         // A pad's keys are wide enough to see past the finger, and a bubble that wide covers the field.
@@ -292,18 +302,17 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         }
     }, SWIPE_MIN_DP * density, density).apply { letters = Layouts.LETTERS }
     // Wider vertical than horizontal gaps keep the rows visibly apart, as on iOS.
-    private val gapX = 3 * density
+    private val gapX get() = (if (onTablet()) TABLET_GAP_DP else GAP_DP) * density
     private var gapY = KeyHeight.DEFAULT.gapDp / 2f * density
     private val radius = 7 * density
     private val shadowDrop = 1 * density
-    private var rowHeight = KeyHeight.DEFAULT.rowDp * density
+    private val rowHeight get() = keyHeight.rowDp(onTablet()) * density
 
     /** Row height from the settings; labels keep their size, only the keys grow. */
     var keyHeight: KeyHeight = KeyHeight.DEFAULT
         set(value) {
             if (field == value) return
             field = value
-            rowHeight = value.rowDp * density
             gapY = value.gapDp / 2f * density
             // The faces change even when the rows cannot (landscape at the row floor): refit.
             fittedArea = -1f
@@ -346,6 +355,9 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     /** Whether the keys may stand in two halves in a keyboard [w] px wide. */
     fun splitFits(w: Int): Boolean =
         !floating && KeyboardFit.splitFits(w / density)
+
+    /** Whether the keys are a tablet's now: tall ones across the whole width, not in halves. */
+    private fun onTablet(): Boolean = !floating && !split && resources.tabletSideways()
 
     fun splitFor(w: Int): Boolean = split && splitFits(w)
 
@@ -771,6 +783,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             else -> KeyboardFit.sides(
                 w.toFloat(), fit().rowHeight, landscape(), cutLeft, cutRight, handFor(w),
                 sidewaysWidth.stretch, KeyboardFit.SIDE_TOOLS_DP * density,
+                sidewaysWidth.tabletShare.takeIf { onTablet() },
             )
         }
 
@@ -930,7 +943,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     private fun keysIn(l: Layout, w: Int, h: Int): Geometry {
         val area = w - keySides.left - keySides.right
         val half = if (inHalves(l, w)) KeyboardFit.splitHalf(area, density) else 0f
-        return Geometry(l, area, keyAreaHeight(h), keySides.left, half)
+        return Geometry(if (onTablet()) Layouts.onTablet(l) else l, area, keyAreaHeight(h), keySides.left, half)
     }
 
     /** The blank beside the keys: sideways what keeps the iPhone's key shape, and any camera cutout. */
@@ -993,7 +1006,9 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     private fun isSolid(k: PlacedKey) = when (k.key.kind) {
         // Glazed, Enter always has the look's own accent.
         KeyKind.ENTER -> enterLabel != null || glaze != null
-        KeyKind.SHIFT -> shift.mode == Shift.Mode.LOCKED
+        // Where there is a Caps Lock key, it says so instead.
+        KeyKind.SHIFT -> shift.mode == Shift.Mode.LOCKED && !onTablet()
+        KeyKind.CAPS_LOCK -> shift.mode == Shift.Mode.LOCKED
         else -> false
     }
 
@@ -1017,6 +1032,9 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             KeyKind.ENTER -> enterLabel?.let { drawText(canvas, it, cx, cy, 0.7f) } ?: drawReturn(canvas, cx, cy)
             KeyKind.SHIFT -> drawShift(canvas, cx, cy)
             KeyKind.BACKSPACE -> drawBackspace(canvas, cx, cy)
+            KeyKind.TAB -> drawTab(canvas, cx, cy)
+            KeyKind.CAPS_LOCK -> drawCapsLock(canvas, cx, cy)
+            KeyKind.EMOJI -> drawSmile(canvas, cx, cy)
         }
     }
 
@@ -1125,10 +1143,46 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         path.close()
         iconPaint.style = if (shift.active) Paint.Style.FILL_AND_STROKE else Paint.Style.STROKE
         canvas.drawPath(path, iconPaint)
-        if (shift.mode == Shift.Mode.LOCKED) {
+        if (shift.mode == Shift.Mode.LOCKED && !onTablet()) {
             iconPaint.style = Paint.Style.STROKE
             canvas.drawLine(cx - 0.8f * s, cy + 1.6f * s, cx + 0.8f * s, cy + 1.6f * s, iconPaint)
         }
+    }
+
+    private fun drawCapsLock(canvas: Canvas, cx: Float, cy: Float) {
+        val s = ICON_DP * density
+        path.rewind()
+        path.moveTo(cx - 1.1f * s, cy)
+        path.lineTo(cx, cy - 1.1f * s)
+        path.lineTo(cx + 1.1f * s, cy)
+        path.moveTo(cx - 1.1f * s, cy + 0.9f * s)
+        path.lineTo(cx + 1.1f * s, cy + 0.9f * s)
+        iconPaint.style = Paint.Style.STROKE
+        canvas.drawPath(path, iconPaint)
+    }
+
+    private fun drawTab(canvas: Canvas, cx: Float, cy: Float) {
+        val s = ICON_DP * density
+        path.rewind()
+        path.moveTo(cx - 1.3f * s, cy)
+        path.lineTo(cx + 0.9f * s, cy)
+        path.moveTo(cx + 0.2f * s, cy - 0.7f * s)
+        path.lineTo(cx + 0.9f * s, cy)
+        path.lineTo(cx + 0.2f * s, cy + 0.7f * s)
+        path.moveTo(cx + 1.4f * s, cy - 0.8f * s)
+        path.lineTo(cx + 1.4f * s, cy + 0.8f * s)
+        iconPaint.style = Paint.Style.STROKE
+        canvas.drawPath(path, iconPaint)
+    }
+
+    private fun drawSmile(canvas: Canvas, cx: Float, cy: Float) {
+        val s = ICON_DP * density
+        iconPaint.style = Paint.Style.STROKE
+        canvas.drawCircle(cx, cy, 1.3f * s, iconPaint)
+        canvas.drawArc(cx - 0.7f * s, cy - 0.6f * s, cx + 0.7f * s, cy + 0.7f * s, 20f, 140f, false, iconPaint)
+        iconPaint.style = Paint.Style.FILL_AND_STROKE
+        canvas.drawCircle(cx - 0.45f * s, cy - 0.35f * s, 0.08f * s, iconPaint)
+        canvas.drawCircle(cx + 0.45f * s, cy - 0.35f * s, 0.08f * s, iconPaint)
     }
 
     private fun drawBackspace(canvas: Canvas, cx: Float, cy: Float) {
@@ -1286,6 +1340,10 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
 
         /** Between split keys and the screen's edges. */
         const val SPLIT_EDGE_DP = 5f
+
+        /** Half the blank between two keys side by side; a tablet's large keys stand further apart. */
+        const val GAP_DP = 3f
+        const val TABLET_GAP_DP = 6f
 
         /** How far into the gap of split keys a touch still means the nearest key: half a letter. */
         const val GAP_SLACK_DP = 27f

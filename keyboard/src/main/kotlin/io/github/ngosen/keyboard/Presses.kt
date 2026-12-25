@@ -85,6 +85,12 @@ class Presses(
         /** [k] lifted; [held] while another finger is still on it. */
         fun lifted(k: PlacedKey, held: Boolean)
 
+        /** The Tab key: to the next field, or a tab where the text takes one. */
+        fun tab() = Unit
+
+        /** The emoji key. */
+        fun emoji() = Unit
+
         /** Whether the word the last key ended was fixed as a slip: its touches missed their keys. */
         fun slipFixed(): Boolean = false
 
@@ -409,7 +415,7 @@ class Presses(
     fun press(id: Int, x: Float, y: Float, ms: Long = timers.now()): PlacedKey? {
         if (tracking) return null
         val page = geometry ?: return null
-        val onLetters = page.layout === letters
+        val onLetters = page.layout.page === letters
         val choice = chooser?.takeIf { onLetters }?.choose(page, x, y, rankKeys)
         val k = choice?.key ?: page.keyAt(x, y)
         if (onLetters && k.key.kind == KeyKind.CHAR && !onLift) {
@@ -771,8 +777,8 @@ class Presses(
         if (altPointer == w.id) closeAlternates()
         // The caret moved or the field changed since the finger landed: the character belongs nowhere now.
         if (!out.stillThere()) return
-        val ends = w.layout === letters && !(alt ?: k.key.text)[0].isLetterOrDigit()
-        if (w.layout === letters) {
+        val ends = w.layout.page === letters && !(alt ?: k.key.text)[0].isLetterOrDigit()
+        if (w.layout.page === letters) {
             val page = geometry
             when {
                 ends -> Unit
@@ -860,6 +866,12 @@ class Presses(
                 wordEnded()
             }
             KeyKind.SHIFT -> shift.tap(timers.now())
+            KeyKind.CAPS_LOCK -> shift.toggleLock()
+            KeyKind.TAB -> {
+                out.tab()
+                wordEnded()
+            }
+            KeyKind.EMOJI -> out.emoji()
             KeyKind.CHAR, KeyKind.BACKSPACE -> Unit
             else -> out.page(k.key.kind)
         }
@@ -867,7 +879,7 @@ class Presses(
 
     private fun typed(text: String, near: Touch) {
         out.text(text, near)
-        val layout = geometry?.layout
+        val layout = geometry?.layout?.page
         if (layout === Layouts.SYMBOLS || layout === Layouts.MORE_SYMBOLS) symbolTyped = true
     }
 

@@ -31,6 +31,12 @@ class Shift {
         lastTapMs = nowMs
     }
 
+    /** The Caps Lock key: locks at once, or releases. */
+    fun toggleLock() {
+        mode = if (mode == Mode.LOCKED) Mode.OFF else Mode.LOCKED
+        lastTapMs = Long.MIN_VALUE
+    }
+
     /** A letter was typed: a one-shot shift is used up. */
     fun consumed() {
         if (mode == Mode.ONCE) mode = Mode.OFF

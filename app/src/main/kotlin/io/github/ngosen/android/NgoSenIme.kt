@@ -667,8 +667,9 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
             // As for one hand: a held letter is settled before the keys move.
             keyboard?.resolvePending(commit = true)
             keyboard?.cancelTouches()
-            val on = !prefs.split(wide())
-            prefs.setSplit(wide(), on)
+            val tablet = resources.tabletSideways()
+            val on = !prefs.split(wide(), tablet)
+            prefs.setSplit(wide(), tablet, on)
             keyboard?.split = on
             frame?.handChanged()
             useMode(lift = true)
@@ -1208,8 +1209,8 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         kb.lettering = Lettering.of(this, prefs.keyFont)
         kb.raiseDp = prefs.raiseDp(landscape())
         kb.hand = prefs.oneHand
-        kb.split = prefs.split(wide())
-        kb.sidewaysWidth = prefs.sidewaysWidth
+        kb.split = prefs.split(wide(), resources.tabletSideways())
+        kb.sidewaysWidth = prefs.sidewaysWidth(resources.tabletSideways())
         kb.english = prefs.english
         val pad = FieldKind.pad(info.inputType)
         // A phone field restarted after formatting what was typed stays on its symbols page.
@@ -1502,6 +1503,16 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         } else {
             currentInputConnection?.performEditorAction(action)
         }
+    }
+
+    override fun onTab() {
+        // The emoji search is a line of its own: a tab would go to the field behind it.
+        if (searching() != null) return
+        userTyped()
+        keyAfterSpeech("")
+        composer.endWord()
+        // As a key, not text: a form moves to its next field, and an editor puts in a tab.
+        sendDownUpKeyEvents(KeyEvent.KEYCODE_TAB)
     }
 
     override fun onEnterHeld(): Boolean {

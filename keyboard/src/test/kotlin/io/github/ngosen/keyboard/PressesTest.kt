@@ -89,6 +89,14 @@ private class Recorder : Presses.Output {
         return holdingEnterOpens
     }
 
+    override fun tab() {
+        done += "tab"
+    }
+
+    override fun emoji() {
+        done += "emoji"
+    }
+
     override fun trackpad(on: Boolean) {
         done += if (on) "trackpad" else "keys"
     }
@@ -1518,5 +1526,33 @@ class PressesTest {
         clock.advance(1000)
         up(0, q)
         assertEquals(listOf("text q"), out.done)
+    }
+
+    private fun tablet(page: Layout) {
+        presses.geometry = Geometry(Layouts.onTablet(page), 1280f, 344f)
+    }
+
+    @Test
+    fun aTabletsLettersTeachHabitsAndItsExtraKeysAct() {
+        val habits = TouchHabits()
+        presses.letters = Layouts.LETTERS
+        presses.learner = TouchLearner(habits)
+        tablet(Layouts.LETTERS)
+        tap(key(KeyKind.CHAR, "a"))
+        tap(key(KeyKind.TAB))
+        assertTrue(habits.encode().contains("a:"))
+        tap(key(KeyKind.EMOJI))
+        tap(key(KeyKind.CAPS_LOCK))
+        tap(key(KeyKind.CHAR, "b"))
+        tap(key(KeyKind.CHAR, "c"))
+        assertEquals(listOf("text a", "tab", "emoji", "text B", "text C"), out.done)
+    }
+
+    @Test
+    fun aSpaceAfterASymbolGoesBackToTheLettersOnATablet() {
+        tablet(Layouts.SYMBOLS)
+        tap(key(KeyKind.CHAR, "%"))
+        tap(key(KeyKind.SPACE))
+        assertEquals(listOf("text %", "text  ", "page LETTERS"), out.done)
     }
 }

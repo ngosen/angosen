@@ -59,4 +59,14 @@ class ShiftTest {
             java.util.Locale.setDefault(saved)
         }
     }
+
+    @Test
+    fun theCapsLockKeyLocksAtOnceAndReleases() {
+        val s = Shift()
+        s.tap(0)
+        s.toggleLock()
+        assertEquals(Shift.Mode.LOCKED, s.mode)
+        s.toggleLock()
+        assertEquals(Shift.Mode.OFF, s.mode)
+    }
 }
