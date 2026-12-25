@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.2 - 2026-12-25
 
 - With automatic marks off, a whole word typed without marks now offers its marks anywhere in a sentence, not
   only at its start: "biet" offers "biết".
