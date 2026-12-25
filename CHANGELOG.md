@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Swipe typing is no longer labelled experimental; it stays off by default.
+
 ## 0.9.0 - 2026-12-25
 
 First public release.
@@ -14,4 +16,4 @@ First public release.
 - One-handed, floating, and split keyboard layouts.
 - Clipboard history and emoji search in Vietnamese.
 - Light and dark modes, ceramic glaze themes, and custom photo backgrounds.
-- Experimental swipe typing, off by default.
+- Swipe typing, off by default.
