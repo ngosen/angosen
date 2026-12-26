@@ -1070,6 +1070,11 @@ class InputFrame(
 
     private var undoneAt = -UNDO_MOVES_MS
 
+    private fun undo(redo: Boolean) {
+        undoneAt = SystemClock.uptimeMillis()
+        actions.onUndo(redo)
+    }
+
     // The bar's tools as the open grid was last laid out for.
     private var above = emptySet<Tool>()
 
@@ -1101,14 +1106,13 @@ class InputFrame(
         tile.setOnClickListener {
             // The editing panel takes the grid's place, undoing is often done several times over,
             // and a switch shows there how it stands; anything else goes back to the keys first.
-            if (tool == Tool.UNDO || tool == Tool.REDO) undoneAt = SystemClock.uptimeMillis()
             if (tool != Tool.EDIT && tool != Tool.UNDO && tool != Tool.REDO && tool !in FEEL) closeTools()
             when (tool) {
                 Tool.CLIPS -> openClips()
                 Tool.VOICE -> actions.onVoice()
                 Tool.EDIT -> openEdit()
-                Tool.UNDO -> actions.onUndo(redo = false)
-                Tool.REDO -> actions.onUndo(redo = true)
+                Tool.UNDO -> undo(redo = false)
+                Tool.REDO -> undo(redo = true)
                 Tool.ONE_HAND -> actions.onOneHandToggle()
                 Tool.FLOAT -> actions.onFloatToggle()
                 Tool.SPLIT -> actions.onSplitToggle()
@@ -1892,8 +1896,8 @@ class InputFrame(
             Tool.CLIPS to clipButton,
             Tool.VOICE to iconButton(R.drawable.ic_mic, R.string.bar_voice) { actions.onVoice() },
             Tool.EDIT to editButton,
-            Tool.UNDO to iconButton(R.drawable.ic_tool_undo, R.string.tool_undo) { actions.onUndo(redo = false) },
-            Tool.REDO to iconButton(R.drawable.ic_tool_redo, R.string.tool_redo) { actions.onUndo(redo = true) },
+            Tool.UNDO to iconButton(R.drawable.ic_tool_undo, R.string.tool_undo) { undo(redo = false) },
+            Tool.REDO to iconButton(R.drawable.ic_tool_redo, R.string.tool_redo) { undo(redo = true) },
             Tool.ONE_HAND to oneHandButton,
             Tool.FLOAT to floatButton,
             Tool.SPLIT to splitButton,
