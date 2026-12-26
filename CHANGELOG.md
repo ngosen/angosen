@@ -5,11 +5,17 @@
 - The English word lists are our own now, built from Moby Words and the English Wikipedia and its sister projects
   instead of SCOWL and FineWeb. English mode offers slightly different words.
 - `didn't`, `isn't`, `there's` and `off` stay as typed in Vietnamese mode.
+- The key sounds are chosen from tiles, four in a row, instead of a list of eight lines.
+
+## 0.9.3 - 2026-12-26
+
 - Three key sounds of our own, "Đầm", "Đanh" and "Đệm": short knocks with more body than the recorded keyboards.
 - Keys landing at the same moment make one key sound instead of a doubled, louder one.
 - The key sounds that come with the app are softer: the loudest is about what 45% was. A volume already
   chosen keeps its loudness, up to that, and the sets sound about equally loud.
 - They can sound while the phone is on silent, at the media volume: "Vẫn kêu khi máy tắt chuông", off by default.
+- Two switches in the tool grid, "Tiếng phím" and "Rung", turn key sounds and vibration on and off while typing.
+- The tool grid leaves out the tools already in the bar above it.
 
 ## 0.9.2 - 2026-12-25
 

@@ -209,6 +209,13 @@
     <string name="edit_cut">Cắt</string>
     <string name="edit_paste">Dán</string>
     <string name="edit_delete">Xoá</string>
+    <string name="tool_sound">Tiếng phím</string>
+    <string name="tool_vibration">Rung</string>
+    <string name="tool_on">Đang bật</string>
+    <string name="tool_off">Đang tắt</string>
+    <string name="tool_sound_silent">Máy đang tắt chuông nên phím không kêu</string>
+    <string name="tool_sound_silent_media">Âm lượng nhạc và video đang tắt nên phím không kêu</string>
+    <string name="tool_vibration_silent">Máy đang tắt rung khi chạm nên phím không rung</string>
     <string name="tool_to_vni">Đổi sang VNI</string>
     <string name="tool_to_telex">Đổi sang Telex</string>
     <string name="tool_telex_glyph" translatable="false">Te</string>
@@ -370,6 +377,7 @@
     <string name="sounds_when_silent">Vẫn kêu khi máy tắt chuông</string>
     <string name="sounds_when_silent_summary">To nhỏ theo âm lượng nhạc và video, không theo âm lượng hệ thống.</string>
     <string name="sound_phone">Tiếng của máy</string>
+    <string name="sound_phone_short">Của máy</string>
     <string name="sound_full">Đầm</string>
     <string name="sound_crisp">Đanh</string>
     <string name="sound_soft">Đệm</string>

@@ -159,31 +159,16 @@ internal class ToolbarSection(
         Tool.SPLIT -> R.string.tool_split
         Tool.APPEARANCE -> R.string.tool_appearance
         Tool.METHOD -> R.string.toolbar_method
+        Tool.SOUND -> R.string.tool_sound
+        Tool.VIBRATION -> R.string.tool_vibration
         Tool.SETTINGS -> R.string.bar_settings
         Tool.HIDE -> R.string.bar_hide
         Tool.GRID, Tool.EMOJI -> error("$tool is always in the bar")
     }
 
     /** As the grid on the keyboard, five in a row; fewer where a name would not fit, all where they do. */
-    private fun layTiles(into: LinearLayout, tiles: List<View>) {
-        val config = page.resources.configuration
-        val width = config.screenWidthDp - 2 * MARGIN_DP
-        val columns = listOf(Toolbar.CHOICES.size, 5, 4, 3, 2).first { it == 2 || (width - (it - 1) * GAP_DP) / it >= TILE_DP * config.fontScale }
-        for (row in tiles.chunked(columns)) {
-            val line = LinearLayout(page).apply {
-                dividerDrawable = page.getDrawable(R.drawable.gap_8)
-                showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
-                isBaselineAligned = false
-            }
-            for (tile in row) line.addView(tile, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
-            // A last row cut short keeps its tiles as wide as those above. The blanks fill the height
-            // too: with any other, the row would take theirs over the tiles'.
-            repeat(columns - row.size) {
-                line.addView(View(page), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
-            }
-            into.addView(line, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        }
-    }
+    private fun layTiles(into: LinearLayout, tiles: List<View>) =
+        layTiles(page, into, tiles, page.resources.configuration.screenWidthDp - 2 * MARGIN_DP, listOf(Toolbar.CHOICES.size, 5, 4, 3, 2))
 
     // The grid as the page last showed it, so a slider's every step does not lay it again.
     private var gridShown: ToolGrid? = null
@@ -420,10 +405,6 @@ internal class ToolbarSection(
 
     private companion object {
         const val MARGIN_DP = 16
-        const val GAP_DP = 8
-
-        // The narrowest tile whose name stays on two lines, at the standard text size.
-        const val TILE_DP = 70
 
         // A tool in the air, as on the keyboard: its size, and how far above the finger it hangs.
         const val FLOAT_DP = 56
