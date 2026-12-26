@@ -22,6 +22,7 @@ done
 # The core publishes our words under the GPL; in this app they are under NOTICE.md, as
 # ourTerms in app/build.gradle.kts does for the rest.
 sed -i -e 's/GNU General Public License, version 3 or later/PolyForm Noncommercial License 1.0.0/' \
+    -e 's/(GPL-3.0-or-later)/(PolyForm Noncommercial License 1.0.0)/' \
     -e 's#LICENSES/GPL-3.0-or-later.txt#LICENSE#' \
     -e '/^SPDX-License-Identifier:/s/GPL-3.0-or-later/PolyForm-Noncommercial-1.0.0/' "$tmp"/*.license
 if grep -l "GPL\|General Public" "$tmp"/*.license; then

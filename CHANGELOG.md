@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The English word lists are our own now, built from Moby Words and the English Wikipedia and its sister projects
+  instead of SCOWL and FineWeb. English mode offers slightly different words.
+- `didn't`, `isn't`, `there's` and `off` stay as typed in Vietnamese mode.
 - Three key sounds of our own, "Đầm", "Đanh" and "Đệm": short knocks with more body than the recorded keyboards.
 - Keys landing at the same moment make one key sound instead of a doubled, louder one.
 - The key sounds that come with the app are softer: the loudest is about what 45% was. A volume already

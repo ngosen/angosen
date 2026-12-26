@@ -391,15 +391,17 @@ abstract class CoreData : DefaultTask() {
     private fun ourTerms(notice: File): String {
         val text = notice.readText()
         if ("GPL" !in text) return text
-        // Terms someone else gave are not ours to change. SCOWL's author gave his own, kept as they are.
-        val holders = Regex("Copyright(?:Text:)? (?:\\(c\\) )?[0-9-]+ (?:by )?(.+)", RegexOption.IGNORE_CASE)
+        // Terms someone else gave are not ours to change; the CC BY-SA part of a notice stays as it is.
+        val holders = Regex("Copyright(?:Text: (?:[0-9-]+ )?| (?:\\(c\\) )?[0-9-]+ )(?:by )?(.+)", RegexOption.IGNORE_CASE)
             .findAll(text).map { it.groupValues[1].trim() }.toSet()
-        check("Ngó Sen contributors" in holders && (holders - setOf("Ngó Sen contributors", "Kevin Atkinson")).isEmpty()) {
+        val counted = "Wikipedia, Wikiquote, Wikivoyage and Wikibooks contributors"
+        check("Ngó Sen contributors" in holders && (holders - setOf("Ngó Sen contributors", counted)).isEmpty()) {
             "GPL data with other holders, $holders: $notice"
         }
         val changed = text
             .replace(Regex("GNU (Lesser )?General Public License, version [0-9.]+ or later"), "PolyForm Noncommercial License 1.0.0")
             .replace(Regex("LICENSES/L?GPL-[0-9.]+-or-later\\.txt"), "LICENSE")
+            .replace(Regex("\\(L?GPL-[0-9.]+-or-later\\)"), "(PolyForm Noncommercial License 1.0.0)")
             .replace(Regex("(SPDX-License-Identifier:.*)\\bL?GPL-[0-9.]+-or-later"), "$1$OURS")
         check("GPL" !in changed && "General Public" !in changed) { "a notice still names the GPL: $notice" }
         return changed
