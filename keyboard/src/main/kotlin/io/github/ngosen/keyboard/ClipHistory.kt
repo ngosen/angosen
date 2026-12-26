@@ -141,7 +141,7 @@ class ClipHistory(
         if (recent.none { it === clip }) return null
         if (offered) {
             offer = clip
-            offerAt = now()
+            offerAt = at
         }
         return clip
     }

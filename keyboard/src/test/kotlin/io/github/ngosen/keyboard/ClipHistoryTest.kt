@@ -249,6 +249,13 @@ class ClipHistoryTest {
     }
 
     @Test
+    fun aPictureIsOfferedForAMinuteFromItsCopy() {
+        time += ClipHistory.OFFER_MILLIS
+        history.add(picture(1), time - 20_000, offered = true)
+        assertEquals(ClipHistory.OFFER_MILLIS - 20_000, history.offerLeft())
+    }
+
+    @Test
     fun onlyACopyOfTheLastMinuteIsStillNew() {
         val now = 1_000_000L
         assertEquals(0L, ClipHistory.age(now, now))

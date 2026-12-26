@@ -240,7 +240,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         val description = runCatching { clipboard?.primaryClipDescription }.getOrNull() ?: return
         val at = description.timestamp
         if (at != 0L && at == Clips.judged) return
-        Clips.judged = at
+        Clips.judge(at)
         if (!prefs.clipHistory || locked()) return
         val info = currentInputEditorInfo
         if (info != null && !FieldKind.keepsClips(info.inputType, info.imeOptions)) return
@@ -259,7 +259,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         val text = item.text?.toString()
         if (text == null) {
             // Nothing says of a picture marked sensitive what it shows, and it would go to disk.
-            if (picture && prefs.clipPictures == true && clip.description?.extras?.getBoolean(EXTRA_IS_SENSITIVE) != true) item.uri?.let { keepPicture(it, at) }
+            if (picture && prefs.clipPictures == true && clip.description?.extras?.getBoolean(EXTRA_IS_SENSITIVE) != true) item.uri?.let { keepPicture(it, at, ago) }
             return
         }
         val sensitive = clip.description?.extras?.getBoolean(EXTRA_IS_SENSITIVE) == true
@@ -270,7 +270,8 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
     /**
      * Android stops a keyboard nobody uses to save memory, and tells it of no copy made meanwhile.
      * One made in the last minute is taken as the keyboard shows. In a field that keeps no copies it
-     * waits for the next: this field is not where it was copied.
+     * waits for the next: this field is not where it was copied. A copy judged before the stop is
+     * known by its time.
      */
     private fun keepMissedClip(info: EditorInfo) {
         if (!FieldKind.keepsClips(info.inputType, info.imeOptions)) return
@@ -282,8 +283,8 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
     // Whether anything was typed since a picture began to be read: it is then not offered over the words.
     private var typedSince = false
 
-    private fun keepPicture(uri: Uri, copied: Long) {
-        val at = SystemClock.elapsedRealtime()
+    private fun keepPicture(uri: Uri, copied: Long, ago: Long) {
+        val at = SystemClock.elapsedRealtime() - ago
         typedSince = false
         ClipPictures.save(uri) { outcome, picture ->
             if (picture != null) {
