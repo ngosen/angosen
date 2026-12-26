@@ -233,13 +233,15 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
      * is locked, or the field being typed in is a password or asks for no learning: many apps
      * never mark a copied secret as sensitive. Text, and a picture once the user said to keep
      * those; a link to any other file is left to the app it was copied in. Never logged.
+     * With [missed] only a copy of the last minute that is newer than the last one judged.
      */
-    private fun keepClip(ago: Long = 0) {
+    private fun keepClip(missed: Boolean = false) {
         // The description only: reading the clip itself grants access to what it links to and
         // restarts the system's clearing timer, for a copy that may not be kept.
         val description = runCatching { clipboard?.primaryClipDescription }.getOrNull() ?: return
         val at = description.timestamp
-        if (at != 0L && at == Clips.judged) return
+        if (at != 0L && at == Clips.judged || missed && at < Clips.judged) return
+        val ago = if (missed) ClipHistory.age(at, System.currentTimeMillis()) ?: return else 0L
         Clips.judge(at)
         if (!prefs.clipHistory || locked()) return
         val info = currentInputEditorInfo
@@ -274,10 +276,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
      * known by its time.
      */
     private fun keepMissedClip(info: EditorInfo) {
-        if (!FieldKind.keepsClips(info.inputType, info.imeOptions)) return
-        val at = runCatching { clipboard?.primaryClipDescription }.getOrNull()?.timestamp ?: return
-        if (at == Clips.judged) return
-        keepClip(ClipHistory.age(at, System.currentTimeMillis()) ?: return)
+        if (FieldKind.keepsClips(info.inputType, info.imeOptions)) keepClip(missed = true)
     }
 
     // Whether anything was typed since a picture began to be read: it is then not offered over the words.
