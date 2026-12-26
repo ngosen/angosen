@@ -107,23 +107,23 @@ class ClipHistory(
     }
 
     /**
-     * Keeps [text], copied just now, and returns the clip that now holds it, or null when it is
+     * Keeps [text], copied [ago] milliseconds before now, and returns the clip that now holds it, or null when it is
      * not kept: blank text, or text too long to be worth keeping. Copying the same text again
      * moves it to the top; a text already pinned stays where it is, pinned, unless this copy is
      * marked sensitive: then it is taken off the pins, and so off the disk.
      */
-    fun add(text: String, sensitive: Boolean): Clip? {
+    fun add(text: String, sensitive: Boolean, ago: Long = 0): Clip? {
         if (text.isBlank() || text.length > MAX_CHARS) return null
         if (sensitive && pins.any { it.text == text }) {
             pins = pins.filter { it.text != text }
             pinnedChanged()
         }
-        val clip = pins.firstOrNull { it.text == text } ?: Clip(text, sensitive, now()).also { new ->
+        val clip = pins.firstOrNull { it.text == text } ?: Clip(text, sensitive, now() - ago).also { new ->
             recent = (listOf(new) + recent.filter { it.text != text }).take(max)
             expire()
         }
         offer = clip
-        offerAt = now()
+        offerAt = now() - ago
         return clip
     }
 
@@ -141,7 +141,7 @@ class ClipHistory(
         if (recent.none { it === clip }) return null
         if (offered) {
             offer = clip
-            offerAt = now()
+            offerAt = at
         }
         return clip
     }
@@ -269,6 +269,18 @@ class ClipHistory(
 
         /** How long a copy just made is offered in the strip. */
         const val OFFER_MILLIS = 60 * 1000L
+
+        /**
+         * How long ago a copy made at [copied] is, by the clock's [now], when it is recent enough
+         * to still be offered; null for an older one, one without a time or one from the future.
+         */
+        fun age(copied: Long, now: Long): Long? = (now - copied).takeIf { copied != 0L && it in 0 until OFFER_MILLIS }
+
+        /**
+         * Whether a copy made at [copied] is from before [mark]. A mark later than [now] was set
+         * before the clock was turned back and tells nothing.
+         */
+        fun before(copied: Long, mark: Long, now: Long): Boolean = copied != 0L && copied < mark && mark <= now
 
         /** A longer copy (a whole document) is pasted where it was copied, not from here. */
         const val MAX_CHARS = 100_000

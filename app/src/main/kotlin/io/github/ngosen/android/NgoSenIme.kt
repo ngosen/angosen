@@ -233,14 +233,18 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
      * is locked, or the field being typed in is a password or asks for no learning: many apps
      * never mark a copied secret as sensitive. Text, and a picture once the user said to keep
      * those; a link to any other file is left to the app it was copied in. Never logged.
+     * With [missed] only a copy of the last minute that is newer than the last one judged.
      */
-    private fun keepClip() {
+    private fun keepClip(missed: Boolean = false) {
         // The description only: reading the clip itself grants access to what it links to and
         // restarts the system's clearing timer, for a copy that may not be kept.
         val description = runCatching { clipboard?.primaryClipDescription }.getOrNull() ?: return
         val at = description.timestamp
         if (at != 0L && at == Clips.judged) return
-        Clips.judged = at
+        val now = System.currentTimeMillis()
+        if (ClipHistory.before(at, Clips.since, now) || missed && ClipHistory.before(at, Clips.judged, now)) return
+        val ago = if (missed) ClipHistory.age(at, now) ?: return else 0L
+        Clips.judge(at)
         if (!prefs.clipHistory || locked()) return
         val info = currentInputEditorInfo
         if (info != null && !FieldKind.keepsClips(info.inputType, info.imeOptions)) return
@@ -259,19 +263,29 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         val text = item.text?.toString()
         if (text == null) {
             // Nothing says of a picture marked sensitive what it shows, and it would go to disk.
-            if (picture && prefs.clipPictures == true && clip.description?.extras?.getBoolean(EXTRA_IS_SENSITIVE) != true) item.uri?.let { keepPicture(it, at) }
+            if (picture && prefs.clipPictures == true && clip.description?.extras?.getBoolean(EXTRA_IS_SENSITIVE) != true) item.uri?.let { keepPicture(it, at, ago) }
             return
         }
         val sensitive = clip.description?.extras?.getBoolean(EXTRA_IS_SENSITIVE) == true
-        Clips.history.add(text, sensitive)
+        Clips.history.add(text, sensitive, ago)
         frame?.clipsChanged()
+    }
+
+    /**
+     * Android stops a keyboard nobody uses to save memory, and tells it of no copy made meanwhile.
+     * One made in the last minute is taken as the keyboard shows. In a field that keeps no copies it
+     * waits for the next: this field is not where it was copied. A copy judged before the stop is
+     * known by its time.
+     */
+    private fun keepMissedClip(info: EditorInfo) {
+        if (FieldKind.keepsClips(info.inputType, info.imeOptions)) keepClip(missed = true)
     }
 
     // Whether anything was typed since a picture began to be read: it is then not offered over the words.
     private var typedSince = false
 
-    private fun keepPicture(uri: Uri, copied: Long) {
-        val at = SystemClock.elapsedRealtime()
+    private fun keepPicture(uri: Uri, copied: Long, ago: Long) {
+        val at = SystemClock.elapsedRealtime() - ago
         typedSince = false
         ClipPictures.save(uri) { outcome, picture ->
             if (picture != null) {
@@ -1294,6 +1308,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         ClipPictures.tidy()
         frame?.pictureTypes = info.contentMimeTypes?.toList().orEmpty()
         frame?.clipsAllowed = prefs.clipHistory && !locked() && !FieldKind.password(info.inputType)
+        if (!restarting) keepMissedClip(info)
         frame?.voiceAllowed = voiceFits(info) && voiceWorks()
         frame?.undoAllowed = undoes(info)
         // "Kiểu iPhone" is the way keys press: a character writes as its finger lifts. Chuẩn stays

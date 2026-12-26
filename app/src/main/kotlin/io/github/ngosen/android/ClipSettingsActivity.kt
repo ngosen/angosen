@@ -47,6 +47,8 @@ internal class ClipSettingsActivity : SettingsPage() {
                 // the history off; pins that could not be removed leave the switch on.
                 if (clips.isChecked && !Clips.forget(this)) return@setOnClickListener
                 clips.isChecked = !clips.isChecked
+                // What was copied while it was off stays out.
+                if (clips.isChecked) Clips.turnedOn(this)
                 prefs.clipHistory = clips.isChecked
                 showKeep()
                 applyToKeyboard()
