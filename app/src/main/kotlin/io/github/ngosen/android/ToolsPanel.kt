@@ -38,6 +38,8 @@ internal val Toolbar.Tool.icon
         Toolbar.Tool.SPLIT -> R.drawable.ic_split
         Toolbar.Tool.APPEARANCE -> R.drawable.ic_nav_keyboard
         Toolbar.Tool.METHOD -> 0
+        Toolbar.Tool.SOUND -> R.drawable.ic_sound
+        Toolbar.Tool.VIBRATION -> R.drawable.ic_vibration
         Toolbar.Tool.SETTINGS -> R.drawable.ic_tune
         Toolbar.Tool.HIDE -> R.drawable.ic_hide
         Toolbar.Tool.EMOJI -> R.drawable.ic_emoji
@@ -90,6 +92,8 @@ internal class ToolTile(
 
     /** Turns the icon, as an arrow drawn once for every way. */
     fun turn(degrees: Float) = apply { image?.rotation = degrees }
+
+    fun draw(icon: Int) = image?.setImageResource(icon)
 
     /** Lit while what it switches is on. */
     fun light(on: Boolean) {
@@ -316,17 +320,31 @@ internal class ToolsPanel(context: Context, private val onHiddenTools: () -> Uni
     /** Says that the tool called [name] is hidden, for as long as [undo] is offered. */
     fun offerBack(name: CharSequence, undo: () -> Unit) {
         snackText.text = context.getString(R.string.tools_hidden, name)
+        snackText.maxLines = 1
+        snackButton.visibility = VISIBLE
         snackButton.setOnClickListener {
             closeSnack()
             undo()
         }
+        openSnack()
+    }
+
+    /** Says [text] for a while, under the tiles or over the last row's lower edge. */
+    fun tell(text: CharSequence) {
+        snackText.text = text
+        snackText.maxLines = 2
+        snackButton.visibility = GONE
+        openSnack()
+    }
+
+    private fun openSnack() {
         snack.visibility = VISIBLE
         hint.alpha = 0f
         removeCallbacks(hideSnack)
         postDelayed(hideSnack, SnackTime.millis(context))
     }
 
-    private fun closeSnack() {
+    fun closeSnack() {
         removeCallbacks(hideSnack)
         snack.visibility = GONE
         hint.alpha = 1f

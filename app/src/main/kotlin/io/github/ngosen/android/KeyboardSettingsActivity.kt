@@ -60,14 +60,23 @@ internal class KeyboardSettingsActivity : SettingsPage() {
         bindSwitch(R.id.row_pinches, R.id.switch_pinches, prefs.pinches) { prefs.pinches = it }
         bindSwitch(R.id.row_hold_symbols, R.id.switch_hold_symbols, prefs.holdSymbols) { prefs.holdSymbols = it }
         holdTime()
-        bindSwitch(R.id.row_vibrate, R.id.switch_vibrate, prefs.vibrate) {
+        val vibrate = bindSwitch(R.id.row_vibrate, R.id.switch_vibrate, prefs.vibrate) {
             prefs.vibrate = it
             showLevel()
         }
         showSounds = keySounds()
-        bindSwitch(R.id.row_key_sounds, R.id.switch_key_sounds, prefs.keySounds) {
+        val sound = bindSwitch(R.id.row_key_sounds, R.id.switch_key_sounds, prefs.keySounds) {
             prefs.keySounds = it
             if (!it) quiet()
+            showSounds()
+        }
+        // The keyboard's own tools switch these too, with this page behind it.
+        listen {
+            if (vibrate.isChecked == prefs.vibrate && sound.isChecked == prefs.keySounds) return@listen
+            vibrate.isChecked = prefs.vibrate
+            sound.isChecked = prefs.keySounds
+            if (!prefs.keySounds) quiet()
+            showLevel()
             showSounds()
         }
     }

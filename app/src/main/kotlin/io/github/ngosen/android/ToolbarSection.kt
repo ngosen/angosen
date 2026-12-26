@@ -159,6 +159,8 @@ internal class ToolbarSection(
         Tool.SPLIT -> R.string.tool_split
         Tool.APPEARANCE -> R.string.tool_appearance
         Tool.METHOD -> R.string.toolbar_method
+        Tool.SOUND -> R.string.tool_sound
+        Tool.VIBRATION -> R.string.tool_vibration
         Tool.SETTINGS -> R.string.bar_settings
         Tool.HIDE -> R.string.bar_hide
         Tool.GRID, Tool.EMOJI -> error("$tool is always in the bar")
