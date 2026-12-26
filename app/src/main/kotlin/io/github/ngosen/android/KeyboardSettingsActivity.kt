@@ -75,6 +75,7 @@ internal class KeyboardSettingsActivity : SettingsPage() {
             if (vibrate.isChecked == prefs.vibrate && sound.isChecked == prefs.keySounds) return@listen
             vibrate.isChecked = prefs.vibrate
             sound.isChecked = prefs.keySounds
+            if (!prefs.keySounds) quiet()
             showLevel()
             showSounds()
         }

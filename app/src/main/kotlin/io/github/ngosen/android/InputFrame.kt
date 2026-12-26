@@ -1057,6 +1057,12 @@ class InputFrame(
         showSuggestions(shownSuggestions)
     }
 
+    // The bar's tools as the open grid was last laid out for.
+    private var above = emptySet<Tool>()
+
+    // The bar may grow or shrink under an open grid; not while it is being measured.
+    private val refreshTiles = Runnable { if (toolsPanel.visibility == VISIBLE && drag == null) showTiles() }
+
     private fun showTiles() {
         val allowed = Toolbar.CHOICES.filter {
             when (it) {
@@ -1071,7 +1077,7 @@ class InputFrame(
             }
         }
         // What the bar shows already would only stand here twice.
-        val above = columns?.let { (left, right) -> (left + right).toSet() } ?: fitting(toolsNow)
+        above = columns?.let { (left, right) -> (left + right).toSet() } ?: fitting(toolsNow)
         val shown = toolGrid.shown(allowed.toSet() - above).ifEmpty { toolGrid.shown(allowed.toSet()) }
         tiles = shown.associateWith(::tile)
         toolsPanel.show(tiles.values.toList(), toolGrid.hidden.size, draggable = !toolsBeside)
@@ -1645,6 +1651,10 @@ class InputFrame(
             }
         }
         val shown = if (beside) (split.first + split.second).toSet() else toolsFit
+        if (toolsPanel.visibility == VISIBLE && drag == null && shown != above) {
+            removeCallbacks(refreshTiles)
+            post(refreshTiles)
+        }
         // The one being dragged leaves its gap in the bar.
         val lifted = drag?.takeIf { it.fromBar || it.over }?.tool
         for ((tool, b) in tools) b.visibility = if (tool !in shown) GONE else if (tool == lifted) INVISIBLE else VISIBLE

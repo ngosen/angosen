@@ -671,7 +671,12 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
             }
             if (!prefs.keySounds) return null
             // The clips are still loading.
-            kb.postDelayed({ if (prefs.keySounds) sounds.down(Layouts.LETTERS.rows[1].keys[4], Layouts.LETTERS) }, SAMPLE_DELAY_MS)
+            val field = currentInputEditorInfo
+            kb.postDelayed({
+                if (prefs.keySounds && isInputViewShown && currentInputEditorInfo === field) {
+                    sounds.down(Layouts.LETTERS.rows[1].keys[4], Layouts.LETTERS)
+                }
+            }, SAMPLE_DELAY_MS)
             val media = KeySounds.followsMedia(prefs.keySound, prefs.keySoundsWhenSilent)
             if (!KeySounds.phoneSilent(context, media)) return null
             return if (media) R.string.tool_sound_silent_media else R.string.tool_sound_silent
