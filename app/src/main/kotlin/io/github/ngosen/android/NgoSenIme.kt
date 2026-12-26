@@ -371,6 +371,8 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
     }
 
     private companion object {
+        const val SAMPLE_DELAY_MS = 250L
+
         // How long a trackpad step waits, at most, for an editor to finish the arrow across and
         // back before moving up or down: four reads 8 ms apart, about two frames.
         // Parts of a long text the editing panel reads on its way to the end.
@@ -656,6 +658,29 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         override fun onFloatToggle() = play(if (prefs.floating) Pinch.Step.DOCK else Pinch.Step.FLOAT)
 
         override fun onSplitToggle() = play(if (prefs.split(wide(), resources.tabletSideways())) Pinch.Step.JOIN else Pinch.Step.SPLIT)
+
+        override fun onFeelToggle(tool: Toolbar.Tool): Int? {
+            val context = this@NgoSenIme
+            val kb = keyboard ?: return null
+            if (tool == Toolbar.Tool.SOUND) prefs.keySounds = !prefs.keySounds else prefs.vibrate = !prefs.vibrate
+            currentInputEditorInfo?.let(::showFeel)
+            if (tool == Toolbar.Tool.VIBRATION) {
+                if (!prefs.vibrate) return null
+                KeyFeel.tap(kb)
+                return R.string.tool_vibration_silent.takeIf { !KeyFeel.phoneVibrates(context) }
+            }
+            if (!prefs.keySounds) return null
+            // The clips are still loading.
+            val field = currentInputEditorInfo
+            kb.postDelayed({
+                if (prefs.keySounds && isInputViewShown && currentInputEditorInfo === field) {
+                    sounds.down(Layouts.LETTERS.rows[1].keys[4], Layouts.LETTERS)
+                }
+            }, SAMPLE_DELAY_MS)
+            val media = KeySounds.followsMedia(prefs.keySound, prefs.keySoundsWhenSilent)
+            if (!KeySounds.phoneSilent(context, media)) return null
+            return if (media) R.string.tool_sound_silent_media else R.string.tool_sound_silent
+        }
 
         override fun onSwitchKeyboard() {
             getSystemService(InputMethodManager::class.java)?.showInputMethodPicker()
@@ -1232,14 +1257,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         startField(info, minOf(info.initialSelStart, info.initialSelEnd))
         // An app that restarts input as the text changes reports the caret only here.
         if (restarting) followFill(info.initialSelStart, info.initialSelEnd)
-        kb.haptics = prefs.vibrate
-        KeyFeel.level = prefs.vibrateLevel
-        sounds.use(
-            prefs.keySound.takeIf { prefs.keySounds },
-            prefs.keySoundVolume,
-            prefs.keySoundsWhenSilent,
-            plain = FieldKind.password(info.inputType),
-        )
+        showFeel(info)
         // Someone beside the user could read a password letter by letter from the bubble.
         kb.previewEnabled = prefs.keyPreview && !FieldKind.password(info.inputType)
         glass?.wanted = wantsGlass()
@@ -1317,6 +1335,22 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
     private var startedFor: EditorInfo? = null
     private var fieldSuggests = false
     private var fieldLearns = false
+
+    /** What a key does when touched in the field of [info], as the settings have it now. */
+    private fun showFeel(info: EditorInfo) {
+        keyboard?.haptics = prefs.vibrate
+        KeyFeel.level = prefs.vibrateLevel
+        sounds.use(
+            prefs.keySound.takeIf { prefs.keySounds },
+            prefs.keySoundVolume,
+            prefs.keySoundsWhenSilent,
+            plain = FieldKind.password(info.inputType),
+        )
+        frame?.feels = setOfNotNull(
+            Toolbar.Tool.SOUND.takeIf { prefs.keySounds },
+            Toolbar.Tool.VIBRATION.takeIf { prefs.vibrate },
+        )
+    }
 
     /**
      * Sets the composer and engine up for the field [info], with the caret at [caret]: what

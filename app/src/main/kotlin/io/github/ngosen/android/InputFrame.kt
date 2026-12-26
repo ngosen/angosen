@@ -20,6 +20,7 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.RippleDrawable
+import android.os.Build
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
@@ -159,6 +160,9 @@ class InputFrame(
 
         /** The keys part in two halves, or come back together. */
         fun onSplitToggle()
+
+        /** Key sounds or vibration, whichever [tool] is, on or off; returns why the phone keeps it from being felt, if it does. */
+        fun onFeelToggle(tool: Tool): Int?
 
         /** The phone's list of keyboards, from a floating board. */
         fun onSwitchKeyboard()
@@ -700,6 +704,44 @@ class InputFrame(
     // The grid's tiles as last shown, in order.
     private var tiles = emptyMap<Tool, ToolTile>()
 
+    /** Which of the key sounds and the vibration are on. */
+    var feels = emptySet<Tool>()
+        set(value) {
+            field = value
+            for (tool in FEEL) {
+                tiles[tool]?.let { showFeel(tool, it) }
+                showFeel(tool, tools.getValue(tool) as ImageButton)
+            }
+        }
+
+    private fun feelIcon(tool: Tool) = when {
+        tool in feels -> tool.icon
+        tool == Tool.SOUND -> R.drawable.ic_sound_off
+        else -> R.drawable.ic_vibration_off
+    }
+
+    private fun showFeel(tool: Tool, tile: ToolTile) {
+        tile.draw(feelIcon(tool))
+        tile.light(tool in feels)
+        sayFeel(tool, tile)
+    }
+
+    private fun showFeel(tool: Tool, button: ImageButton) {
+        button.setImageResource(feelIcon(tool))
+        sayFeel(tool, button)
+    }
+
+    private fun sayFeel(tool: Tool, view: View) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        view.stateDescription = context.getString(if (tool in feels) R.string.tool_on else R.string.tool_off)
+    }
+
+    private fun toggleFeel(tool: Tool) {
+        toolsPanel.closeSnack()
+        val why = context.getString(actions.onFeelToggle(tool) ?: return)
+        if (toolsPanel.visibility == VISIBLE && !toolsBeside) toolsPanel.tell(why) else say(why)
+    }
+
     private var drag: Drag? = null
     private val toolsNow get() = drag?.preview ?: toolsChosen
 
@@ -1015,6 +1057,12 @@ class InputFrame(
         showSuggestions(shownSuggestions)
     }
 
+    // The bar's tools as the open grid was last laid out for.
+    private var above = emptySet<Tool>()
+
+    // The bar may grow or shrink under an open grid; not while it is being measured.
+    private val refreshTiles = Runnable { if (toolsPanel.visibility == VISIBLE && drag == null) showTiles() }
+
     private fun showTiles() {
         val allowed = Toolbar.CHOICES.filter {
             when (it) {
@@ -1028,16 +1076,19 @@ class InputFrame(
                 else -> true
             }
         }
-        tiles = toolGrid.shown(allowed.toSet()).associateWith(::tile)
+        // What the bar shows already would only stand here twice.
+        above = columns?.let { (left, right) -> (left + right).toSet() } ?: fitting(toolsNow)
+        val shown = toolGrid.shown(allowed.toSet() - above).ifEmpty { toolGrid.shown(allowed.toSet()) }
+        tiles = shown.associateWith(::tile)
         toolsPanel.show(tiles.values.toList(), toolGrid.hidden.size, draggable = !toolsBeside)
     }
 
     private fun tile(tool: Tool): ToolTile {
         val tile = face(tool, named = true)
         tile.setOnClickListener {
-            // The editing panel takes the grid's place, and undoing is often done several times
-            // over; anything else goes back to the keys first.
-            if (tool != Tool.EDIT && tool != Tool.UNDO && tool != Tool.REDO) closeTools()
+            // The editing panel takes the grid's place, undoing is often done several times over,
+            // and a switch shows there how it stands; anything else goes back to the keys first.
+            if (tool != Tool.EDIT && tool != Tool.UNDO && tool != Tool.REDO && tool !in FEEL) closeTools()
             when (tool) {
                 Tool.CLIPS -> openClips()
                 Tool.VOICE -> actions.onVoice()
@@ -1049,6 +1100,7 @@ class InputFrame(
                 Tool.SPLIT -> actions.onSplitToggle()
                 Tool.APPEARANCE -> actions.onOpenAppearance()
                 Tool.METHOD -> actions.onSwitchMethod()
+                Tool.SOUND, Tool.VIBRATION -> toggleFeel(tool)
                 Tool.SETTINGS -> actions.onOpenSettings()
                 Tool.HIDE -> actions.onHide()
                 Tool.GRID, Tool.EMOJI -> Unit
@@ -1073,6 +1125,8 @@ class InputFrame(
             Tool.SPLIT -> if (keyboard.split) R.string.tool_split_off else R.string.tool_split
             Tool.APPEARANCE -> R.string.tool_appearance
             Tool.METHOD -> if (vni) R.string.tool_to_telex else R.string.tool_to_vni
+            Tool.SOUND -> R.string.tool_sound
+            Tool.VIBRATION -> R.string.tool_vibration
             Tool.SETTINGS -> R.string.bar_settings
             Tool.HIDE -> R.string.bar_hide
             Tool.GRID -> R.string.tools_open
@@ -1083,7 +1137,7 @@ class InputFrame(
         } else {
             null
         }
-        return ToolTile(context, context.getString(label), tool.icon, glyph, named)
+        return ToolTile(context, context.getString(label), tool.icon, glyph, named).also { if (tool in FEEL) showFeel(tool, it) }
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
@@ -1238,6 +1292,7 @@ class InputFrame(
         if (chosen != null && chosen != toolsChosen) {
             toolsChosen = chosen
             actions.onToolsChosen(chosen)
+            if (toolsPanel.visibility == VISIBLE) showTiles()
         }
         requestLayout()
         // Into its place in the bar, or away.
@@ -1596,6 +1651,10 @@ class InputFrame(
             }
         }
         val shown = if (beside) (split.first + split.second).toSet() else toolsFit
+        if (toolsPanel.visibility == VISIBLE && drag == null && shown != above) {
+            removeCallbacks(refreshTiles)
+            post(refreshTiles)
+        }
         // The one being dragged leaves its gap in the bar.
         val lifted = drag?.takeIf { it.fromBar || it.over }?.tool
         for ((tool, b) in tools) b.visibility = if (tool !in shown) GONE else if (tool == lifted) INVISIBLE else VISIBLE
@@ -1826,6 +1885,8 @@ class InputFrame(
             Tool.SPLIT to splitButton,
             Tool.APPEARANCE to appearance,
             Tool.METHOD to methodButton,
+            Tool.SOUND to iconButton(R.drawable.ic_sound_off, R.string.tool_sound) { toggleFeel(Tool.SOUND) },
+            Tool.VIBRATION to iconButton(R.drawable.ic_vibration_off, R.string.tool_vibration) { toggleFeel(Tool.VIBRATION) },
             Tool.SETTINGS to iconButton(R.drawable.ic_tune, R.string.bar_settings) { actions.onOpenSettings() },
             Tool.HIDE to iconButton(R.drawable.ic_hide, R.string.bar_hide) { actions.onHide() },
             Tool.EMOJI to emojiButton(),
@@ -1975,6 +2036,8 @@ class InputFrame(
     private fun dp(v: Int) = (v * density).roundToInt()
 
     private companion object {
+        val FEEL = listOf(Tool.SOUND, Tool.VIBRATION)
+
         const val BAR_DP = 44
         const val FLOAT_CORNER_DP = 16
         // Room for the three rows of alternates over a top-row key (AltGrid, 132 dp with the gap
