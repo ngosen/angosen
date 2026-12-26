@@ -7,6 +7,7 @@
 - The key sounds that come with the app are softer: the loudest is about what 45% was. A volume already
   chosen keeps its loudness, up to that, and the sets sound about equally loud.
 - They can sound while the phone is on silent, at the media volume: "Vẫn kêu khi máy tắt chuông", off by default.
+- Two switches in the tool grid, "Tiếng phím" and "Rung", turn key sounds and vibration on and off while typing.
 
 ## 0.9.2 - 2026-12-25
 

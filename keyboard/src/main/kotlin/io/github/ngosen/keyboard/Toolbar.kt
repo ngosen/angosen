@@ -17,6 +17,8 @@ object Toolbar {
         SPLIT("split"),
         APPEARANCE("appearance"),
         METHOD("method"),
+        SOUND("sound"),
+        VIBRATION("vibration"),
         SETTINGS("settings"),
         HIDE("hide"),
         EMOJI("emoji"),
