@@ -1,6 +1,9 @@
 package io.github.ngosen.keyboard
 
+import java.io.File
+import kotlin.math.sqrt
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class KeyVoiceTest {
@@ -34,9 +37,38 @@ class KeyVoiceTest {
 
     @Test
     fun loudnessRunsFromSilenceToFull() {
-        assertEquals(0f, KeyVoice.loudness(0), 0f)
-        assertEquals(0.25f, KeyVoice.loudness(50), 1e-6f)
-        assertEquals(1f, KeyVoice.loudness(130), 0f)
+        assertEquals(0f, KeyVoice.loudness(0, SoundSet.PHONE), 0f)
+        assertEquals(0.25f, KeyVoice.loudness(50, SoundSet.PHONE), 1e-6f)
+        assertEquals(1f, KeyVoice.loudness(130, SoundSet.PHONE), 0f)
+    }
+
+    @Test
+    fun ourSoundsStaySofterThanTheirFilesAtFull() {
+        for (set in SoundSet.entries - SoundSet.PHONE) {
+            assertTrue(set.name, KeyVoice.loudness(100, set) in 0.1f..0.25f)
+            assertEquals(set.name, KeyVoice.loudness(100, set) / 4, KeyVoice.loudness(50, set), 1e-6f)
+        }
+    }
+
+    @Test
+    fun aLevelChosenBeforeKeepsItsLoudness() {
+        for (old in 5..40 step 5) {
+            val now = KeyVoice.loudness(KeyVoice.levelFrom(old, SoundSet.FULL), SoundSet.FULL)
+            val before = old * old / 10_000f
+            assertEquals("$old", 1f, sqrt(now / before), 0.12f)
+        }
+        assertEquals(100, KeyVoice.levelFrom(60, SoundSet.CREAM))
+        assertEquals(60, KeyVoice.levelFrom(60, SoundSet.PHONE))
+    }
+
+    @Test
+    fun everySetHasEveryClip() {
+        val sounds = File("../app/src/main/assets/sounds")
+        val wanted = Clip.entries.map { "${it.file}.wav" }.toSet()
+        for (set in SoundSet.entries) {
+            val folder = set.folder ?: continue
+            assertEquals(folder, wanted, File(sounds, folder).list().orEmpty().toSet())
+        }
     }
 
     @Test

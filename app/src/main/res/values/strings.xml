@@ -365,7 +365,14 @@
     <string name="key_sounds">Tiếng phím</string>
     <string name="key_sounds_summary">Phím kêu khi gõ, to nhỏ theo âm lượng hệ thống của máy.</string>
     <string name="key_sounds_silent">Máy đang im lặng, chỉ rung hoặc tắt âm lượng hệ thống nên phím không kêu.</string>
+    <string name="key_sounds_summary_media">Phím kêu khi gõ, to nhỏ theo âm lượng nhạc và video.</string>
+    <string name="key_sounds_silent_media">Âm lượng nhạc và video đang tắt nên phím không kêu.</string>
+    <string name="sounds_when_silent">Vẫn kêu khi máy tắt chuông</string>
+    <string name="sounds_when_silent_summary">To nhỏ theo âm lượng nhạc và video, không theo âm lượng hệ thống.</string>
     <string name="sound_phone">Tiếng của máy</string>
+    <string name="sound_full">Đầm</string>
+    <string name="sound_crisp">Đanh</string>
+    <string name="sound_soft">Đệm</string>
     <string name="sound_cream" translatable="false">Cream</string>
     <string name="sound_holy_panda" translatable="false">Holy Panda</string>
     <string name="sound_alpaca" translatable="false">Alpaca</string>

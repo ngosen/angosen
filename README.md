@@ -186,6 +186,7 @@ Xem [lộ trình phát triển](docs/ROADMAP.md).
 - Danh sách từ gợi ý khi gõ tiếng Anh (`english-offers.txt`) được tạo bằng `tools/english-words.py` từ dữ liệu [FineWeb](https://huggingface.co/datasets/HuggingFaceFW/fineweb) (ODC-By 1.0) và danh sách từ SCOWL.
 - APK chứa bảng từ dùng để đoán dấu (`diacritics.timsen`, CC BY-SA 4.0 và ODC-By 1.0) và danh sách tên riêng (`diacritics.names`, CC0 1.0). Khi build, tác vụ `coreData` sao chép các tệp này cùng giấy phép từ mã nguồn lõi mà Cargo tải về theo commit đã ghim.
 - Dữ liệu emoji và tên tiếng Việt của chúng lấy từ Unicode và CLDR, giấy phép Unicode 3.0.
+- Ba tiếng phím Đầm, Đanh và Đệm do Ngó Sen tự tạo bằng `tools/made-key-sounds.py`.
 - Tiếng phím cơ lấy từ [kbsim](https://github.com/tplai/kbsim) của Thomas Lai, giấy phép MIT.
 - Phông chữ và tiếng phím trong `app/src/main/assets/` có tệp giấy phép đi kèm.
 

@@ -200,6 +200,60 @@
                         </LinearLayout>
 
                         <LinearLayout
+                            android:id="@+id/row_sound_full"
+                            style="@style/Settings.CardRow">
+
+                            <RadioButton
+                                android:id="@+id/radio_sound_full"
+                                style="@style/Settings.RowControl"
+                                android:layout_marginStart="@dimen/radio_inset"
+                                android:layout_marginEnd="16dp" />
+
+                            <LinearLayout style="@style/Settings.RowText">
+
+                                <TextView
+                                    style="@style/Settings.RowTitle"
+                                    android:text="@string/sound_full" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/row_sound_crisp"
+                            style="@style/Settings.CardRow">
+
+                            <RadioButton
+                                android:id="@+id/radio_sound_crisp"
+                                style="@style/Settings.RowControl"
+                                android:layout_marginStart="@dimen/radio_inset"
+                                android:layout_marginEnd="16dp" />
+
+                            <LinearLayout style="@style/Settings.RowText">
+
+                                <TextView
+                                    style="@style/Settings.RowTitle"
+                                    android:text="@string/sound_crisp" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/row_sound_soft"
+                            style="@style/Settings.CardRow">
+
+                            <RadioButton
+                                android:id="@+id/radio_sound_soft"
+                                style="@style/Settings.RowControl"
+                                android:layout_marginStart="@dimen/radio_inset"
+                                android:layout_marginEnd="16dp" />
+
+                            <LinearLayout style="@style/Settings.RowText">
+
+                                <TextView
+                                    style="@style/Settings.RowTitle"
+                                    android:text="@string/sound_soft" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <LinearLayout
                             android:id="@+id/row_sound_cream"
                             style="@style/Settings.CardRow">
 
@@ -304,6 +358,27 @@
                             android:layout_height="wrap_content"
                             android:contentDescription="@string/key_sound_volume"
                             android:minHeight="48dp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/row_sounds_when_silent"
+                        style="@style/Settings.CardRow">
+
+                        <LinearLayout style="@style/Settings.RowText">
+
+                            <TextView
+                                style="@style/Settings.RowTitle"
+                                android:text="@string/sounds_when_silent" />
+
+                            <TextView
+                                style="@style/Settings.RowSummary"
+                                android:text="@string/sounds_when_silent_summary" />
+                        </LinearLayout>
+
+                        <Switch
+                            android:id="@+id/switch_sounds_when_silent"
+                            style="@style/Settings.RowControl"
+                            android:layout_marginStart="16dp" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>

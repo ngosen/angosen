@@ -1,4 +1,4 @@
-The key sounds are recordings from kbsim, the Mechanical Keyboard Simulator
+The key sounds in cream, holypanda, alpaca and topre are recordings from kbsim, the Mechanical Keyboard Simulator
 (https://github.com/tplai/kbsim at ba103f3b0afa9dab80447aa2e7e2ed80b6bd80e4), cut and set to one
 level by tools/key-sounds.py.
 

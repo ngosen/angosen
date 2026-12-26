@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Three key sounds of our own, "Đầm", "Đanh" and "Đệm": short knocks with more body than the recorded keyboards.
+- Keys landing at the same moment make one key sound instead of a doubled, louder one.
+- The key sounds that come with the app are softer: the loudest is about what 45% was. A volume already
+  chosen keeps its loudness, up to that, and the sets sound about equally loud.
+- They can sound while the phone is on silent, at the media volume: "Vẫn kêu khi máy tắt chuông", off by default.
+
 ## 0.9.2 - 2026-12-25
 
 - With automatic marks off, a whole word typed without marks now offers its marks anywhere in a sentence, not
