@@ -1113,6 +1113,32 @@
                     style="@style/Settings.PageNote"
                     android:text="@string/font_summary" />
 
+                <LinearLayout
+                    style="@style/Settings.Card"
+                    android:layout_marginTop="12dp">
+
+                    <LinearLayout
+                        android:id="@+id/row_lotus_v"
+                        style="@style/Settings.CardRow">
+
+                        <LinearLayout style="@style/Settings.RowText">
+
+                            <TextView
+                                style="@style/Settings.RowTitle"
+                                android:text="@string/lotus_v" />
+
+                            <TextView
+                                style="@style/Settings.RowSummary"
+                                android:text="@string/lotus_v_summary" />
+                        </LinearLayout>
+
+                        <Switch
+                            android:id="@+id/switch_lotus_v"
+                            style="@style/Settings.RowControl"
+                            android:layout_marginStart="16dp" />
+                    </LinearLayout>
+                </LinearLayout>
+
                 <TextView
                     android:id="@+id/label_heading"
                     style="@style/Settings.Section"

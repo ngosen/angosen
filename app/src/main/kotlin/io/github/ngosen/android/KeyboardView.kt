@@ -132,6 +132,14 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             invalidate()
         }
 
+    /** Whether the V key wears the icon's lotus shoots. */
+    var lotusV = true
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
+
     /** Typing English: the space bar says so instead of the keyboard's name. */
     var english = false
         set(value) {
@@ -611,7 +619,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     // shoots were tried beside it, but at label size they read as a letter V.
     private val nameColor = context.getColor(R.color.key_mark)
 
-    // The app icon's two lotus shoots form a V, so the V key wears them in place of the letter.
+    // The app icon's two lotus shoots form a V, so the V key wears them in place of the letter with [lotusV].
     private val mark = requireNotNull(context.getDrawable(R.drawable.ic_mark))
     private val hintPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = context.getColor(R.color.key_hint)
@@ -1101,7 +1109,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             KeyKind.CHAR -> {
                 // A pad's minus is drawn as the wider math sign; it still types the ASCII one fields accept.
                 val shown = if (k.key.side && k.key.text == "-") "\u2212" else shift.apply(k.key.text)
-                if (k.key.text == "v") drawMark(canvas, cx, cy) else drawText(canvas, shown, cx, cy, 1f)
+                if (lotusV && k.key.text == "v") drawMark(canvas, cx, cy) else drawText(canvas, shown, cx, cy, 1f)
                 // The digit a long press gives, so the top row's alternates can be found.
                 Alternates.hint(k.key, layout, holdSymbols)?.let { drawHint(canvas, it, shown, cx, cy) }
             }
