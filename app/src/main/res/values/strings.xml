@@ -377,6 +377,7 @@
     <string name="sounds_when_silent">Vẫn kêu khi máy tắt chuông</string>
     <string name="sounds_when_silent_summary">To nhỏ theo âm lượng nhạc và video, không theo âm lượng hệ thống.</string>
     <string name="sound_phone">Tiếng của máy</string>
+    <string name="sound_phone_short">Của máy</string>
     <string name="sound_full">Đầm</string>
     <string name="sound_crisp">Đanh</string>
     <string name="sound_soft">Đệm</string>

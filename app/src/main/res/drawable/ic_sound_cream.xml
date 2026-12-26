@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by tools/sound-shapes.py. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="44dp"
+    android:height="28dp"
+    android:viewportWidth="44"
+    android:viewportHeight="28">
+    <path
+        android:pathData="M2,2.2 L2,25.81 M6,10.7 L6,17.30 M10,11.8 L10,16.20 M14,12.9 L14,15.16 M18,12.6 L18,15.43 M22,12.4 L22,15.60 M26,12.8 L26,15.23 M30,13.2 L30,14.79 M34,13.8 L34,14.25 M38,13.9 L38,14.09 M42,14.0 L42,14.01"
+        android:strokeWidth="2.4"
+        android:strokeColor="@color/on_surface"
+        android:strokeLineCap="round" />
+</vector>

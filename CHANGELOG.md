@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The key sounds are chosen from tiles, four in a row, instead of a list of eight lines.
+
 ## 0.9.3 - 2026-12-26
 
 - Three key sounds of our own, "Đầm", "Đanh" and "Đệm": short knocks with more body than the recorded keyboards.
