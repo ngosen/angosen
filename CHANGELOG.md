@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The English word lists are our own now, built from Moby Words and the English Wikipedia and its sister projects
+  instead of SCOWL and FineWeb. English mode offers slightly different words.
+- `didn't`, `isn't`, `there's` and `off` stay as typed in Vietnamese mode.
 - The key sounds are chosen from tiles, four in a row, instead of a list of eight lines.
 
 ## 0.9.3 - 2026-12-26
