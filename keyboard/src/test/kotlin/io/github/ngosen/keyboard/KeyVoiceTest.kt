@@ -1,7 +1,9 @@
 package io.github.ngosen.keyboard
 
 import java.io.File
+import kotlin.math.sqrt
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class KeyVoiceTest {
@@ -43,9 +45,20 @@ class KeyVoiceTest {
     @Test
     fun ourSoundsStaySofterThanTheirFilesAtFull() {
         for (set in SoundSet.entries - SoundSet.PHONE) {
-            assertEquals(set.name, 0.2f, KeyVoice.loudness(100, set), 1e-6f)
-            assertEquals(set.name, 0.05f, KeyVoice.loudness(50, set), 1e-6f)
+            assertTrue(set.name, KeyVoice.loudness(100, set) in 0.1f..0.25f)
+            assertEquals(set.name, KeyVoice.loudness(100, set) / 4, KeyVoice.loudness(50, set), 1e-6f)
         }
+    }
+
+    @Test
+    fun aLevelChosenBeforeKeepsItsLoudness() {
+        for (old in 5..40 step 5) {
+            val now = KeyVoice.loudness(KeyVoice.levelFrom(old, SoundSet.FULL), SoundSet.FULL)
+            val before = old * old / 10_000f
+            assertEquals("$old", 1f, sqrt(now / before), 0.12f)
+        }
+        assertEquals(100, KeyVoice.levelFrom(60, SoundSet.CREAM))
+        assertEquals(60, KeyVoice.levelFrom(60, SoundSet.PHONE))
     }
 
     @Test

@@ -13,6 +13,7 @@ import io.github.ngosen.keyboard.KeyHeight
 import io.github.ngosen.keyboard.KeyTint
 import io.github.ngosen.keyboard.OwnTheme
 import io.github.ngosen.keyboard.PhotoFit
+import io.github.ngosen.keyboard.KeyVoice
 import io.github.ngosen.keyboard.SettingKey
 import io.github.ngosen.keyboard.SettingKey.Goes
 import io.github.ngosen.keyboard.SettingKey.Kind
@@ -34,6 +35,14 @@ internal class Prefs(private val context: Context) {
         keepOldDefaults()
         keepOneHeight()
         keepOnlyPhoto()
+        keepSoundLevel()
+    }
+
+    /** The slider once reached far louder with our own sounds: what it was set to keeps its loudness. */
+    private fun keepSoundLevel() {
+        if (!prefs.contains(KEY_SOUND_VOLUME)) return
+        val level = KeyVoice.levelFrom(prefs.getInt(KEY_SOUND_VOLUME, 60), keySound)
+        prefs.edit().putInt(KEY_SOUND_LEVEL, level).remove(KEY_SOUND_VOLUME).apply()
     }
 
     /** One height once served both ways of holding the phone: sideways starts from it, then goes its own way. */
@@ -151,8 +160,8 @@ internal class Prefs(private val context: Context) {
 
     /** In percent, 5 to 100. */
     var keySoundVolume: Int
-        get() = prefs.getInt(KEY_SOUND_VOLUME, 60).coerceIn(5, 100)
-        set(value) = prefs.edit().putInt(KEY_SOUND_VOLUME, value.coerceIn(5, 100)).apply()
+        get() = prefs.getInt(KEY_SOUND_LEVEL, 80).coerceIn(5, 100)
+        set(value) = prefs.edit().putInt(KEY_SOUND_LEVEL, value.coerceIn(5, 100)).apply()
 
     /** Whether our sounds follow the media volume, heard on silent too; off, as others may be near. */
     var keySoundsWhenSilent: Boolean
@@ -497,7 +506,7 @@ internal class Prefs(private val context: Context) {
         VIBRATE_LEVEL to vibrateLevel,
         KEY_SOUNDS to keySounds,
         KEY_SOUND to keySound.name,
-        KEY_SOUND_VOLUME to keySoundVolume,
+        KEY_SOUND_LEVEL to keySoundVolume,
         KEY_SOUNDS_WHEN_SILENT to keySoundsWhenSilent,
         RAISE_PORTRAIT to raiseDp(landscape = false),
         RAISE_LANDSCAPE to raiseDp(landscape = true),
@@ -583,6 +592,7 @@ internal class Prefs(private val context: Context) {
         const val KEY_SOUNDS = "key_sounds"
         const val KEY_SOUND = "key_sound"
         const val KEY_SOUND_VOLUME = "key_sound_volume"
+        const val KEY_SOUND_LEVEL = "key_sound_level"
         const val KEY_SOUNDS_WHEN_SILENT = "key_sounds_when_silent"
         const val DIGIT_ROW = "digit_row"
         const val KEY_PREVIEW = "key_preview"
@@ -649,7 +659,9 @@ internal class Prefs(private val context: Context) {
             SettingKey(VIBRATE_LEVEL, Kind.NUMBER, Goes.ANYWHERE),
             SettingKey(KEY_SOUNDS, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(KEY_SOUND, Kind.TEXT, Goes.ANYWHERE),
-            SettingKey(KEY_SOUND_VOLUME, Kind.NUMBER, Goes.ANYWHERE),
+            // Read once, for the level that took its place.
+            SettingKey(KEY_SOUND_VOLUME, Kind.NUMBER, Goes.NOWHERE),
+            SettingKey(KEY_SOUND_LEVEL, Kind.NUMBER, Goes.ANYWHERE),
             SettingKey(KEY_SOUNDS_WHEN_SILENT, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(RAISE_PORTRAIT, Kind.NUMBER, Goes.SAME_MODEL),
             SettingKey(RAISE_LANDSCAPE, Kind.NUMBER, Goes.SAME_MODEL),
