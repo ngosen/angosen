@@ -1332,9 +1332,12 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
     // Whether this field could take a swiped word: see FieldKind.swipes.
     private var fieldSwipes = false
 
-    /** Swiping writes words only where marks are typed (not English) and the user turned it on. */
+    /**
+     * Swiping writes words only where marks are typed (not English), when the user turned it on or
+     * over the floating board, whose keys are small and one thumb's.
+     */
     private fun updateSwipes() {
-        val wanted = prefs.swipeTyping || prefs.floating && prefs.swipeFloating
+        val wanted = prefs.swipeTyping || prefs.floating
         keyboard?.swipes = wanted && fieldSwipes && fieldVietnamese && !prefs.english &&
             frame?.emojiSearching != true
     }
