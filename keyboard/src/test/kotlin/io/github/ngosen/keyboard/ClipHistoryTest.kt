@@ -241,6 +241,24 @@ class ClipHistoryTest {
     }
 
     @Test
+    fun aCopyLearnedOfLateIsOfferedForWhatIsLeftOfItsMinute() {
+        time += ClipHistory.OFFER_MILLIS
+        history.add("một", false, ago = 20_000)
+        assertEquals(ClipHistory.OFFER_MILLIS - 20_000, history.offerLeft())
+        assertEquals(time - 20_000, history.clips.first().at)
+    }
+
+    @Test
+    fun onlyACopyOfTheLastMinuteIsStillNew() {
+        val now = 1_000_000L
+        assertEquals(0L, ClipHistory.age(now, now))
+        assertEquals(20_000L, ClipHistory.age(now - 20_000, now))
+        assertNull(ClipHistory.age(now - ClipHistory.OFFER_MILLIS, now))
+        assertNull(ClipHistory.age(now + 1, now))
+        assertNull(ClipHistory.age(0, 0))
+    }
+
+    @Test
     fun theOfferEndsWhenDismissedOrRemoved() {
         history.add("một", false)
         history.dismissOffer()

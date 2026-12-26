@@ -234,7 +234,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
      * never mark a copied secret as sensitive. Text, and a picture once the user said to keep
      * those; a link to any other file is left to the app it was copied in. Never logged.
      */
-    private fun keepClip() {
+    private fun keepClip(ago: Long = 0) {
         // The description only: reading the clip itself grants access to what it links to and
         // restarts the system's clearing timer, for a copy that may not be kept.
         val description = runCatching { clipboard?.primaryClipDescription }.getOrNull() ?: return
@@ -263,8 +263,20 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
             return
         }
         val sensitive = clip.description?.extras?.getBoolean(EXTRA_IS_SENSITIVE) == true
-        Clips.history.add(text, sensitive)
+        Clips.history.add(text, sensitive, ago)
         frame?.clipsChanged()
+    }
+
+    /**
+     * Android stops a keyboard nobody uses to save memory, and tells it of no copy made meanwhile.
+     * One made in the last minute is taken as the keyboard shows. In a field that keeps no copies it
+     * waits for the next: this field is not where it was copied.
+     */
+    private fun keepMissedClip(info: EditorInfo) {
+        if (!FieldKind.keepsClips(info.inputType, info.imeOptions)) return
+        val at = runCatching { clipboard?.primaryClipDescription }.getOrNull()?.timestamp ?: return
+        if (at == Clips.judged) return
+        keepClip(ClipHistory.age(at, System.currentTimeMillis()) ?: return)
     }
 
     // Whether anything was typed since a picture began to be read: it is then not offered over the words.
@@ -1294,6 +1306,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         ClipPictures.tidy()
         frame?.pictureTypes = info.contentMimeTypes?.toList().orEmpty()
         frame?.clipsAllowed = prefs.clipHistory && !locked() && !FieldKind.password(info.inputType)
+        if (!restarting) keepMissedClip(info)
         frame?.voiceAllowed = voiceFits(info) && voiceWorks()
         frame?.undoAllowed = undoes(info)
         // "Kiểu iPhone" is the way keys press: a character writes as its finger lifts. Chuẩn stays
