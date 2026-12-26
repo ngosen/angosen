@@ -55,6 +55,7 @@ internal class SwipePracticeActivity : SettingsPage(), KeyboardView.Listener {
             keyHeight = prefs.keyHeight(sideways)
             labelPercent = prefs.labelPercent
             lettering = Lettering.of(this@SwipePracticeActivity, prefs.keyFont)
+            lotusV = prefs.lotusV
             holdSymbols = prefs.holdSymbols
             sidewaysWidth = prefs.sidewaysWidth(resources.tabletSideways())
             raiseDp = prefs.raiseDp(sideways)

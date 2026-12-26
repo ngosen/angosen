@@ -1271,6 +1271,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         kb.previewOf = { key -> searching().let { q -> if (q != null) q.preview(key) else composer.preview(key) } }
         kb.labelPercent = prefs.labelPercent
         kb.lettering = Lettering.of(this, prefs.keyFont)
+        kb.lotusV = prefs.lotusV
         kb.raiseDp = prefs.raiseDp(landscape())
         kb.hand = prefs.oneHand
         kb.split = prefs.split(wide(), resources.tabletSideways())

@@ -104,6 +104,11 @@ internal class Prefs(private val context: Context) {
         get() = KeyFont.fromId(prefs.getString(KEY_FONT, null))
         set(value) = prefs.edit().putString(KEY_FONT, value.id).apply()
 
+    /** The V key wears the app icon's lotus shoots, not a plain letter. */
+    var lotusV: Boolean
+        get() = prefs.getBoolean(LOTUS_V, true)
+        set(value) = prefs.edit().putBoolean(LOTUS_V, value).apply()
+
     /** How large the emoji panel's emoji are. */
     var emojiSize: EmojiSize
         get() = EmojiSize.fromId(prefs.getString(EMOJI_SIZE, null))
@@ -491,6 +496,7 @@ internal class Prefs(private val context: Context) {
         KEY_HEIGHT to keyHeight(landscape = false).id,
         KEY_HEIGHT_LANDSCAPE to keyHeight(landscape = true).id,
         KEY_FONT to keyFont.id,
+        LOTUS_V to lotusV,
         LABEL_PERCENT to labelPercent,
         EMOJI_SIZE to emojiSize.id,
         // The plain look, also while a theme of the user's own is worn over it.
@@ -612,6 +618,7 @@ internal class Prefs(private val context: Context) {
         /** Set once the one height kept before was given to both ways of holding the phone. */
         const val HEIGHTS_APART = "key_heights_apart"
         const val KEY_FONT = "key_font"
+        const val LOTUS_V = "lotus_v"
         const val SIDEWAYS_WIDTH = "sideways_width"
         const val TABLET_WIDTH = "tablet_width"
         const val KEY_COLOURS = "key_colours"
@@ -645,6 +652,7 @@ internal class Prefs(private val context: Context) {
             SettingKey(KEY_HEIGHT_LANDSCAPE, Kind.TEXT, Goes.ANYWHERE),
             SettingKey(HEIGHTS_APART, Kind.FLAG, Goes.NOWHERE),
             SettingKey(KEY_FONT, Kind.TEXT, Goes.ANYWHERE),
+            SettingKey(LOTUS_V, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(LABEL_PERCENT, Kind.NUMBER, Goes.ANYWHERE),
             SettingKey(EMOJI_SIZE, Kind.TEXT, Goes.ANYWHERE),
             SettingKey(KEY_COLOURS, Kind.TEXT, Goes.ANYWHERE),

@@ -283,6 +283,8 @@
     <string name="font_serif">Có chân</string>
     <string name="font_hand">Viết tay</string>
     <string name="font_summary">Chỉ đổi chữ trên phím và chữ phóng to khi chạm. Chữ trong tin nhắn là do ứng dụng quyết định.</string>
+    <string name="lotus_v">Chữ V Ngó Sen</string>
+    <string name="lotus_v_summary">Phím V mang hình ngó sen của biểu tượng. Tắt thì phím hiện chữ V thường.</string>
     <string name="section_label">Cỡ chữ trên phím</string>
     <string name="label_size">Cỡ chữ</string>
     <string name="label_value">%1$d%%</string>

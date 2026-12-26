@@ -112,6 +112,7 @@ internal class AppearanceSettingsActivity : SettingsPage(), KeyboardView.Listene
         bindSwitch(R.id.row_digit_row, R.id.switch_digit_row, prefs.digitRow) { prefs.digitRow = it }
         widthChoices()
         fontChoices()
+        bindSwitch(R.id.row_lotus_v, R.id.switch_lotus_v, prefs.lotusV) { prefs.lotusV = it }
         labelSlider()
         emojiSizeChoices()
         val showRaise = raiseSlider()
@@ -322,6 +323,7 @@ internal class AppearanceSettingsActivity : SettingsPage(), KeyboardView.Listene
         keys.holdSymbols = prefs.holdSymbols
         keys.labelPercent = prefs.labelPercent
         keys.lettering = Lettering.of(this, prefs.keyFont)
+        keys.lotusV = prefs.lotusV
         keys.raiseDp = prefs.raiseDp(landscape)
         keys.hand = prefs.oneHand
         keys.split = prefs.split(KeyboardFit.splitAtFirst(resources.configuration.smallestScreenWidthDp), tablet)
