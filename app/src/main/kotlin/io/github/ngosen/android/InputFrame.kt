@@ -1070,7 +1070,10 @@ class InputFrame(
                 else -> true
             }
         }
-        tiles = toolGrid.shown(allowed.toSet()).associateWith(::tile)
+        // What the bar shows already would only stand here twice.
+        val above = columns?.let { (left, right) -> (left + right).toSet() } ?: fitting(toolsNow)
+        val shown = toolGrid.shown(allowed.toSet() - above).ifEmpty { toolGrid.shown(allowed.toSet()) }
+        tiles = shown.associateWith(::tile)
         toolsPanel.show(tiles.values.toList(), toolGrid.hidden.size, draggable = !toolsBeside)
     }
 
@@ -1283,6 +1286,7 @@ class InputFrame(
         if (chosen != null && chosen != toolsChosen) {
             toolsChosen = chosen
             actions.onToolsChosen(chosen)
+            if (toolsPanel.visibility == VISIBLE) showTiles()
         }
         requestLayout()
         // Into its place in the bar, or away.

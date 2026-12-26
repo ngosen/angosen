@@ -8,6 +8,7 @@
   chosen keeps its loudness, up to that, and the sets sound about equally loud.
 - They can sound while the phone is on silent, at the media volume: "Vẫn kêu khi máy tắt chuông", off by default.
 - Two switches in the tool grid, "Tiếng phím" and "Rung", turn key sounds and vibration on and off while typing.
+- The tool grid leaves out the tools already in the bar above it.
 
 ## 0.9.2 - 2026-12-25
 
