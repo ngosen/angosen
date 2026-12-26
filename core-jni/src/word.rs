@@ -229,8 +229,10 @@ impl Word {
         let list = self.listed_with_phrases();
         self.typing.set_phrase_words(0);
         list.into_iter().find(|w| {
-            w.split_once(' ')
-                .is_some_and(|(first, _)| fold(&first.to_lowercase()).as_ref() == Some(&typed))
+            let low = w.to_lowercase();
+            // Not a word said twice (`he he`): it is mostly wanted once.
+            low.split_once(' ')
+                .is_some_and(|(first, next)| first != next && fold(first).as_ref() == Some(&typed))
         })
     }
 

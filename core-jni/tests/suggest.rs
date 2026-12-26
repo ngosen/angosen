@@ -449,3 +449,15 @@ fn asking_for_phrases_leaves_a_key_moved_across_a_space_to_backspace() {
     w.suggestions();
     assert!(w.undo_space_slip().is_some());
 }
+
+#[test]
+fn a_word_said_twice_is_no_phrase_to_offer() {
+    for keys in ["he", "ha", "luoon", "daanf", "Luoon"] {
+        let mut w = suggesting();
+        w.set_offering_phrases(true);
+        type_keys(&mut w, &mut String::new(), keys);
+        let words = w.suggestions();
+        let twice = |s: &String| s.to_lowercase().split_once(' ').is_some_and(|(a, b)| a == b);
+        assert!(!words.iter().any(twice), "{words:?}");
+    }
+}

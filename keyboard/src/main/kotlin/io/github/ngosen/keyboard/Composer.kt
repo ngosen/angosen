@@ -1743,7 +1743,7 @@ class Composer(
         engine.reopen(word)
         if (engine.preedit() == word) {
             shown = word
-            if (pickedFrom.isNotEmpty() && pickedFrom != word) {
+            if (pickedFrom.isNotEmpty() && pickedFrom != pickWrote.dropLast(1)) {
                 typedBack = pickedFrom
                 typedBackFor = word
                 typedBackAfter = pickWrote.dropLast(1 + word.length)

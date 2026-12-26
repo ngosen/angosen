@@ -2480,6 +2480,18 @@ class ComposerTest {
     }
 
     @Test
+    fun aPhraseThatEndsWithTheWordTypedStillGivesItBack() {
+        val f = FakeField("")
+        val c = suggesting(f, FakeEngine().apply { offered = listOf("hè he") })
+        typeAll(c, "he")
+        assertTrue(c.pick("hè he"))
+        c.backspace()
+        assertEquals("he", c.suggestions.first())
+        assertTrue(c.pick("he"))
+        assertEquals("he", f.text)
+    }
+
+    @Test
     fun backspaceAfterAPickOffersTheOtherWordsOfferedWithIt() {
         val f = FakeField("xin ")
         // As the real engine, which offers nothing for a whole word opened again.
