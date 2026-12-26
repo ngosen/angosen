@@ -1172,6 +1172,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
     private fun applyMethod() {
         val method = prefs.method
         engine.setMethod(if (method == Method.VNI) Core.VNI else Core.TELEX)
+        engine.setPrefersEnglish(prefs.prefersEnglish)
         keyboard?.vni = method == Method.VNI
         frame?.methodChanged()
         keyboard?.letters = method.letters(prefs.digitRow)

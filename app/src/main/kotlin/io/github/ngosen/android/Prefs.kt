@@ -196,6 +196,11 @@ internal class Prefs(private val context: Context) {
         get() = prefs.getBoolean(FIX_MISSPELLINGS, TypingSetup.FIX_MISSPELLINGS)
         set(value) = prefs.edit().putBoolean(FIX_MISSPELLINGS, value).apply()
 
+    /** Keys that spell an English word and a syllable (`is` and í) give the English word first; off until asked for. */
+    var prefersEnglish: Boolean
+        get() = prefs.getBoolean(PREFERS_ENGLISH, false)
+        set(value) = prefs.edit().putBoolean(PREFERS_ENGLISH, value).apply()
+
     var fixing: Fixing
         get() = Fixing.fromId(prefs.getString(FIXING, null))
         set(value) = prefs.edit().putString(FIXING, value.id).apply()
@@ -481,6 +486,7 @@ internal class Prefs(private val context: Context) {
         FIX_TYPOS to fixTypos,
         FIXING to fixing.id,
         FIX_MISSPELLINGS to fixMisspellings,
+        PREFERS_ENGLISH to prefersEnglish,
         CHAT_SHORTHAND to chatShorthand,
         KEPT_AFTER to keptAfter,
         SUGGEST_WORDS to suggestWords,
@@ -611,6 +617,7 @@ internal class Prefs(private val context: Context) {
         const val FIX_TYPOS = "fix_typos"
         const val FIXING = "fixing"
         const val FIX_MISSPELLINGS = "fix_misspellings"
+        const val PREFERS_ENGLISH = "prefers_english"
         const val CHAT_SHORTHAND = "chat_shorthand"
         const val KEY_HEIGHT = "key_height"
         const val KEY_HEIGHT_LANDSCAPE = "key_height_landscape"
@@ -636,6 +643,7 @@ internal class Prefs(private val context: Context) {
             SettingKey(FIX_TYPOS, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(FIXING, Kind.TEXT, Goes.ANYWHERE),
             SettingKey(FIX_MISSPELLINGS, Kind.FLAG, Goes.ANYWHERE),
+            SettingKey(PREFERS_ENGLISH, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(CHAT_SHORTHAND, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(KEPT_AFTER, Kind.NUMBER, Goes.ANYWHERE),
             SettingKey(SUGGEST_WORDS, Kind.FLAG, Goes.ANYWHERE),
