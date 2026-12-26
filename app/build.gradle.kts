@@ -17,8 +17,8 @@ android {
         minSdk = 26
         targetSdk = 37
         // Major, minor and patch, two digits each: 1.2.3 is 10203.
-        versionCode = 902
-        versionName = "0.9.2"
+        versionCode = 903
+        versionName = "0.9.3"
         // Not a test suite: a timing probe of the core on a device (src/androidTest, RankTiming).
         testInstrumentationRunner = "io.github.ngosen.android.RankTiming"
     }

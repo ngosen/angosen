@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.3 - 2026-12-26
 
 - Three key sounds of our own, "Đầm", "Đanh" and "Đệm": short knocks with more body than the recorded keyboards.
 - Keys landing at the same moment make one key sound instead of a doubled, louder one.
