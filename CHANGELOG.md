@@ -7,6 +7,7 @@
 - `didn't`, `isn't`, `there's` and `off` stay as typed in Vietnamese mode.
 - The key sounds are chosen from tiles, four in a row, instead of a list of eight lines.
 - "Chữ V Ngó Sen" among the appearance settings: turned off, the V key shows a plain letter.
+- The strip offers a phrase of two words once the letters of the first are typed: `cong` offers `công ty`. "Gợi ý cụm hai từ" turns it off.
 - Text copied while Android had stopped the keyboard to save memory is offered for pasting and kept as well.
 - A tap in the text closes the grid of tools and brings the keys back.
 

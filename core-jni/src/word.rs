@@ -5,6 +5,7 @@
 //! apps blocks.
 
 use crate::store::SharedStore;
+use ngosen_bamboo::swipe::fold;
 use ngosen_bamboo::typing::{ChatShorthand, Fixing, Guessing, Key, Lists, Macros, Settings, Typing};
 
 /// Longest trailing word [`Word::rebuild`] takes back from the field.
@@ -42,6 +43,11 @@ pub struct Word {
     shorthand: Option<ChatShorthand>,
     macros: Option<Macros>,
     suggesting: bool,
+    offering_phrases: bool,
+    /// The phrase in the last list, which the core's list of words lacks.
+    phrase: Option<Offered>,
+    /// Whether the last key changed the text before it, which Backspace may take back.
+    changed: bool,
     guessing: Guessing,
     /// Fixes a syllable nothing knows up to three keys off, as phone keyboards do (Telex only).
     wide_fixing: bool,
@@ -72,10 +78,20 @@ const GUESSING: Guessing = Guessing {
     fixing: Fixing::Cautious,
 };
 
-/// [`Word::set_guessing`]'s fixing levels, as the app passes them.
 /// The keys at which the core fixes a word with stray keys (its `WORD_ENDS`).
 const WORD_ENDS: &str = " .,;:!?)]}\"";
 
+/// A phrase offered: its place in the list, and the word being typed then.
+struct Offered {
+    at: usize,
+    phrase: String,
+    typed: String,
+}
+
+/// The place a phrase takes in the list: the last of a phone's three.
+const PHRASE_AT: usize = 2;
+
+/// [`Word::set_guessing`]'s fixing levels, as the app passes them.
 pub const FIXING_OFF: i32 = 0;
 pub const FIXING_CAUTIOUS: i32 = 1;
 pub const FIXING_MEDIUM: i32 = 2;
@@ -101,6 +117,9 @@ impl Word {
             shorthand: None,
             macros: None,
             suggesting: false,
+            offering_phrases: false,
+            phrase: None,
+            changed: false,
             guessing: GUESSING,
             wide_fixing: false,
             slip_margin: None,
@@ -192,13 +211,59 @@ impl Word {
     /// Up to six words for the word being typed, best first, or after a Space the words likely
     /// to come next. English words fill the box where nothing else fits. Ask again after every key: [`Word::pick`] refuses an older list.
     pub fn suggestions(&mut self) -> Vec<String> {
+        self.phrase = None;
+        // Switching the core's phrases on forgets what Backspace may take back.
+        let phrase = if self.offering_phrases && !self.changed { self.phrase_begun() } else { None };
+        let mut list = self.typing.suggestions();
+        if let Some(phrase) = phrase.filter(|p| !list.contains(p)) {
+            let at = list.len().min(PHRASE_AT);
+            list.insert(at, phrase.clone());
+            self.phrase = Some(Offered { at, phrase, typed: self.preedit().to_string() });
+        }
+        list
+    }
+
+    /// The likeliest phrase of two words whose first is typed in all its letters.
+    fn phrase_begun(&mut self) -> Option<String> {
+        let typed = fold(&self.typing.preedit().to_lowercase()).filter(|t| t.len() > 1)?;
+        let list = self.listed_with_phrases();
+        self.typing.set_phrase_words(0);
+        list.into_iter().find(|w| {
+            let low = w.to_lowercase();
+            // Not a word said twice (`he he`): it is mostly wanted once.
+            low.split_once(' ')
+                .is_some_and(|(first, next)| first != next && fold(first).as_ref() == Some(&typed))
+        })
+    }
+
+    /// The core's list with phrases, which take rows from words in it.
+    fn listed_with_phrases(&mut self) -> Vec<String> {
+        self.typing.set_phrase_words(2);
         self.typing.suggestions()
+    }
+
+    /// Whether a phrase of two words takes the third place in the list once the letters of its
+    /// first word are typed (`cong` → công ty): shown sooner it is mostly wrong. Kept across fields.
+    pub fn set_offering_phrases(&mut self, on: bool) {
+        self.offering_phrases = on;
     }
 
     /// Commits suggestion `i` of the last list and a Space in place of the word being typed;
     /// [`Word::take_commit`] then gives the text. False when there is no such suggestion.
     pub fn pick(&mut self, i: usize) -> bool {
-        self.typing.pick(i)
+        match self.phrase.take() {
+            Some(o) if i == o.at => {
+                if o.typed != self.preedit() {
+                    return false;
+                }
+                let list = self.listed_with_phrases();
+                let picked = (list.iter().position(|w| *w == o.phrase)).is_some_and(|i| self.typing.pick(i));
+                self.typing.set_phrase_words(0);
+                picked
+            }
+            Some(o) if i > o.at => self.typing.pick(i - 1),
+            _ => self.typing.pick(i),
+        }
     }
 
     /// A closing mark right after a pick, taking the place of the Space it added; then
@@ -305,7 +370,9 @@ impl Word {
     /// What Đoán dấu changed in the field since the last call, as `(old, new)`: once the commit
     /// is in, the field ends with `old` and should end with `new`. None with changes off.
     pub fn take_change(&mut self) -> Option<(String, String)> {
-        self.typing.take_change()
+        let change = self.typing.take_change();
+        self.changed |= change.is_some();
+        change
     }
 
     /// Whether a key typed on the wrong side of a Space moves back to its word once the next word
@@ -364,6 +431,7 @@ impl Word {
 
     /// Types a character. False means the engine left it to the caller.
     pub fn key(&mut self, ch: char) -> bool {
+        self.changed = false;
         self.may_drop_stray_keys(ch);
         self.typing.key(Key::Char(ch))
     }
@@ -423,11 +491,13 @@ impl Word {
         if near.is_empty() || ch == ' ' {
             return self.key(ch);
         }
+        self.changed = false;
         self.may_drop_stray_keys(ch);
         self.typing.key_tapped(Key::Char(ch), near)
     }
 
     pub fn backspace(&mut self) -> bool {
+        self.changed = false;
         self.typing.key(Key::Backspace)
     }
 

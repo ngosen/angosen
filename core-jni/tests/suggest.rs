@@ -352,3 +352,112 @@ fn a_word_kept_as_english_offers_its_syllable_to_tap() {
         assert_eq!(w.take_commit(), format!("{syllable} "));
     }
 }
+
+#[test]
+fn a_phrase_takes_the_third_place_once_its_first_word_is_typed() {
+    let mut plain = suggesting();
+    let mut w = suggesting();
+    w.set_offering_phrases(true);
+    // Kept in the fields after the first too.
+    for _ in 0..2 {
+        let (mut field, mut other) = (String::new(), String::new());
+        type_keys(&mut w, &mut field, "con");
+        type_keys(&mut plain, &mut other, "con");
+        assert!(!w.suggestions().iter().any(|s| s == "công ty"));
+        type_keys(&mut w, &mut field, "g");
+        type_keys(&mut plain, &mut other, "g");
+        let (with, without) = (w.suggestions(), plain.suggestions());
+        assert_eq!(with[2], "công ty", "{with:?}");
+        let words: Vec<_> = with.iter().filter(|s| *s != "công ty").collect();
+        assert_eq!(words, without.iter().collect::<Vec<_>>());
+        w.new_field();
+        plain.new_field();
+    }
+}
+
+#[test]
+fn a_picked_phrase_is_written_whole_and_backspace_takes_it_back() {
+    let mut w = suggesting();
+    w.set_offering_phrases(true);
+    let mut field = String::new();
+    type_keys(&mut w, &mut field, "cong");
+    let words = w.suggestions();
+    let i = words.iter().position(|s| s == "công ty").unwrap();
+    assert!(w.pick(i));
+    assert_eq!(w.take_commit(), "công ty ");
+    assert_eq!(w.take_back_pick().as_deref(), Some("công ty "));
+    assert_eq!(w.preedit(), "cong");
+}
+
+#[test]
+fn every_offer_beside_a_phrase_picks_itself() {
+    let count = {
+        let mut w = suggesting();
+        w.set_offering_phrases(true);
+        type_keys(&mut w, &mut String::new(), "cong");
+        w.suggestions().len()
+    };
+    assert!(count >= 3);
+    for i in 0..count {
+        let mut w = suggesting();
+        w.set_offering_phrases(true);
+        type_keys(&mut w, &mut String::new(), "cong");
+        let word = w.suggestions()[i].clone();
+        assert!(w.pick(i));
+        assert_eq!(w.take_commit(), format!("{word} "));
+    }
+}
+
+#[test]
+fn a_phrase_from_an_old_list_is_refused() {
+    let mut w = suggesting();
+    w.set_offering_phrases(true);
+    let mut field = String::new();
+    type_keys(&mut w, &mut field, "cong");
+    assert_eq!(w.suggestions()[2], "công ty");
+    type_keys(&mut w, &mut field, "o");
+    assert_eq!(field, "công");
+    assert!(!w.pick(2));
+}
+
+#[test]
+fn asking_for_phrases_leaves_a_key_moved_across_a_space_to_backspace() {
+    for keys in ["truowc s", "cais nafyl", "nguoif wddi ", "caf fee "] {
+        let typed = |phrases: bool| {
+            let mut w = suggesting();
+            w.set_changing(true);
+            w.set_moving_slipped_keys(true);
+            w.set_moving_keys_at_once(true);
+            w.set_offering_phrases(phrases);
+            w.new_field();
+            let mut field = String::new();
+            for key in keys.chars() {
+                type_keys(&mut w, &mut field, &key.to_string());
+                w.suggestions();
+            }
+            (field, w.undo_space_slip())
+        };
+        assert_eq!(typed(true), typed(false), "{keys}");
+    }
+    let mut w = suggesting();
+    w.set_changing(true);
+    w.set_moving_slipped_keys(true);
+    w.set_moving_keys_at_once(true);
+    w.set_offering_phrases(true);
+    w.new_field();
+    type_keys(&mut w, &mut String::new(), "truowc s");
+    w.suggestions();
+    assert!(w.undo_space_slip().is_some());
+}
+
+#[test]
+fn a_word_said_twice_is_no_phrase_to_offer() {
+    for keys in ["he", "ha", "luoon", "daanf", "Luoon"] {
+        let mut w = suggesting();
+        w.set_offering_phrases(true);
+        type_keys(&mut w, &mut String::new(), keys);
+        let words = w.suggestions();
+        let twice = |s: &String| s.to_lowercase().split_once(' ').is_some_and(|(a, b)| a == b);
+        assert!(!words.iter().any(twice), "{words:?}");
+    }
+}

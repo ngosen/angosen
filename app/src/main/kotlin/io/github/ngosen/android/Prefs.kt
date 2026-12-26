@@ -315,6 +315,11 @@ internal class Prefs(private val context: Context) {
         get() = prefs.getBoolean(SUGGEST_WORDS, true)
         set(value) = prefs.edit().putBoolean(SUGGEST_WORDS, value).apply()
 
+    /** Whether the strip may offer a phrase of two words among them. */
+    var suggestPhrases: Boolean
+        get() = prefs.getBoolean(SUGGEST_PHRASES, TypingSetup.PHRASES)
+        set(value) = prefs.edit().putBoolean(SUGGEST_PHRASES, value).apply()
+
     /** Capitals at the start of sentences, where the field asks for them. */
     var autoCaps: Boolean
         get() = prefs.getBoolean(AUTO_CAPS, true)
@@ -484,6 +489,7 @@ internal class Prefs(private val context: Context) {
         CHAT_SHORTHAND to chatShorthand,
         KEPT_AFTER to keptAfter,
         SUGGEST_WORDS to suggestWords,
+        SUGGEST_PHRASES to suggestPhrases,
         EMOJI_SUGGEST to emojiSuggest,
         LEARN_WORDS to learnWords,
         SWIPE_TYPING to swipeTyping,
@@ -587,6 +593,7 @@ internal class Prefs(private val context: Context) {
         const val PHOTO_LAST = "photo_last"
         const val HOLD_SYMBOLS = "hold_symbols"
         const val SUGGEST_WORDS = "suggest_words"
+        const val SUGGEST_PHRASES = "suggest_phrases"
         const val EMOJI_SUGGEST = "emoji_suggest"
         const val EMOJI_SIZE = "emoji_size"
         const val LEARN_WORDS = "learn_words"
@@ -639,6 +646,7 @@ internal class Prefs(private val context: Context) {
             SettingKey(CHAT_SHORTHAND, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(KEPT_AFTER, Kind.NUMBER, Goes.ANYWHERE),
             SettingKey(SUGGEST_WORDS, Kind.FLAG, Goes.ANYWHERE),
+            SettingKey(SUGGEST_PHRASES, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(EMOJI_SUGGEST, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(LEARN_WORDS, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(SWIPE_TYPING, Kind.FLAG, Goes.ANYWHERE),

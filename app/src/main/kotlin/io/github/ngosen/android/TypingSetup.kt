@@ -19,6 +19,7 @@ internal data class TypingSetup(
     val suggesting: Boolean = true,
     /** The user's switch for words in the strip; a word already changed can still be taken back. */
     val offersWords: Boolean = true,
+    val offersPhrases: Boolean = PHRASES,
     /** Two Spaces end a sentence: not in a search, where a Space after a pick is tapped again. */
     val doubleSpacePeriod: Boolean = DOUBLE_SPACE_PERIOD,
     /** The chat shorthand to expand, 0 for none; expanded only where words may change. */
@@ -27,6 +28,7 @@ internal data class TypingSetup(
 ) {
     fun applyTo(engine: CoreWord, composer: Composer) {
         engine.setSuggesting(suggesting)
+        engine.setOfferingPhrases(offersPhrases)
         composer.offersWords = offersWords
         composer.suggesting = suggesting
         composer.doubleSpacePeriod = doubleSpacePeriod
@@ -53,6 +55,7 @@ internal data class TypingSetup(
     }
 
     companion object {
+        const val PHRASES = true
         const val ADDS_MARKS = false
         const val FIX_TYPOS = true
         const val FIX_MISSPELLINGS = true
