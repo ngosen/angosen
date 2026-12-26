@@ -276,6 +276,12 @@ class ClipHistory(
          */
         fun age(copied: Long, now: Long): Long? = (now - copied).takeIf { copied != 0L && it in 0 until OFFER_MILLIS }
 
+        /**
+         * Whether a copy made at [copied] is from before [mark]. A mark later than [now] was set
+         * before the clock was turned back and tells nothing.
+         */
+        fun before(copied: Long, mark: Long, now: Long): Boolean = copied != 0L && copied < mark && mark <= now
+
         /** A longer copy (a whole document) is pasted where it was copied, not from here. */
         const val MAX_CHARS = 100_000
 

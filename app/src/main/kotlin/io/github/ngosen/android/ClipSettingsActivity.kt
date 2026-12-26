@@ -48,10 +48,7 @@ internal class ClipSettingsActivity : SettingsPage() {
                 if (clips.isChecked && !Clips.forget(this)) return@setOnClickListener
                 clips.isChecked = !clips.isChecked
                 // What was copied while it was off stays out.
-                if (clips.isChecked) {
-                    Clips.open(this)
-                    Clips.judge(System.currentTimeMillis())
-                }
+                if (clips.isChecked) Clips.turnedOn(this)
                 prefs.clipHistory = clips.isChecked
                 showKeep()
                 applyToKeyboard()

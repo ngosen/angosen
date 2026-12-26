@@ -240,8 +240,10 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         // restarts the system's clearing timer, for a copy that may not be kept.
         val description = runCatching { clipboard?.primaryClipDescription }.getOrNull() ?: return
         val at = description.timestamp
-        if (at != 0L && at == Clips.judged || missed && at < Clips.judged) return
-        val ago = if (missed) ClipHistory.age(at, System.currentTimeMillis()) ?: return else 0L
+        if (at != 0L && at == Clips.judged) return
+        val now = System.currentTimeMillis()
+        if (ClipHistory.before(at, Clips.since, now) || missed && ClipHistory.before(at, Clips.judged, now)) return
+        val ago = if (missed) ClipHistory.age(at, now) ?: return else 0L
         Clips.judge(at)
         if (!prefs.clipHistory || locked()) return
         val info = currentInputEditorInfo

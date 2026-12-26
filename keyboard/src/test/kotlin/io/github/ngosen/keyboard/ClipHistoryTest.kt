@@ -266,6 +266,14 @@ class ClipHistoryTest {
     }
 
     @Test
+    fun aMarkLeavesOutOlderCopiesUntilTheClockIsTurnedBack() {
+        assertTrue(ClipHistory.before(copied = 10, mark = 20, now = 30))
+        assertFalse(ClipHistory.before(copied = 20, mark = 20, now = 30))
+        assertFalse(ClipHistory.before(copied = 10, mark = 40, now = 30))
+        assertFalse(ClipHistory.before(copied = 0, mark = 20, now = 30))
+    }
+
+    @Test
     fun theOfferEndsWhenDismissedOrRemoved() {
         history.add("một", false)
         history.dismissOffer()
