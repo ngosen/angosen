@@ -1424,6 +1424,12 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         }
     }
 
+    // Deprecated with nothing in its place: the only word of a tap that leaves the caret where it was.
+    @Deprecated("Deprecated in Java")
+    override fun onViewClicked(focusChanged: Boolean) {
+        frame?.fieldTapped()
+    }
+
     override fun onUpdateSelection(
         oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int,
         candidatesStart: Int, candidatesEnd: Int,
@@ -1444,6 +1450,8 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         // a report may be late, or one of our own that the editor handled (Backspace).
         followFill(newSelStart, newSelEnd)
         composer.selectionChanged(newSelStart, newSelEnd)
+        // A web page reports a tap only this way.
+        if (newSelStart == newSelEnd && newSelStart != oldSelStart && !composer.ownReport) frame?.caretWent()
         selStart = minOf(newSelStart, newSelEnd)
         // The keyboard never selects text: a selection is the user about to replace what was typed.
         if (newSelStart != newSelEnd) learner.corrected()

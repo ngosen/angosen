@@ -21,6 +21,7 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.RippleDrawable
 import android.os.Build
+import android.os.SystemClock
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
@@ -1057,6 +1058,18 @@ class InputFrame(
         showSuggestions(shownSuggestions)
     }
 
+    /** The user went back to the text: the grid of tools makes room for the keys. The editing panel stays, to work on the text. */
+    fun fieldTapped() {
+        if (toolsPanel.visibility == VISIBLE && drag == null) closeTools()
+    }
+
+    /** The caret moved, by none of our edits: a tap in the text, unless undoing from the grid moved it. */
+    fun caretWent() {
+        if (SystemClock.uptimeMillis() - undoneAt > UNDO_MOVES_MS) fieldTapped()
+    }
+
+    private var undoneAt = -UNDO_MOVES_MS
+
     // The bar's tools as the open grid was last laid out for.
     private var above = emptySet<Tool>()
 
@@ -1088,6 +1101,7 @@ class InputFrame(
         tile.setOnClickListener {
             // The editing panel takes the grid's place, undoing is often done several times over,
             // and a switch shows there how it stands; anything else goes back to the keys first.
+            if (tool == Tool.UNDO || tool == Tool.REDO) undoneAt = SystemClock.uptimeMillis()
             if (tool != Tool.EDIT && tool != Tool.UNDO && tool != Tool.REDO && tool !in FEEL) closeTools()
             when (tool) {
                 Tool.CLIPS -> openClips()
@@ -1175,7 +1189,7 @@ class InputFrame(
         // accessibility service has none to follow.
         if (drag != null || toolsBeside || !aloneDown) return false
         // From here on the finger moves the tool: the button under it must not also click.
-        val now = android.os.SystemClock.uptimeMillis()
+        val now = SystemClock.uptimeMillis()
         val cancel = MotionEvent.obtain(now, now, MotionEvent.ACTION_CANCEL, fingerX, fingerY, 0)
         super.dispatchTouchEvent(cancel)
         cancel.recycle()
@@ -1923,7 +1937,7 @@ class InputFrame(
     }
 
     private fun cancelTouch(view: View) {
-        val now = android.os.SystemClock.uptimeMillis()
+        val now = SystemClock.uptimeMillis()
         val cancel = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_CANCEL, 0f, 0f, 0)
         view.onTouchEvent(cancel)
         cancel.recycle()
@@ -2038,6 +2052,8 @@ class InputFrame(
     private companion object {
         val FEEL = listOf(Tool.SOUND, Tool.VIBRATION)
 
+        /** How long after a tap on undo the caret may still move for it. */
+        const val UNDO_MOVES_MS = 1000L
         const val BAR_DP = 44
         const val FLOAT_CORNER_DP = 16
         // Room for the three rows of alternates over a top-row key (AltGrid, 132 dp with the gap
