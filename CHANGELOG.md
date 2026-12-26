@@ -4,6 +4,7 @@
 
 - The key sounds are chosen from tiles, four in a row, instead of a list of eight lines.
 - "Chữ V Ngó Sen" among the appearance settings: turned off, the V key shows a plain letter.
+- Text copied while Android had stopped the keyboard to save memory is offered for pasting and kept as well.
 
 ## 0.9.3 - 2026-12-26
 

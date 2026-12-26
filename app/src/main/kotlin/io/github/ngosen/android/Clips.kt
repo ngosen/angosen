@@ -24,6 +24,17 @@ internal object Clips {
      */
     var judged = 0L
 
+    /**
+     * Notes that the copy made [at] was judged, on disk too before going on: Android may stop the
+     * process at any time, and a copy refused must not be taken for one missed meanwhile. Only the
+     * time is saved. Copies are rare, so the wait is.
+     */
+    @SuppressLint("ApplySharedPref")
+    fun judge(at: Long) {
+        judged = at
+        store?.edit()?.putLong(JUDGED, at)?.commit()
+    }
+
     /** When a picture was copied that would be kept, had the user said to keep pictures; 0 for none. */
     var pictureMissed = 0L
 
@@ -43,6 +54,7 @@ internal object Clips {
         history.keepMillis = Prefs(context.applicationContext).clipKeep.millis
         val prefs = context.applicationContext.getSharedPreferences("clips", Context.MODE_PRIVATE)
         store = prefs
+        judged = prefs.getLong(JUDGED, 0L)
         // A damaged file must not stop the keyboard from starting: it loses the pins, nothing more.
         val saved = runCatching {
             val array = JSONArray(prefs.getString(PINNED, null) ?: "[]")
@@ -80,5 +92,6 @@ internal object Clips {
         ClipPictures.cancel()
     }
 
+    private const val JUDGED = "judged"
     private const val PINNED = "pinned"
 }
