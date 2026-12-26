@@ -1450,7 +1450,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         followFill(newSelStart, newSelEnd)
         composer.selectionChanged(newSelStart, newSelEnd)
         // A web page reports a tap only this way.
-        if (newSelStart == newSelEnd && newSelStart != oldSelStart && !composer.ownReport) frame?.caretWent()
+        if (newSelStart == newSelEnd && (newSelStart != oldSelStart || newSelEnd != oldSelEnd) && !composer.ownReport) frame?.caretWent()
         selStart = minOf(newSelStart, newSelEnd)
         // The keyboard never selects text: a selection is the user about to replace what was typed.
         if (newSelStart != newSelEnd) learner.corrected()
