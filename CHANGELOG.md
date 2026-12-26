@@ -9,6 +9,7 @@
   first, `í` and `ò`, except after an English word or a name (`he is`, `Windows is`); the other one is in the strip.
   "Ưu tiên từ tiếng Anh trùng phím" among the fixing settings brings the English word back first; off by default,
   for those who update too. `now` gives `nơ` whatever the setting says.
+- The floating keyboard always takes swipes: "Gõ vuốt trên bàn phím nổi" is gone from the settings.
 - The key sounds are chosen from tiles, four in a row, instead of a list of eight lines.
 - "Chữ V Ngó Sen" among the appearance settings: turned off, the V key shows a plain letter.
 - Text copied while Android had stopped the keyboard to save memory is offered for pasting and kept as well.

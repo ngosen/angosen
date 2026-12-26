@@ -677,11 +677,9 @@
 
     <!-- Góp nét vuốt: sentences to swipe, and the strokes kept from it. -->
     <string name="swipe_typing">Gõ vuốt</string>
-    <string name="swipe_typing_summary">Rê ngón qua các chữ không dấu rồi nhấc tay để viết cả từ, dấu tự thêm.</string>
+    <string name="swipe_typing_summary">Rê ngón qua các chữ không dấu rồi nhấc tay để viết cả từ, dấu tự thêm. Bàn phím nổi lúc nào cũng vuốt được.</string>
     <string name="pinches">Chụm, bung hai ngón để đổi cỡ bàn phím</string>
     <string name="pinches_summary">Chụm hai ngón trên phím để thu thành bàn phím nổi, bung ra để về như cũ. Trên màn hình rộng, bung ra để chia đôi phím, chụm lại để gom.</string>
-    <string name="swipe_floating">Gõ vuốt trên bàn phím nổi</string>
-    <string name="swipe_floating_summary">Bàn phím nổi nhỏ gọn, vuốt bằng một ngón cái nhanh hơn chạm từng phím.</string>
     <string name="swipe_marks_note">Chạm phím dấu ngay sau đó để đổi dấu, chạm phím xoá để bỏ cả từ.</string>
     <string name="swipe_split_note">Khi bàn phím chia đôi thì chưa gõ vuốt được. Tắt chia đôi trong lưới công cụ trên bàn phím để vuốt.</string>
     <string name="swipe_practice">Góp nét vuốt</string>
