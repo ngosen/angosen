@@ -160,7 +160,7 @@ internal class Prefs(private val context: Context) {
 
     /** In percent, 5 to 100. */
     var keySoundVolume: Int
-        get() = prefs.getInt(KEY_SOUND_LEVEL, 80).coerceIn(5, 100)
+        get() = prefs.getInt(KEY_SOUND_LEVEL, 50).coerceIn(5, 100)
         set(value) = prefs.edit().putInt(KEY_SOUND_LEVEL, value.coerceIn(5, 100)).apply()
 
     /** Whether our sounds follow the media volume, heard on silent too; off, as others may be near. */
