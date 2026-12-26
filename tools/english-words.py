@@ -41,6 +41,12 @@ RARE_PAIR = 1
 
 SENTENCE = re.compile(r"[.!?\n]+|[^\w\s'’,;:\"()-]+")
 WORD = re.compile(r"[A-Za-z]+(?:['’][A-Za-z]+)*")
+# What wikis put on every page, which no one types that often.
+BOILERPLATE = re.compile(
+    r"^[ \t=]*(?:references|external links|see also|notes|further reading|bibliography|sources|footnotes|citations)[ \t=]*$",
+    re.I | re.M,
+)
+REDIRECT = re.compile(r"\s*#\s*redirect", re.I)
 CONTRACTION = re.compile(r"(.+)(?:n't|'(?:s|m|d|ll|re|ve))")
 
 # In everyday use but missing from english-common.txt.
@@ -87,7 +93,7 @@ NOT_OFFERED = set(
     wikibooks wikivoyage wir zarbon
     anal ass asses asshole assholes bastard bastards bitch bitches blowjob boobs bullshit cock cocks coon crap
     crappy cum cumming cunt damn damned dick dicks dildo dyke erotic escort escorts fag faggot fetish fuck
-    fucked fucker fuckin fucking fucks gook hentai horny masturbating masturbation milf naked nigga nigger nude
+    fucked fucker fuckin fucking fucks gook hentai horny masturbating masturbation milf motherfucker motherfuckers motherfucking naked nigga nigger nude
     orgasm orgasms orgy penis piss pissed porn porno pornographic pornography pussy retard retarded shit shitty slut
     sluts spic tit tits tranny vagina vaginal viagra whore whores xx xxx""".split()
 )
@@ -113,7 +119,8 @@ def texts(job):
 
         f = pq.ParquetFile(job[0])
         for g in job[1]:
-            yield from f.read_row_group(g, columns=["text"])["text"].to_pylist()
+            for text in f.read_row_group(g, columns=["text"])["text"].to_pylist():
+                yield BOILERPLATE.sub("", text)
         return
     path, start, end = job
     with open(path, "rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as data:
@@ -123,7 +130,8 @@ def texts(job):
         while at != -1:
             close = data.find(b"</page>", at)
             if text := core.PAGE_TEXT.search(data[at:close].decode()):
-                yield core.plain_text(text[1])
+                if not REDIRECT.match(text[1]):
+                    yield core.plain_text(BOILERPLATE.sub("", text[1]))
             at = data.find(b"<page>", close, end)
 
 
@@ -180,9 +188,10 @@ def table(counts):
     ranked = sorted(seen, key=lambda w: (-seen[w], w))
     if os.environ.get("REVIEW"):
         review(ranked, seen, DICTIONARY)
-    words = [w for w in ranked if spelled(w, DICTIONARY) and w not in NOT_OFFERED]
-    rare = [w for w in words[WORDS:] if w in ALWAYS_OFFERED or w in ADDED]
-    words = words[: WORDS - len(rare)] + rare
+    always = {w for w in ranked if w in ADDED or w in ALWAYS_OFFERED}
+    others = [w for w in ranked if w not in NOT_OFFERED and spelled(w, DICTIONARY)]
+    chosen = set([w for w in others if w not in always][: WORDS - len(always)]).union(always)
+    words = [w for w in ranked if w in chosen]
     forms = defaultdict(list)
     for form, n in cased.items():
         forms[form.lower()].append((n, form))
