@@ -57,6 +57,7 @@ internal class HelpActivity : SettingsPage() {
             said(prefs.fixMisspellings),
             said(prefs.learnWords),
             said(prefs.emojiSuggest),
+            said(prefs.prefersEnglish),
         )
         // Reads hang dumps from the system: off the main thread, then shown. Only the latest
         // tap's report opens, and only while the screen is in front.

@@ -21,13 +21,14 @@ impl Method {
         if id == 1 { Method::Vni } else { Method::Telex }
     }
 
-    fn settings(self) -> Settings {
+    fn settings(self, prefers_english: bool) -> Settings {
         let name = match self {
             Method::Telex => "Telex",
             Method::Vni => "VNI",
         };
         Settings {
             input_method: name.to_owned(),
+            prefers_english,
             ..Settings::default()
         }
     }
@@ -35,6 +36,7 @@ impl Method {
 
 pub struct Word {
     method: Method,
+    prefers_english: bool,
     lists: Lists,
     typing: Typing,
     store: Option<SharedStore>,
@@ -94,8 +96,9 @@ impl Word {
     pub fn new(method: Method, lists: &Lists) -> Word {
         let mut word = Word {
             method,
+            prefers_english: false,
             lists: lists.clone(),
-            typing: Typing::new(&method.settings(), lists),
+            typing: Typing::new(&method.settings(false), lists),
             counting_plain: true,
             store: None,
             shorthand: None,
@@ -132,7 +135,7 @@ impl Word {
         }
         self.typing.reset();
         self.changes_seen = changes;
-        self.typing = Typing::new(&self.method.settings(), &self.lists);
+        self.typing = Typing::new(&self.method.settings(self.prefers_english), &self.lists);
         self.typing.set_guessing(self.guessing);
         self.typing.set_wide_fixing(self.wide_fixing);
         self.typing.set_slip_fixing(self.slip_margin);
@@ -362,6 +365,15 @@ impl Word {
         }
     }
 
+    /// Whether keys that spell both an English word and a syllable (`is` and í) stay English
+    /// where nothing before them tells; a change starts a new field.
+    pub fn set_prefers_english(&mut self, on: bool) {
+        if on != self.prefers_english {
+            self.prefers_english = on;
+            self.new_field();
+        }
+    }
+
     /// Types a character. False means the engine left it to the caller.
     pub fn key(&mut self, ch: char) -> bool {
         self.may_drop_stray_keys(ch);
@@ -378,7 +390,7 @@ impl Word {
     /// What `ch` would make of `word`, a word of the field that need not be the one being typed,
     /// which stays as it is. None also when the engine would hold `word` differently.
     pub fn peek_in(&self, word: &str, ch: char) -> Option<String> {
-        let mut typing = Typing::new(&self.method.settings(), &self.lists);
+        let mut typing = Typing::new(&self.method.settings(self.prefers_english), &self.lists);
         typing.set_guessing(self.guessing);
         typing.rebuild(word);
         if typing.preedit() != word {
