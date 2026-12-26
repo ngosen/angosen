@@ -1,21 +1,8 @@
-english-offers.txt lists words of english-common.txt, derived from the hunspell en_US dictionary,
-itself from SCOWL (https://wordlist.aspell.net), and some added by hand. Their order, capitals and
-following words are counted by tools/english-words.py from FineWeb
-(https://huggingface.co/datasets/HuggingFaceFW/fineweb), made available by Hugging Face under the
-Open Data Commons Attribution License (ODC-By) v1.0, https://opendatacommons.org/licenses/by/1-0/,
-and subject to Common Crawl's Terms of Use, https://commoncrawl.org/terms-of-use.
+english-offers.txt lists words of english-common.txt, built from Moby Words, which Grady Ward put in
+the public domain, and some added by hand. Their order, capitals and following words are counted by
+tools/english-words.py from English Wikipedia, Wikiquote, Wikivoyage and Wikibooks (CC BY-SA 4.0,
+https://creativecommons.org/licenses/by-sa/4.0/).
 
-FineWeb: Guilherme Penedo, Hynek Kydlíček, Loubna Ben allal, Anton Lozhkov, Margaret Mitchell,
-Colin Raffel, Leandro Von Werra, Thomas Wolf. The FineWeb Datasets: Decanting the Web for the
-Finest Text Data at Scale. NeurIPS 2024 Datasets and Benchmarks Track.
-
-Copyright 2000-2026 by Kevin Atkinson
-
-Permission to use, copy, modify, distribute, and sell any part of SCOWLv2, or
-word lists created from it, is hereby granted without fee, provided that the
-above copyright notice appears in all copies and that both the above
-copyright notice and this notice appear in supporting documentation.  Kevin
-Atkinson makes no representations about the suitability of this database for
-any purpose.  It is provided "as is" without express or implied warranty.
-
-SPDX-License-Identifier: LicenseRef-SCOWL AND ODC-By-1.0
+SPDX-FileCopyrightText: Wikipedia, Wikiquote, Wikivoyage and Wikibooks contributors
+SPDX-FileCopyrightText: 2026 Ngó Sen contributors
+SPDX-License-Identifier: CC-BY-SA-4.0
