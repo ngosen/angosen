@@ -182,8 +182,7 @@ Xem [lộ trình phát triển](docs/ROADMAP.md).
 <details>
 <summary>Dữ liệu, phông chữ và giấy phép đi kèm</summary>
 
-- Các danh sách từ tiếng Anh và chữ giữ nguyên khi gõ trong `app/src/main/assets/words/` có nguồn từ [SCOWL](https://wordlist.aspell.net) của Kevin Atkinson. Giấy phép nằm trong các tệp `.license` đi kèm. Script `tools/word-lists.sh` lấy các danh sách này từ phiên bản lõi được ghim trong `core-jni/Cargo.toml`.
-- Danh sách từ gợi ý khi gõ tiếng Anh (`english-offers.txt`) được tạo bằng `tools/english-words.py` từ dữ liệu [FineWeb](https://huggingface.co/datasets/HuggingFaceFW/fineweb) (ODC-By 1.0) và danh sách từ SCOWL.
+- Các danh sách từ tiếng Anh trong `app/src/main/assets/words/` do Ngó Sen tự lập từ [Moby Words](https://en.wikipedia.org/wiki/Moby_Project) của Grady Ward (phạm vi công cộng) và số lần gặp trong Wikipedia, Wikiquote, Wikivoyage, Wikibooks tiếng Anh (CC BY-SA 4.0). Giấy phép nằm trong các tệp `.license` đi kèm. Script `tools/word-lists.sh` lấy `english-common.txt` và `keep-words.txt` từ phiên bản lõi được ghim trong `core-jni/Cargo.toml`; `tools/english-words.py` tạo danh sách từ gợi ý `english-offers.txt`.
 - APK chứa bảng từ dùng để đoán dấu (`diacritics.timsen`, CC BY-SA 4.0 và ODC-By 1.0) và danh sách tên riêng (`diacritics.names`, CC0 1.0). Khi build, tác vụ `coreData` sao chép các tệp này cùng giấy phép từ mã nguồn lõi mà Cargo tải về theo commit đã ghim.
 - Dữ liệu emoji và tên tiếng Việt của chúng lấy từ Unicode và CLDR, giấy phép Unicode 3.0.
 - Ba tiếng phím Đầm, Đanh và Đệm do Ngó Sen tự tạo bằng `tools/made-key-sounds.py`.
