@@ -415,6 +415,37 @@ fn a_phrase_from_an_old_list_is_refused() {
     let mut field = String::new();
     type_keys(&mut w, &mut field, "cong");
     assert_eq!(w.suggestions()[2], "công ty");
-    type_keys(&mut w, &mut field, "x");
+    type_keys(&mut w, &mut field, "o");
+    assert_eq!(field, "công");
     assert!(!w.pick(2));
+}
+
+#[test]
+fn asking_for_phrases_leaves_a_key_moved_across_a_space_to_backspace() {
+    for keys in ["truowc s", "cais nafyl", "nguoif wddi ", "caf fee "] {
+        let typed = |phrases: bool| {
+            let mut w = suggesting();
+            w.set_changing(true);
+            w.set_moving_slipped_keys(true);
+            w.set_moving_keys_at_once(true);
+            w.set_offering_phrases(phrases);
+            w.new_field();
+            let mut field = String::new();
+            for key in keys.chars() {
+                type_keys(&mut w, &mut field, &key.to_string());
+                w.suggestions();
+            }
+            (field, w.undo_space_slip())
+        };
+        assert_eq!(typed(true), typed(false), "{keys}");
+    }
+    let mut w = suggesting();
+    w.set_changing(true);
+    w.set_moving_slipped_keys(true);
+    w.set_moving_keys_at_once(true);
+    w.set_offering_phrases(true);
+    w.new_field();
+    type_keys(&mut w, &mut String::new(), "truowc s");
+    w.suggestions();
+    assert!(w.undo_space_slip().is_some());
 }
