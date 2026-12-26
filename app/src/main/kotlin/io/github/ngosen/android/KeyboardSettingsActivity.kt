@@ -9,6 +9,8 @@ import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.View
+import android.widget.LinearLayout
+import android.widget.RadioButton
 import android.widget.SeekBar
 import android.widget.TextView
 import io.github.ngosen.keyboard.HoldTime
@@ -180,22 +182,11 @@ internal class KeyboardSettingsActivity : SettingsPage() {
             sample.removeCallbacksAndMessages(SAMPLE)
             playSample()
         }
-        radioRows(
-            mapOf(
-                SoundSet.PHONE to (R.id.row_sound_phone to R.id.radio_sound_phone),
-                SoundSet.FULL to (R.id.row_sound_full to R.id.radio_sound_full),
-                SoundSet.CRISP to (R.id.row_sound_crisp to R.id.radio_sound_crisp),
-                SoundSet.SOFT to (R.id.row_sound_soft to R.id.radio_sound_soft),
-                SoundSet.CREAM to (R.id.row_sound_cream to R.id.radio_sound_cream),
-                SoundSet.HOLY_PANDA to (R.id.row_sound_holy_panda to R.id.radio_sound_holy_panda),
-                SoundSet.ALPACA to (R.id.row_sound_alpaca to R.id.radio_sound_alpaca),
-                SoundSet.TOPRE to (R.id.row_sound_topre to R.id.radio_sound_topre),
-            ),
-            prefs.keySound,
-        ) {
+        soundTiles {
             prefs.keySound = it
             showSounds()
             hear()
+            applyToKeyboard()
         }
         bindSwitch(R.id.row_sounds_when_silent, R.id.switch_sounds_when_silent, prefs.keySoundsWhenSilent) {
             prefs.keySoundsWhenSilent = it
@@ -244,6 +235,39 @@ internal class KeyboardSettingsActivity : SettingsPage() {
         }.also { it() }
     }
 
+    /** A tile for each sound with the shape of its knock; [choose] is told of a tap on the chosen one too. */
+    private fun soundTiles(choose: (SoundSet) -> Unit) {
+        val into = findViewById<LinearLayout>(R.id.sound_tiles)
+        val tiles = SoundSet.entries.associateWith { set ->
+            (layoutInflater.inflate(R.layout.tile_sound, into, false) as RadioButton).apply {
+                val (name, shape) = look(set)
+                setText(name)
+                if (set == SoundSet.PHONE) contentDescription = getString(R.string.sound_phone)
+                setCompoundDrawablesRelativeWithIntrinsicBounds(0, shape, 0, 0)
+                isChecked = set == prefs.keySound
+            }
+        }
+        for ((set, tile) in tiles) {
+            tile.setOnClickListener {
+                for ((other, t) in tiles) t.isChecked = other == set
+                choose(set)
+            }
+        }
+        val width = resources.configuration.screenWidthDp - 2 * (CARD_MARGIN_DP + TILES_PAD_DP)
+        layTiles(this, into, tiles.values.toList(), width, listOf(tiles.size, 4, 3, 2))
+    }
+
+    private fun look(set: SoundSet): Pair<Int, Int> = when (set) {
+        SoundSet.PHONE -> R.string.sound_phone_short to R.drawable.ic_sound_phone
+        SoundSet.FULL -> R.string.sound_full to R.drawable.ic_sound_dam
+        SoundSet.CRISP -> R.string.sound_crisp to R.drawable.ic_sound_danh
+        SoundSet.SOFT -> R.string.sound_soft to R.drawable.ic_sound_dem
+        SoundSet.CREAM -> R.string.sound_cream to R.drawable.ic_sound_cream
+        SoundSet.HOLY_PANDA -> R.string.sound_holy_panda to R.drawable.ic_sound_holypanda
+        SoundSet.ALPACA -> R.string.sound_alpaca to R.drawable.ic_sound_alpaca
+        SoundSet.TOPRE -> R.string.sound_topre to R.drawable.ic_sound_topre
+    }
+
     private fun quiet() {
         sample.removeCallbacksAndMessages(SAMPLE)
         sounds.close()
@@ -260,6 +284,9 @@ internal class KeyboardSettingsActivity : SettingsPage() {
     }
 
     private companion object {
+        // As in the layout: the card from the edge of the page, the tiles from the card's.
+        const val CARD_MARGIN_DP = 16
+        const val TILES_PAD_DP = 12
         val SAMPLE = Any()
         const val VOLUME_STEP = 5
         const val SAMPLE_DELAY_MS = 250L
