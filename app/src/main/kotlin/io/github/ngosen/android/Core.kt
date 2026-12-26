@@ -73,6 +73,7 @@ internal object Core {
     @JvmStatic external fun setShorthandExpands(shorthand: Long, key: String, expand: Boolean): Boolean
     @JvmStatic external fun setMacros(handle: Long, pairs: String)
     @JvmStatic external fun setSuggesting(handle: Long, on: Boolean)
+    @JvmStatic external fun setOfferingPhrases(handle: Long, on: Boolean)
     @JvmStatic external fun setCountingPlainWords(handle: Long, on: Boolean)
     @JvmStatic external fun messageSent(handle: Long)
     @JvmStatic external fun suggestions(handle: Long): String
@@ -305,6 +306,9 @@ internal class CoreWord(method: Int) : WordEngine, AutoCloseable {
 
     /** The suggestion box for this field and the fields after it, until changed. */
     fun setSuggesting(on: Boolean) = Core.setSuggesting(handle, on)
+
+    /** Whether a phrase of two words may take the third place among the suggestions. */
+    fun setOfferingPhrases(on: Boolean) = Core.setOfferingPhrases(handle, on)
 
     /** Whether words typed plain, as `phuongnam`, count toward joining the swipe words here. */
     fun setCountingPlainWords(on: Boolean) = Core.setCountingPlainWords(handle, on)

@@ -352,3 +352,69 @@ fn a_word_kept_as_english_offers_its_syllable_to_tap() {
         assert_eq!(w.take_commit(), format!("{syllable} "));
     }
 }
+
+#[test]
+fn a_phrase_takes_the_third_place_once_its_first_word_is_typed() {
+    let mut plain = suggesting();
+    let mut w = suggesting();
+    w.set_offering_phrases(true);
+    // Kept in the fields after the first too.
+    for _ in 0..2 {
+        let (mut field, mut other) = (String::new(), String::new());
+        type_keys(&mut w, &mut field, "con");
+        type_keys(&mut plain, &mut other, "con");
+        assert!(!w.suggestions().iter().any(|s| s == "công ty"));
+        type_keys(&mut w, &mut field, "g");
+        type_keys(&mut plain, &mut other, "g");
+        let (with, without) = (w.suggestions(), plain.suggestions());
+        assert_eq!(with[2], "công ty", "{with:?}");
+        let words: Vec<_> = with.iter().filter(|s| *s != "công ty").collect();
+        assert_eq!(words, without.iter().collect::<Vec<_>>());
+        w.new_field();
+        plain.new_field();
+    }
+}
+
+#[test]
+fn a_picked_phrase_is_written_whole_and_backspace_takes_it_back() {
+    let mut w = suggesting();
+    w.set_offering_phrases(true);
+    let mut field = String::new();
+    type_keys(&mut w, &mut field, "cong");
+    let words = w.suggestions();
+    let i = words.iter().position(|s| s == "công ty").unwrap();
+    assert!(w.pick(i));
+    assert_eq!(w.take_commit(), "công ty ");
+    assert_eq!(w.take_back_pick().as_deref(), Some("công ty "));
+    assert_eq!(w.preedit(), "cong");
+}
+
+#[test]
+fn every_offer_beside_a_phrase_picks_itself() {
+    let count = {
+        let mut w = suggesting();
+        w.set_offering_phrases(true);
+        type_keys(&mut w, &mut String::new(), "cong");
+        w.suggestions().len()
+    };
+    assert!(count >= 3);
+    for i in 0..count {
+        let mut w = suggesting();
+        w.set_offering_phrases(true);
+        type_keys(&mut w, &mut String::new(), "cong");
+        let word = w.suggestions()[i].clone();
+        assert!(w.pick(i));
+        assert_eq!(w.take_commit(), format!("{word} "));
+    }
+}
+
+#[test]
+fn a_phrase_from_an_old_list_is_refused() {
+    let mut w = suggesting();
+    w.set_offering_phrases(true);
+    let mut field = String::new();
+    type_keys(&mut w, &mut field, "cong");
+    assert_eq!(w.suggestions()[2], "công ty");
+    type_keys(&mut w, &mut field, "x");
+    assert!(!w.pick(2));
+}

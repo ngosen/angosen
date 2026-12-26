@@ -401,6 +401,8 @@
     <string name="double_space_summary">Chỉ sau một chữ. Không áp dụng ở ô mật khẩu, địa chỉ web và email.</string>
     <string name="suggest_words">Gợi ý chữ</string>
     <string name="suggest_words_summary">Tắt thì thanh giữ các nút công cụ; thêm dấu và sửa chữ vẫn chạy, chữ vừa bị sửa vẫn lấy lại được.</string>
+    <string name="suggest_phrases">Gợi ý cụm hai từ</string>
+    <string name="suggest_phrases_summary">Gõ xong chữ cái của từ đầu thì mời luôn từ hay đi sau: gõ cong, chạm công ty.</string>
     <string name="emoji_suggest">Gợi ý emoji</string>
     <string name="emoji_suggest_summary">Emoji khớp với chữ hiện cạnh nút mặt cười. Chạm khi đang gõ thì thay chữ, chạm sau dấu cách thì thêm vào sau.</string>
     <string name="emoji_offer_swap">Thay chữ bằng emoji %1$s</string>

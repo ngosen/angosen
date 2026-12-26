@@ -13,7 +13,13 @@ internal class FixSettingsActivity : SettingsPage() {
         page(R.layout.activity_fix_settings)
         markHeadings(R.id.bar_heading, R.id.fix_heading, R.id.kept_heading, R.id.caps_heading)
 
-        bindSwitch(R.id.row_suggest_words, R.id.switch_suggest_words, prefs.suggestWords) { prefs.suggestWords = it }
+        val phrases = findViewById<View>(R.id.row_suggest_phrases)
+        fun showPhrases(on: Boolean) {
+            phrases.visibility = if (on) View.VISIBLE else View.GONE
+        }
+        showPhrases(prefs.suggestWords)
+        bindSwitch(R.id.row_suggest_words, R.id.switch_suggest_words, prefs.suggestWords) { prefs.suggestWords = it; showPhrases(it) }
+        bindSwitch(R.id.row_suggest_phrases, R.id.switch_suggest_phrases, prefs.suggestPhrases) { prefs.suggestPhrases = it }
         bindSwitch(R.id.row_emoji_suggest, R.id.switch_emoji_suggest, prefs.emojiSuggest) { prefs.emojiSuggest = it }
 
         bindSwitch(R.id.row_marks, R.id.switch_marks, prefs.addsMarks) { prefs.addsMarks = it }
