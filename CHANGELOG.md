@@ -6,9 +6,9 @@
   instead of SCOWL and FineWeb. English mode offers slightly different words.
 - `didn't`, `isn't`, `there's` and `off` stay as typed in Vietnamese mode.
 - In Telex, `is`, `of` and 14 other English words that share keys with a Vietnamese word give the Vietnamese one
-  first, `í` and `ò`, except after an English word (`he is`); the other one is in the strip. "Ưu tiên từ tiếng Anh
-  trùng phím" among the fixing settings brings the English word back first; off by default, for those who update too.
-  `now` gives `nơ` whatever the setting says.
+  first, `í` and `ò`, except after an English word or a name (`he is`, `Windows is`); the other one is in the strip.
+  "Ưu tiên từ tiếng Anh trùng phím" among the fixing settings brings the English word back first; off by default,
+  for those who update too. `now` gives `nơ` whatever the setting says.
 - The key sounds are chosen from tiles, four in a row, instead of a list of eight lines.
 - "Chữ V Ngó Sen" among the appearance settings: turned off, the V key shows a plain letter.
 - Text copied while Android had stopped the keyboard to save memory is offered for pasting and kept as well.
