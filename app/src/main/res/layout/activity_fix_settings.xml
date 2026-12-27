@@ -171,6 +171,31 @@
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/row_prefers_english"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/prefers_english" />
+
+                        <TextView
+                            style="@style/Settings.RowSummary"
+                            android:text="@string/prefers_english_summary" />
+
+                        <TextView
+                            style="@style/Settings.Example"
+                            android:text="@string/prefers_english_example" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/switch_prefers_english"
+                        style="@style/Settings.RowControl"
+                        android:layout_marginStart="16dp" />
+                </LinearLayout>
+
+                <LinearLayout
                     android:id="@+id/row_fix"
                     style="@style/Settings.CardRow">
 

@@ -843,6 +843,20 @@ pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_setMethod(
     unsafe { word(h) }.set_method(Method::from_id(method));
 }
 
+/// See `Word::set_prefers_english`.
+///
+/// # Safety
+/// See [`word`].
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_setPrefersEnglish(
+    _env: *mut JNIEnv,
+    _c: jclass,
+    h: jlong,
+    on: jboolean,
+) {
+    unsafe { word(h) }.set_prefers_english(on);
+}
+
 /// # Safety
 /// See [`word`].
 #[unsafe(no_mangle)]

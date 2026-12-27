@@ -341,15 +341,21 @@ fn honor_is_typed_in_telex() {
 }
 
 #[test]
-fn a_word_kept_as_english_offers_its_syllable_to_tap() {
-    for (keys, syllable) in [("is", "í"), ("now", "nơ")] {
+fn keys_of_an_english_word_and_a_syllable_offer_the_other_one() {
+    for (prefers_english, keys, shown, other) in [
+        (false, "is", "í", "is"),
+        (true, "is", "is", "í"),
+        (false, "now", "nơ", "now"),
+        (true, "right now", "right now", "nơ"),
+    ] {
         let mut w = suggesting();
+        w.set_prefers_english(prefers_english);
         let mut field = String::new();
         type_keys(&mut w, &mut field, keys);
-        assert_eq!(field, keys);
-        assert_eq!(w.suggestions().first().map(String::as_str), Some(syllable));
+        assert_eq!(field, shown, "{keys}");
+        assert_eq!(w.suggestions().first().map(String::as_str), Some(other), "{keys}");
         assert!(w.pick(0));
-        assert_eq!(w.take_commit(), format!("{syllable} "));
+        assert_eq!(w.take_commit(), format!("{other} "));
     }
 }
 
@@ -460,4 +466,14 @@ fn a_word_said_twice_is_no_phrase_to_offer() {
         let twice = |s: &String| s.to_lowercase().split_once(' ').is_some_and(|(a, b)| a == b);
         assert!(!words.iter().any(twice), "{words:?}");
     }
+}
+
+#[test]
+fn preferring_english_stays_across_fields() {
+    let mut w = suggesting();
+    w.set_prefers_english(true);
+    w.new_field();
+    let mut field = String::new();
+    type_keys(&mut w, &mut field, "is ");
+    assert_eq!(field, "is ");
 }

@@ -50,6 +50,7 @@ internal object Core {
     @JvmStatic external fun setLists(handle: Long, lists: Long)
     @JvmStatic external fun destroy(handle: Long)
     @JvmStatic external fun setMethod(handle: Long, method: Int)
+    @JvmStatic external fun setPrefersEnglish(handle: Long, on: Boolean)
     @JvmStatic external fun newField(handle: Long)
     @JvmStatic external fun key(handle: Long, codePoint: Int): Boolean
     @JvmStatic external fun backspace(handle: Long): Boolean
@@ -291,6 +292,9 @@ internal class CoreWord(method: Int) : WordEngine, AutoCloseable {
     private var handle = Core.create(method)
 
     fun setMethod(method: Int) = Core.setMethod(handle, method)
+
+    /** Keys such as `is` give the English word before í; a change starts the engine anew. */
+    fun setPrefersEnglish(on: Boolean) = Core.setPrefersEnglish(handle, on)
 
     /** The engine keeps its own copy, so [lists] may be closed afterwards. */
     fun setLists(lists: CoreLists) = Core.setLists(handle, lists.handle)

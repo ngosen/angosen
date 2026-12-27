@@ -5,6 +5,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import io.github.ngosen.keyboard.Fixing
+import io.github.ngosen.keyboard.Method
 
 /** What the keyboard suggests, what it changes by itself and how far, and when a word given back stays. */
 internal class FixSettingsActivity : SettingsPage() {
@@ -24,6 +25,7 @@ internal class FixSettingsActivity : SettingsPage() {
 
         bindSwitch(R.id.row_marks, R.id.switch_marks, prefs.addsMarks) { prefs.addsMarks = it }
         bindSwitch(R.id.row_misspellings, R.id.switch_misspellings, prefs.fixMisspellings) { prefs.fixMisspellings = it }
+        bindSwitch(R.id.row_prefers_english, R.id.switch_prefers_english, prefs.prefersEnglish) { prefs.prefersEnglish = it }
         // The levels only mean something while fixing is on.
         val level = findViewById<View>(R.id.fix_level)
         fun showLevels(on: Boolean) {
@@ -65,6 +67,8 @@ internal class FixSettingsActivity : SettingsPage() {
 
     override fun onResume() {
         super.onResume()
+        // VNI types marks with digits, so no English word shares its keys.
+        setRowEnabled(findViewById(R.id.row_prefers_english), prefs.method != Method.VNI)
         // Counting needs learning, which has its own page and may have changed there.
         val learning = prefs.learnWords
         val kept = findViewById<ViewGroup>(R.id.group_kept)

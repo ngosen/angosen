@@ -196,6 +196,11 @@ internal class Prefs(private val context: Context) {
         get() = prefs.getBoolean(FIX_MISSPELLINGS, TypingSetup.FIX_MISSPELLINGS)
         set(value) = prefs.edit().putBoolean(FIX_MISSPELLINGS, value).apply()
 
+    /** Keys that spell an English word and a syllable (`is` and í) give the English word first; off until asked for. */
+    var prefersEnglish: Boolean
+        get() = prefs.getBoolean(PREFERS_ENGLISH, false)
+        set(value) = prefs.edit().putBoolean(PREFERS_ENGLISH, value).apply()
+
     var fixing: Fixing
         get() = Fixing.fromId(prefs.getString(FIXING, null))
         set(value) = prefs.edit().putString(FIXING, value.id).apply()
@@ -441,15 +446,10 @@ internal class Prefs(private val context: Context) {
         get() = LabelSize.clamp(prefs.getInt(LABEL_PERCENT, LabelSize.DEFAULT_PERCENT))
         set(value) = prefs.edit().putInt(LABEL_PERCENT, LabelSize.clamp(value)).apply()
 
-    /** A finger drawn over the letters writes a word; off until the user turns it on. */
+    /** A finger drawn over the letters writes a word, off at first; the floating board always takes it. */
     var swipeTyping: Boolean
         get() = prefs.getBoolean(SWIPE_TYPING, false)
         set(value) = prefs.edit().putBoolean(SWIPE_TYPING, value).apply()
-
-    /** The same over the floating board, whose keys are small and one thumb's: on from the start. */
-    var swipeFloating: Boolean
-        get() = prefs.getBoolean(SWIPE_FLOATING, true)
-        set(value) = prefs.edit().putBoolean(SWIPE_FLOATING, value).apply()
 
     /** Two fingers pinch the keyboard into a floating board, and spread it back or into halves. */
     var pinches: Boolean
@@ -486,6 +486,7 @@ internal class Prefs(private val context: Context) {
         FIX_TYPOS to fixTypos,
         FIXING to fixing.id,
         FIX_MISSPELLINGS to fixMisspellings,
+        PREFERS_ENGLISH to prefersEnglish,
         CHAT_SHORTHAND to chatShorthand,
         KEPT_AFTER to keptAfter,
         SUGGEST_WORDS to suggestWords,
@@ -493,7 +494,6 @@ internal class Prefs(private val context: Context) {
         EMOJI_SUGGEST to emojiSuggest,
         LEARN_WORDS to learnWords,
         SWIPE_TYPING to swipeTyping,
-        SWIPE_FLOATING to swipeFloating,
         PINCHES to pinches,
         AUTO_CAPS to autoCaps,
         DOUBLE_SPACE to doubleSpacePeriod,
@@ -570,7 +570,6 @@ internal class Prefs(private val context: Context) {
         const val SWIPE_SAVING = "swipe_saving"
         const val PREVIEW_SHOWN = "preview_shown"
         const val SWIPE_TYPING = "swipe_typing"
-        const val SWIPE_FLOATING = "swipe_floating"
         const val PINCHES = "pinches"
         const val SWIPE_SENTENCE = "swipe_sentence"
         const val LABEL_PERCENT = "label_percent"
@@ -618,6 +617,7 @@ internal class Prefs(private val context: Context) {
         const val FIX_TYPOS = "fix_typos"
         const val FIXING = "fixing"
         const val FIX_MISSPELLINGS = "fix_misspellings"
+        const val PREFERS_ENGLISH = "prefers_english"
         const val CHAT_SHORTHAND = "chat_shorthand"
         const val KEY_HEIGHT = "key_height"
         const val KEY_HEIGHT_LANDSCAPE = "key_height_landscape"
@@ -643,6 +643,7 @@ internal class Prefs(private val context: Context) {
             SettingKey(FIX_TYPOS, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(FIXING, Kind.TEXT, Goes.ANYWHERE),
             SettingKey(FIX_MISSPELLINGS, Kind.FLAG, Goes.ANYWHERE),
+            SettingKey(PREFERS_ENGLISH, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(CHAT_SHORTHAND, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(KEPT_AFTER, Kind.NUMBER, Goes.ANYWHERE),
             SettingKey(SUGGEST_WORDS, Kind.FLAG, Goes.ANYWHERE),
@@ -650,7 +651,6 @@ internal class Prefs(private val context: Context) {
             SettingKey(EMOJI_SUGGEST, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(LEARN_WORDS, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(SWIPE_TYPING, Kind.FLAG, Goes.ANYWHERE),
-            SettingKey(SWIPE_FLOATING, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(PINCHES, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(AUTO_CAPS, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(DOUBLE_SPACE, Kind.FLAG, Goes.ANYWHERE),
