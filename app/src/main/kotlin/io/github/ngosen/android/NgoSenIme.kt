@@ -22,6 +22,7 @@ import android.text.style.CharacterStyle
 import android.text.style.ParagraphStyle
 import android.view.KeyCharacterMap
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
@@ -167,6 +168,20 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
             if (offset < 0 || minOf(a, b) < 0) null else offset + minOf(a, b) to offset + maxOf(a, b)
     }
 
+    /**
+     * Many apps draw their own text field and say nothing of a tap in it, so the touch itself is
+     * heard. Android tells only that there was one, not where.
+     */
+    @SuppressLint("ClickableViewAccessibility") // Nothing here is clicked.
+    private fun hearTouchesOutside() {
+        val w = window.window ?: return
+        w.addFlags(WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH)
+        w.decorView.setOnTouchListener { _, event ->
+            if (event.actionMasked == MotionEvent.ACTION_OUTSIDE) frame?.touchedOutside()
+            false
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         // Held sideways the window stopped short of a camera cutout on the side, where the app
@@ -180,6 +195,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
                 }
             }
         }
+        hearTouchesOutside()
         prefs = Prefs(this)
         sounds = KeySounds(this)
         // Read ahead, so the first keyboard opens on it.
@@ -1427,12 +1443,6 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         }
     }
 
-    // Deprecated with nothing in its place: the only word of a tap that leaves the caret where it was.
-    @Deprecated("Deprecated in Java")
-    override fun onViewClicked(focusChanged: Boolean) {
-        frame?.fieldTapped()
-    }
-
     override fun onUpdateSelection(
         oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int,
         candidatesStart: Int, candidatesEnd: Int,
@@ -1453,8 +1463,6 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         // a report may be late, or one of our own that the editor handled (Backspace).
         followFill(newSelStart, newSelEnd)
         composer.selectionChanged(newSelStart, newSelEnd)
-        // A web page reports a tap only this way.
-        if (newSelStart == newSelEnd && (newSelStart != oldSelStart || newSelEnd != oldSelEnd) && !composer.ownReport) frame?.caretWent()
         selStart = minOf(newSelStart, newSelEnd)
         // The keyboard never selects text: a selection is the user about to replace what was typed.
         if (newSelStart != newSelEnd) learner.corrected()
