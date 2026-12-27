@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.4 - 2026-12-27
 
 - The English word lists are our own now, built from Moby Words and the English Wikipedia and its sister projects
   instead of SCOWL and FineWeb. English mode offers slightly different words.
