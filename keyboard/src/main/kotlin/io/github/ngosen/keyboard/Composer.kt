@@ -2027,9 +2027,8 @@ class Composer(
         val caret: Boolean get() = !selected && start == end
     }
 
-    /** The editor's last report was the place our newest edit left the caret. */
-    var ownReport = false
-        private set
+    // The editor's last report was the place our newest edit left the caret.
+    private var ownReport = false
 
     /**
      * The character before the caret, known without asking the editor: the end of the word being

@@ -1058,21 +1058,9 @@ class InputFrame(
         showSuggestions(shownSuggestions)
     }
 
-    /** The user went back to the text: the grid of tools makes room for the keys. The editing panel stays, to work on the text. */
-    fun fieldTapped() {
+    /** The user went back to the app: the grid of tools makes room for the keys. The editing panel stays, to work on the text. */
+    fun touchedOutside() {
         if (toolsPanel.visibility == VISIBLE && drag == null) closeTools()
-    }
-
-    /** The caret moved, by none of our edits: a tap in the text, unless undoing from the grid moved it. */
-    fun caretWent() {
-        if (SystemClock.uptimeMillis() - undoneAt > UNDO_MOVES_MS) fieldTapped()
-    }
-
-    private var undoneAt = -UNDO_MOVES_MS
-
-    private fun undo(redo: Boolean) {
-        undoneAt = SystemClock.uptimeMillis()
-        actions.onUndo(redo)
     }
 
     // The bar's tools as the open grid was last laid out for.
@@ -1111,8 +1099,8 @@ class InputFrame(
                 Tool.CLIPS -> openClips()
                 Tool.VOICE -> actions.onVoice()
                 Tool.EDIT -> openEdit()
-                Tool.UNDO -> undo(redo = false)
-                Tool.REDO -> undo(redo = true)
+                Tool.UNDO -> actions.onUndo(redo = false)
+                Tool.REDO -> actions.onUndo(redo = true)
                 Tool.ONE_HAND -> actions.onOneHandToggle()
                 Tool.FLOAT -> actions.onFloatToggle()
                 Tool.SPLIT -> actions.onSplitToggle()
@@ -1896,8 +1884,8 @@ class InputFrame(
             Tool.CLIPS to clipButton,
             Tool.VOICE to iconButton(R.drawable.ic_mic, R.string.bar_voice) { actions.onVoice() },
             Tool.EDIT to editButton,
-            Tool.UNDO to iconButton(R.drawable.ic_tool_undo, R.string.tool_undo) { undo(redo = false) },
-            Tool.REDO to iconButton(R.drawable.ic_tool_redo, R.string.tool_redo) { undo(redo = true) },
+            Tool.UNDO to iconButton(R.drawable.ic_tool_undo, R.string.tool_undo) { actions.onUndo(redo = false) },
+            Tool.REDO to iconButton(R.drawable.ic_tool_redo, R.string.tool_redo) { actions.onUndo(redo = true) },
             Tool.ONE_HAND to oneHandButton,
             Tool.FLOAT to floatButton,
             Tool.SPLIT to splitButton,
@@ -2056,8 +2044,6 @@ class InputFrame(
     private companion object {
         val FEEL = listOf(Tool.SOUND, Tool.VIBRATION)
 
-        /** How long after a tap on undo the caret may still move for it. */
-        const val UNDO_MOVES_MS = 1000L
         const val BAR_DP = 44
         const val FLOAT_CORNER_DP = 16
         // Room for the three rows of alternates over a top-row key (AltGrid, 132 dp with the gap
