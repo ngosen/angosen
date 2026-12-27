@@ -454,9 +454,6 @@ class Composer(
     private var typedBack: String? = null
     private var typedBackFor = ""
 
-    /** What the pick wrote before [typedBackFor]: the words of a phrase but the last. */
-    private var typedBackAfter = ""
-
     /** Offered beside [typedBack]: the words offered with the pick but not picked. */
     private var typedBackOthers = emptyList<String>()
 
@@ -1743,10 +1740,9 @@ class Composer(
         engine.reopen(word)
         if (engine.preedit() == word) {
             shown = word
-            if (pickedFrom.isNotEmpty() && pickedFrom != pickWrote.dropLast(1)) {
+            if (pickedFrom.isNotEmpty() && pickedFrom != word) {
                 typedBack = pickedFrom
                 typedBackFor = word
-                typedBackAfter = pickWrote.dropLast(1 + word.length)
                 typedBackOthers = pickedOver
             }
         } else {
@@ -1761,7 +1757,7 @@ class Composer(
      * in its place, open to type on, as it was before the pick.
      */
     private fun putTypedBack(typed: String): Boolean {
-        val word = typedBackAfter + shown
+        val word = shown
         if (!caretAfter(word)) return false
         typedBack = null
         last = null
