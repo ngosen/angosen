@@ -654,6 +654,18 @@ pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_setSuggesting(
     unsafe { word(h) }.set_suggesting(on);
 }
 
+/// # Safety
+/// See [`word`].
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_setOfferingPhrases(
+    _env: *mut JNIEnv,
+    _c: jclass,
+    h: jlong,
+    on: jboolean,
+) {
+    unsafe { word(h) }.set_offering_phrases(on);
+}
+
 /// The user's own shortcuts, one `key<TAB>text` a line; empty stops them. See
 /// `Word::set_macros`.
 ///

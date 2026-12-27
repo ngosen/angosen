@@ -70,6 +70,27 @@
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/row_suggest_phrases"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/suggest_phrases" />
+
+                        <TextView
+                            style="@style/Settings.RowSummary"
+                            android:text="@string/suggest_phrases_summary" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/switch_suggest_phrases"
+                        style="@style/Settings.RowControl"
+                        android:layout_marginStart="16dp" />
+                </LinearLayout>
+
+                <LinearLayout
                     android:id="@+id/row_emoji_suggest"
                     style="@style/Settings.CardRow">
 
