@@ -1415,7 +1415,6 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
             changes = changes,
             suggesting = suggesting,
             offersWords = prefs.suggestWords,
-            offersPhrases = prefs.suggestPhrases,
             doubleSpacePeriod = prefs.doubleSpacePeriod && !FieldKind.search(info.imeOptions),
             shorthand = if (prefs.chatShorthand && changes) CoreShorthand.handle(filesDir) else 0L,
             macros = if (prefs.chatShorthand && changes) Shortcuts.pairs(filesDir) else "",
