@@ -1316,7 +1316,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         // puts back the page it started on, which must not replace this field's.
         frame?.closeEmoji()
         val kb = keyboard ?: return
-        startField(info, minOf(info.initialSelStart, info.initialSelEnd))
+        startField(info, minOf(info.initialSelStart, info.initialSelEnd), restarting)
         // An app that restarts input as the text changes reports the caret only here.
         if (restarting) followFill(info.initialSelStart, info.initialSelEnd)
         showFeel(info)
@@ -1413,6 +1413,9 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
     // physical keyboard typing with no keys shown; null once it was left.
     private var startedFor: EditorInfo? = null
     private var fieldSuggests = false
+
+    // The app and field typed in last.
+    private var lastPlace: Pair<String?, Int>? = null
     private var fieldLearns = false
 
     /** What a key does when touched in the field of [info], as the settings have it now. */
@@ -1435,8 +1438,12 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
      * Sets the composer and engine up for the field [info], with the caret at [caret]: what
      * typing needs whether the keys are on screen or a physical keyboard types.
      */
-    private fun startField(info: EditorInfo, caret: Int) {
+    private fun startField(info: EditorInfo, caret: Int, restarting: Boolean = false) {
         startedFor = info
+        // Some search fields finish and start again as their results change.
+        val place = info.packageName to info.fieldId
+        val sameField = restarting || info.fieldId > 0 && place == lastPlace
+        lastPlace = place
         // Settings are read each time a field opens, so changes apply without a restart.
         applyMethod()
         if (learned.store == null && !learned.opening) loadStore()
@@ -1457,7 +1464,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         composer.plainChosen = fieldVietnamese && prefs.english
         if (composer.plainChosen) loadEnglish()
         // A selection may run backwards; a key replaces it from its first end.
-        composer.start(caret, fieldVietnamese && !prefs.english)
+        composer.start(caret, fieldVietnamese && !prefs.english, sameField)
         composer.sendsMessages = !FieldKind.search(info.imeOptions)
         // After start, which ends the last field's sentence under that field's setting. Only where
         // keys reach the engine: off forgets the words seen once, and every switch of apps passes

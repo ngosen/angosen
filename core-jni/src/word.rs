@@ -615,6 +615,11 @@ impl Word {
         }
     }
 
+    /// The keys of the word being typed, to type it again where the field started over.
+    pub fn typed_keys(&self) -> String {
+        self.typing.raw_text()
+    }
+
     /// For the key labels: a line for each key that goes on with the word, `key<TAB>sound`, an
     /// empty line, then one for each that ends it, `key<TAB>word`. None in another method and in
     /// a word typed in Telex.
@@ -1175,6 +1180,26 @@ mod tests {
         assert_eq!(bian_typed(2, "ks,"), "khách,");
         assert_eq!(bian_typed(3, "klw"), "khống ");
         assert_eq!(bian_typed(2, "klw"), "klw");
+    }
+
+    #[test]
+    fn bian_goes_on_from_its_keys() {
+        for telex in [false, true] {
+            let mut w = Word::new(Method::BiAn, lists());
+            let mut again = Word::new(Method::BiAn, lists());
+            if telex {
+                w.type_telex_word();
+                again.type_telex_word();
+            }
+            for c in if telex { "Kroo" } else { "Vvt" }.chars() {
+                w.key(c);
+            }
+            for c in w.typed_keys().chars() {
+                again.key(c);
+            }
+            assert_eq!(again.preedit(), w.preedit());
+            assert_eq!(again.preedit(), if telex { "Krô" } else { "Viêt" });
+        }
     }
 
     #[test]

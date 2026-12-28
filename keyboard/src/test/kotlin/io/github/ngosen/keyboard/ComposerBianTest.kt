@@ -36,6 +36,7 @@ private class BianEngine : WordEngine {
     private var open: Pair<String, String>? = null
 
     override fun newField() = reset()
+    override fun typedKeys() = keys
     override fun keyLabels() = KeyLabels(mapOf('g' to "ng", 'c' to "c"), emptyMap())
     override fun reset() {
         keys = ""
@@ -131,6 +132,50 @@ class ComposerBianTest {
     fun aToneKeyWritesTheSpaceToo() {
         type("vvtjnam ")
         assertEquals("việt nam ", field.text)
+    }
+
+    @Test
+    fun aFieldThatStartsOverAfterEachKeyKeepsTheWord() {
+        for (key in "vvtj") {
+            type(key.toString())
+            composer.start(field.text.length, vietnamese = true, sameField = true)
+        }
+        assertEquals("việt ", field.text)
+        type(" ")
+        assertEquals("việt ", field.text)
+        type("nam ")
+        assertEquals("việt nam ", field.text)
+    }
+
+    @Test
+    fun aCommaTakesThatSpaceInAFieldThatStartedOver() {
+        type("vvtj")
+        composer.start(field.text.length, vietnamese = true, sameField = true)
+        type(",")
+        assertEquals("việt,", field.text)
+    }
+
+    @Test
+    fun aFieldThatSetsItsTextAgainKeepsTheWord() {
+        for (key in "vvtj") {
+            type(key.toString())
+            composer.selectionChanged(0, 0)
+            composer.selectionChanged(field.text.length, field.text.length)
+        }
+        assertEquals("việt ", field.text)
+    }
+
+    @Test
+    fun anotherFieldOrOtherTextStartsAWord() {
+        type("vv")
+        composer.start(field.text.length, vietnamese = true)
+        type("t")
+        assertEquals("viat", field.text)
+        type(" vv")
+        field.text = "xong"
+        composer.start(4, vietnamese = true, sameField = true)
+        type("t")
+        assertEquals("xongt", field.text)
     }
 
     @Test

@@ -888,6 +888,19 @@ pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_typeTelexWord(
     unsafe { word(h) }.type_telex_word();
 }
 
+/// See `Word::typed_keys`.
+///
+/// # Safety
+/// As for `preedit`.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_typedKeys(
+    env: *mut JNIEnv,
+    _c: jclass,
+    h: jlong,
+) -> jstring {
+    unsafe { to_java(env, &word(h).typed_keys()) }
+}
+
 /// See `Word::key_labels`; null where the keys are plain letters.
 ///
 /// # Safety
