@@ -8,6 +8,7 @@
 
 [![PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial-1f6e5c)](LICENSE)
 ![Android](https://img.shields.io/badge/Android-8%2B-1f6e5c)
+[![Stars](https://img.shields.io/github/stars/ngosen/angosen?style=flat&label=stars&color=c9a96e)](#luot-sao)
 
 [Tính năng](#tinh-nang) · [Riêng tư](#rieng-tu) · [Tải và cài đặt](#tai-va-cai-dat) · [Tự build](#tu-build) · [Báo lỗi](#bao-loi)
 
@@ -48,6 +49,7 @@ Bản APK có trên GitHub. Ngó Sen chưa có trên Google Play.
 - [🗺️ Dự định](#du-dinh)
 - [🏛️ Nguồn gốc & ghi công](#nguon-goc)
 - [English](#english)
+- [⭐ Lượt sao](#luot-sao)
 
 <a id="tinh-nang"></a>
 
@@ -202,3 +204,14 @@ Ngó Sen is a Vietnamese keyboard for Android 8 and later.
 It shares its typing core with [Ngó Sen for Linux](https://github.com/ngosen/ngosen) and supports Telex, VNI, word suggestions, typo correction, custom themes and swipe typing.
 
 The project is under active development. Under the [PolyForm Noncommercial License 1.0.0](LICENSE) and [NOTICE.md](NOTICE.md), anyone can use the app for free, including at work, and can view, modify, and share the source for noncommercial purposes. Selling the app or its code, or including either in a commercial product or service, requires prior written permission from the copyright holder. The APK is available on [GitHub](https://github.com/ngosen/angosen/releases/latest). Ngó Sen is not yet on Google Play. Build instructions are available [above](#tu-build).
+
+<a id="luot-sao"></a>
+
+## ⭐ Lượt sao
+
+<a href="https://www.star-history.com/#ngosen/angosen&amp;Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=ngosen/angosen&amp;type=Date&amp;theme=dark">
+    <img alt="Biểu đồ lượt sao GitHub của Ngó Sen cho Android theo thời gian" src="https://api.star-history.com/svg?repos=ngosen/angosen&amp;type=Date" width="600">
+  </picture>
+</a>
