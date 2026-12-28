@@ -37,6 +37,9 @@ class Presses(
     /** Whether a held letter offers its digit or symbol, besides its marked forms. */
     var holdSymbols = true
 
+    /** Whether a held letter offers its marked forms: not in BiAn, whose keys are no letters of the word. */
+    var holdMarks = true
+
     /** What the presses do. Only the keyboard's own concerns, so a bench can ignore the screen. */
     interface Output {
         /** Text from a key, with the other letters its touch was [near]. */
@@ -330,7 +333,7 @@ class Presses(
         val k = altKey
         if (w != null && k != null && w.id == altPointer && k.key.text[0].isLetter()) {
             altBefore = out.letterBefore()
-            alts = Alternates.of(k.key, w.layout, shift.apply(k.key.text), altBefore, symbols = holdSymbols)
+            alts = Alternates.of(k.key, w.layout, shift.apply(k.key.text), altBefore, symbols = holdSymbols, marks = holdMarks)
         }
         out.alternatesOpened()
         out.feel(long = true)
@@ -720,7 +723,7 @@ class Presses(
         // Over open alternates the bubble is hidden; only their case changes.
         if (!altsShown) out.pressed(w.key, label)
         if (altPointer != w.id) return
-        alts = Alternates.of(w.key.key, w.layout, label, altBefore, symbols = holdSymbols)
+        alts = Alternates.of(w.key.key, w.layout, label, altBefore, symbols = holdSymbols, marks = holdMarks)
         if (altsShown) out.alternatesChanged()
     }
 
@@ -756,7 +759,7 @@ class Presses(
             KeyKind.CHAR -> {
                 val text = shift.apply(k.key.text)
                 out.pressed(k, text)
-                val offered = Alternates.of(k.key, layout, text, symbols = holdSymbols)
+                val offered = Alternates.of(k.key, layout, text, symbols = holdSymbols, marks = holdMarks)
                 if (offered.isNotEmpty() && Layouts.isPad(layout)) {
                     padKey = text
                     padNear = near
@@ -796,7 +799,7 @@ class Presses(
         val label = shift.apply(k.key.text)
         out.pressed(k, label)
         timers.cancel(showAlternates)
-        val offered = Alternates.of(k.key, layout, label, symbols = holdSymbols)
+        val offered = Alternates.of(k.key, layout, label, symbols = holdSymbols, marks = holdMarks)
         if (offered.isEmpty()) {
             if (altPointer == id) {
                 altKey = null

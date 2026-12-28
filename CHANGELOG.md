@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- BiAn, a third typing method beside Telex and VNI: one key each for the first consonant, the vowels and the last
+  consonant, then a tone key or Space (`vvtj` for `việt`). The keys show what they type at each step and the bar shows
+  the words the next key can end; tap one to type it.
+- BiAn has a settings page: three levels, from full codes to one key for a last consonant and its tone, `lý` or `lí`,
+  and the labels on the keys. "Một chữ Telex" in the tool grid types the next word in Telex.
+- BiAn has no swipe typing, next-word suggestions or typo fixing yet. Telex stays the default.
+- The tool that switches the typing method goes back to the one used before.
+
 ## 0.9.4 - 2026-12-27
 
 - The English word lists are our own now, built from Moby Words and the English Wikipedia and its sister projects

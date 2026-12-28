@@ -21,6 +21,7 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import io.github.ngosen.keyboard.Method
 import io.github.ngosen.keyboard.Toolbar
 import kotlin.math.roundToInt
 
@@ -38,11 +39,35 @@ internal val Toolbar.Tool.icon
         Toolbar.Tool.SPLIT -> R.drawable.ic_split
         Toolbar.Tool.APPEARANCE -> R.drawable.ic_nav_keyboard
         Toolbar.Tool.METHOD -> 0
+        Toolbar.Tool.TELEX_WORD -> R.drawable.ic_telex_word
         Toolbar.Tool.SOUND -> R.drawable.ic_sound
         Toolbar.Tool.VIBRATION -> R.drawable.ic_vibration
         Toolbar.Tool.SETTINGS -> R.drawable.ic_tune
         Toolbar.Tool.HIDE -> R.drawable.ic_hide
         Toolbar.Tool.EMOJI -> R.drawable.ic_emoji
+    }
+
+/** The method in letters, for the button that switches it. */
+internal val Method.glyph
+    get() = when (this) {
+        Method.TELEX -> R.string.tool_telex_glyph
+        Method.VNI -> R.string.tool_vni_glyph
+        Method.BIAN -> R.string.tool_bian_glyph
+    }
+
+internal val Method.title
+    get() = when (this) {
+        Method.TELEX -> R.string.method_telex
+        Method.VNI -> R.string.method_vni
+        Method.BIAN -> R.string.method_bian
+    }
+
+/** What the button that switches to this method is called. */
+internal val Method.switchTo
+    get() = when (this) {
+        Method.TELEX -> R.string.tool_to_telex
+        Method.VNI -> R.string.tool_to_vni
+        Method.BIAN -> R.string.tool_to_bian
     }
 
 /** A button with an [icon], or a short [glyph] drawn as one, and its [label]. */

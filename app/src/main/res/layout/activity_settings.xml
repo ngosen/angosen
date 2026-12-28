@@ -119,7 +119,33 @@
                         <RadioButton
                             android:id="@+id/radio_vni"
                             style="@style/Settings.CardCell" />
+
+                        <RadioButton
+                            android:id="@+id/radio_bian"
+                            style="@style/Settings.CardCell" />
                     </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/row_page_bian"
+                    style="@style/Settings.CardRow"
+                    android:visibility="gone">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/page_bian" />
+
+                        <TextView
+                            android:id="@+id/page_bian_status"
+                            style="@style/Settings.RowSummary" />
+                    </LinearLayout>
+
+                    <ImageView
+                        style="@style/Settings.Chevron"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_chevron_right" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -140,6 +166,13 @@
                             style="@style/Settings.RowSummary"
                             android:layout_marginTop="4dp"
                             android:text="@string/swipe_marks_note" />
+
+                        <TextView
+                            android:id="@+id/swipe_bian_note"
+                            style="@style/Settings.RowSummary"
+                            android:layout_marginTop="4dp"
+                            android:visibility="gone"
+                            android:text="@string/swipe_bian_note" />
 
                         <TextView
                             android:id="@+id/swipe_split_note"

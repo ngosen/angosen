@@ -233,7 +233,10 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
             currentInputEditorInfo?.let { it.inputType != InputType.TYPE_NULL && autoCaps(it.inputType) } == true
         }
         composer.onSuggestions = { frame?.showSuggestions(it) }
-        composer.onRefreshed = { frame?.emojiFor(composer.emojiWord()) }
+        composer.onRefreshed = {
+            frame?.emojiFor(composer.emojiWord())
+            showLabels()
+        }
         composer.onFix = { frame?.showTakeBack(it) }
         composer.onOffer = { frame?.showOffer(it) }
         composer.onTakenBack = { frame?.saidTakenBack(it) }
@@ -638,9 +641,23 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
             keyboard?.resolvePending(commit = true)
             keyboard?.cancelTouches()
             learner.reset()
-            prefs.method = if (prefs.method == Method.VNI) Method.TELEX else Method.VNI
+            prefs.method = prefs.otherMethod
             applyMethod()
             composer.methodChanged()
+            updateSwipes()
+            updateShift()
+        }
+
+        override fun onTelexWord() {
+            keyboard?.resolvePending(commit = true)
+            composer.typeTelexWord()
+            updateShift()
+        }
+
+        override fun onEndWord(word: String) {
+            // Written first, a character waiting for its finger may lead to other words.
+            keyboard?.resolvePending(commit = true)
+            composer.keyLabels()?.words?.firstOrNull { it.second == word }?.let { (key, _) -> onText(key.toString(), Touch.NONE) }
             updateShift()
         }
 
@@ -832,6 +849,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
             kb.showLetters()
             // The search takes taps only: a swipe there would swallow the letter keys it crossed.
             kb.swipes = false
+            showLabels()
             // Words to search are not a sentence: no capital to start them.
             kb.shift.autoCapitalize(false)
             kb.invalidate()
@@ -1194,8 +1212,10 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
             Method.BIAN -> Core.BIAN
         }
         engine.setMethod(core)
+        engine.setBian(prefs.bianLevel, prefs.bianWritesY)
         engine.setPrefersEnglish(prefs.prefersEnglish)
-        keyboard?.vni = method == Method.VNI
+        keyboard?.method = method
+        keyboard?.otherMethod = prefs.otherMethod
         frame?.methodChanged()
         keyboard?.letters = method.letters(prefs.digitRow)
     }
@@ -1363,6 +1383,17 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         val wanted = (prefs.swipeTyping || prefs.floating) && prefs.method != Method.BIAN
         keyboard?.swipes = wanted && fieldSwipes && fieldVietnamese && !prefs.english &&
             frame?.emojiSearching != true
+        showLabels()
+    }
+
+    /** In BiAn, shows on the keys what they mean at this place in a word, and the words a key would end. */
+    private fun showLabels() {
+        val kb = keyboard ?: return
+        // The emoji search types Telex.
+        val now = if (searching() == null) composer.keyLabels() else null
+        kb.holdMarks = now == null
+        kb.labels = now?.takeIf { prefs.bianLabels }
+        frame?.showEnds(if (now != null && prefs.suggestWords) now.words.map { it.second } else emptyList())
     }
 
     override fun onSwiped(swipe: Swipe) {

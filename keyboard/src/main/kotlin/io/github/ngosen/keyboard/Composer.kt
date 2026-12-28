@@ -1109,11 +1109,25 @@ class Composer(
                 text.substring(text.offsetByCodePoints(0, 1))
     }
 
+    /** What the keys mean now in BiAn; null where they are plain letters, as in a word typed in Telex. */
+    fun keyLabels(): KeyLabels? {
+        if (!vietnamese || !engine.bian) return null
+        // The caret moved: the next key starts a word, since BiAn reads none back from the field.
+        if (needsSync) engine.reset()
+        return engine.keyLabels()?.copy(open = shown.isNotEmpty() && !needsSync)
+    }
+
     /**
      * What [s], a key held but not yet typed, would change in the word being typed: null when
      * it would only add itself, or would not reach the engine.
      */
     fun preview(s: String): MarkChange? {
+        if (engine.bian) {
+            val key = s.singleOrNull()?.lowercaseChar() ?: return null
+            val labels = keyLabels() ?: return null
+            return (labels.ends[key] ?: labels.sound(key, shift.takeIf { s[0].isUpperCase() } ?: Shift.Mode.OFF))
+                ?.let { MarkChange("", it) }
+        }
         // After a caret move the engine learns the word only as the key lands.
         if (!vietnamese || needsSync || address || s.length != 1 || !s[0].isLetterOrDigit()) return null
         // Its mark may land after the caret, which is known only once the key lands.

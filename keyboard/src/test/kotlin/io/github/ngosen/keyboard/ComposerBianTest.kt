@@ -36,6 +36,7 @@ private class BianEngine : WordEngine {
     private var open: Pair<String, String>? = null
 
     override fun newField() = reset()
+    override fun keyLabels() = KeyLabels(mapOf('g' to "ng", 'c' to "c"), emptyMap())
     override fun reset() {
         keys = ""
         commit = ""
@@ -244,6 +245,19 @@ class ComposerBianTest {
     }
 
     @Test
+    fun theKeysSayWhatTheyMeanOnlyInBian() {
+        type("vv")
+        assertTrue(composer.keyLabels()!!.open)
+        assertEquals("ng", composer.preview("g")!!.to)
+        assertEquals("Ng", composer.also { it.shift = Shift.Mode.ONCE }.preview("G")!!.to)
+        assertNull(composer.preview("c"))
+        composer.caretMoved(1, 1)
+        assertFalse(composer.keyLabels()!!.open)
+        composer.switchTo(false)
+        assertNull(composer.keyLabels())
+    }
+
+    @Test
     fun anAddressGetsItsKeysBack() {
         composer.address = true
         type("yes.")
@@ -252,7 +266,7 @@ class ComposerBianTest {
 
     @Test
     fun labelsReadTheCoresLines() {
-        val both = KeyLabels.parse("c\tc\ng\tng\n\ns\tvía\n")
+        val both = KeyLabels.parse("c\tc\ng\tng\n\ns\tvía\n").copy(open = true)
         assertEquals(mapOf('c' to "c", 'g' to "ng"), both.next)
         assertEquals(mapOf('s' to "vía"), both.ends)
         assertTrue(both.leads('G'))
@@ -260,6 +274,5 @@ class ComposerBianTest {
         assertEquals(mapOf(' ' to "a"), KeyLabels.parse("\n \ta\n").ends)
         // Nothing known: no key is wrong.
         assertTrue(KeyLabels.parse("\n").leads('q'))
-        assertNull(BianEngine().keyLabels())
     }
 }

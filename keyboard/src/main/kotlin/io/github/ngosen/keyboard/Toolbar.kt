@@ -17,6 +17,7 @@ object Toolbar {
         SPLIT("split"),
         APPEARANCE("appearance"),
         METHOD("method"),
+        TELEX_WORD("telex_word"),
         SOUND("sound"),
         VIBRATION("vibration"),
         SETTINGS("settings"),

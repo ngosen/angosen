@@ -89,7 +89,34 @@ internal class Prefs(private val context: Context) {
 
     var method: Method
         get() = Method.fromId(prefs.getString(METHOD, null))
-        set(value) = prefs.edit().putString(METHOD, value.id).apply()
+        set(value) {
+            val before = method
+            if (value == before) return
+            prefs.edit().putString(METHOD, value.id).putString(METHOD_BEFORE, before.id).apply()
+        }
+
+    /** What the keyboard's own button switches to: the method used before this one. */
+    val otherMethod: Method
+        get() {
+            val now = method
+            val before = prefs.getString(METHOD_BEFORE, null)?.let(Method::fromId)
+            return before?.takeIf { it != now } ?: if (now == Method.TELEX) Method.VNI else Method.TELEX
+        }
+
+    /** How much of BiAn is on, 1 to 3; each level has the ones before it. */
+    var bianLevel: Int
+        get() = prefs.getInt(BIAN_LEVEL, 1).coerceIn(1, 3)
+        set(value) = prefs.edit().putInt(BIAN_LEVEL, value).apply()
+
+    /** Whether BiAn writes lý and mỹ for the keys of lí and mĩ. */
+    var bianWritesY: Boolean
+        get() = prefs.getBoolean(BIAN_Y, false)
+        set(value) = prefs.edit().putBoolean(BIAN_Y, value).apply()
+
+    /** Whether the keys show what they mean in BiAn. */
+    var bianLabels: Boolean
+        get() = prefs.getBoolean(BIAN_LABELS, true)
+        set(value) = prefs.edit().putBoolean(BIAN_LABELS, value).apply()
 
     /** How tall the keys are, kept apart for upright and sideways: the hands hold it otherwise. */
     fun keyHeight(landscape: Boolean): KeyHeight = KeyHeight.fromId(prefs.getString(heightKey(landscape), null))
@@ -477,6 +504,9 @@ internal class Prefs(private val context: Context) {
      */
     fun forBackup(): Map<String, Any?> = mapOf(
         METHOD to method.id,
+        BIAN_LEVEL to bianLevel,
+        BIAN_Y to bianWritesY,
+        BIAN_LABELS to bianLabels,
         ADDS_MARKS to addsMarks,
         FIX_TYPOS to fixTypos,
         FIXING to fixing.id,
@@ -590,6 +620,10 @@ internal class Prefs(private val context: Context) {
         const val EMOJI_SIZE = "emoji_size"
         const val LEARN_WORDS = "learn_words"
         const val METHOD = "method"
+        const val METHOD_BEFORE = "method_before"
+        const val BIAN_LEVEL = "bian_level"
+        const val BIAN_Y = "bian_y"
+        const val BIAN_LABELS = "bian_labels"
         const val TOOLBAR = "toolbar"
         const val TOOL_GRID = "tool_grid"
         const val VIBRATE = "vibrate"
@@ -637,6 +671,9 @@ internal class Prefs(private val context: Context) {
             SettingKey(FIXING, Kind.TEXT, Goes.ANYWHERE),
             SettingKey(FIX_MISSPELLINGS, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(PREFERS_ENGLISH, Kind.FLAG, Goes.ANYWHERE),
+            SettingKey(BIAN_LEVEL, Kind.NUMBER, Goes.ANYWHERE),
+            SettingKey(BIAN_Y, Kind.FLAG, Goes.ANYWHERE),
+            SettingKey(BIAN_LABELS, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(CHAT_SHORTHAND, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(KEPT_AFTER, Kind.NUMBER, Goes.ANYWHERE),
             SettingKey(SUGGEST_WORDS, Kind.FLAG, Goes.ANYWHERE),
@@ -693,6 +730,7 @@ internal class Prefs(private val context: Context) {
             SettingKey(VOICE_INSIDE, Kind.FLAG, Goes.NOWHERE),
             // How the keyboard stands right now, and what only this phone has seen.
             SettingKey(ENGLISH, Kind.FLAG, Goes.NOWHERE),
+            SettingKey(METHOD_BEFORE, Kind.TEXT, Goes.NOWHERE),
             SettingKey(FLOATING, Kind.FLAG, Goes.NOWHERE),
             SettingKey(FLOAT_SPOT[0], Kind.TEXT, Goes.NOWHERE),
             SettingKey(FLOAT_SPOT[1], Kind.TEXT, Goes.NOWHERE),

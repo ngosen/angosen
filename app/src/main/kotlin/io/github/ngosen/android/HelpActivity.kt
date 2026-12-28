@@ -51,7 +51,7 @@ internal class HelpActivity : SettingsPage() {
     private fun openReport() {
         val settings = getString(
             R.string.report_settings,
-            getString(if (prefs.method == Method.VNI) R.string.method_vni else R.string.method_telex),
+            getString(prefs.method.title),
             said(prefs.addsMarks),
             fixingSaid(),
             said(prefs.fixMisspellings),

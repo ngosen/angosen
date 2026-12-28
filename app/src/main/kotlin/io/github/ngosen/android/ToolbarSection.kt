@@ -88,7 +88,7 @@ internal class ToolbarSection(
         dock.onWidth = ::fitBar
     }
 
-    private fun glyph() = page.getString(if (prefs.method == Method.VNI) R.string.tool_vni_glyph else R.string.tool_telex_glyph)
+    private fun glyph() = page.getString(prefs.method.glyph)
 
     @SuppressLint("ClickableViewAccessibility") // only a picture of the bar to TalkBack, which has the tiles
     private fun button(tool: Tool): View {
@@ -159,6 +159,7 @@ internal class ToolbarSection(
         Tool.SPLIT -> R.string.tool_split
         Tool.APPEARANCE -> R.string.tool_appearance
         Tool.METHOD -> R.string.toolbar_method
+        Tool.TELEX_WORD -> R.string.tool_telex_word
         Tool.SOUND -> R.string.tool_sound
         Tool.VIBRATION -> R.string.tool_vibration
         Tool.SETTINGS -> R.string.bar_settings
@@ -214,6 +215,7 @@ internal class ToolbarSection(
         val why = listOfNotNull(
             R.string.toolbar_clips_off.takeIf { Tool.CLIPS in chosen && !prefs.clipHistory },
             R.string.toolbar_split_sideways.takeIf { Tool.SPLIT in chosen && !splitFits },
+            R.string.toolbar_telex_word_bian.takeIf { Tool.TELEX_WORD in chosen && prefs.method != Method.BIAN },
             R.string.toolbar_voice_missing.takeIf { Tool.VOICE in chosen && !voice },
         )
         absent.visibility = if (why.isEmpty()) View.GONE else View.VISIBLE
@@ -231,6 +233,7 @@ internal class ToolbarSection(
                 Tool.VOICE -> it in chosen && voice
                 Tool.ONE_HAND -> it in chosen && oneHandFits
                 Tool.SPLIT -> it in chosen && splitFits
+                Tool.TELEX_WORD -> it in chosen && prefs.method == Method.BIAN
                 else -> it in chosen
             }
         },
