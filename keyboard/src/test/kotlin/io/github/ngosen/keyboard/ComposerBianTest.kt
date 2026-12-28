@@ -7,10 +7,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 private class BianField(var text: String = "") : Field {
+    /** The caret, when not at the end. */
+    var caret: Int? = null
+
     /** False for an editor that takes edits and tells nothing. */
     var answers = true
 
-    override fun beforeCaret(length: Int) = if (answers) BeforeCaret(text.length, text.takeLast(length)) else null
+    override fun beforeCaret(length: Int): BeforeCaret? {
+        val at = caret ?: text.length
+        return if (answers) BeforeCaret(at, text.take(at).takeLast(length)) else null
+    }
     override fun textBeforeCursor(length: Int): CharSequence = text.takeLast(length)
     override fun replace(delete: Int, text: String) {
         this.text = this.text.dropLast(delete) + text
@@ -163,6 +169,30 @@ class ComposerBianTest {
             composer.selectionChanged(field.text.length, field.text.length)
         }
         assertEquals("việt ", field.text)
+    }
+
+    @Test
+    fun aSpaceWhoseTouchWasRankedIsStillThatSpace() {
+        type("vvtj")
+        composer.start(field.text.length, vietnamese = true, sameField = true)
+        composer.rankKeys(listOf(" ", "b"))
+        type(" ")
+        assertEquals("việt ", field.text)
+    }
+
+    @Test
+    fun theSameWordElsewhereIsAnotherWord() {
+        field.text = "via "
+        composer.start(4, vietnamese = true)
+        type("vv")
+        assertEquals("via via", field.text)
+        field.caret = 3
+        composer.selectionChanged(3, 3)
+        assertFalse(composer.keyLabels()!!.open)
+        field.caret = null
+        composer.selectionChanged(7, 7)
+        type("t")
+        assertEquals("via viêt", field.text)
     }
 
     @Test

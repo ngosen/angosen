@@ -1289,6 +1289,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         if (!restarting) chips?.drop()
         // A new or restarted field is set up again before a physical key types into it.
         startedFor = null
+        restarted = restarting
         placesText = true
         // The EditorInfo's caret is current only when input starts in a new field: a reshow gets
         // the old EditorInfo, and so may a restart (a rotation), where the caret is then unknown
@@ -1413,6 +1414,9 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
     // physical keyboard typing with no keys shown; null once it was left.
     private var startedFor: EditorInfo? = null
     private var fieldSuggests = false
+
+    // Whether the field now open is the one before, started over.
+    private var restarted = false
 
     // The app and field typed in last.
     private var lastPlace: Pair<String?, Int>? = null
@@ -1588,7 +1592,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         val key = HardKey.of(event.keyCode, event.unicodeChar, shortcut)
         if (key == HardKey.Pass) return false
         // With a physical keyboard Android may never show the keys, so no field was set up.
-        if (startedFor !== info) startField(info, selStart)
+        if (startedFor !== info) startField(info, selStart, restarted)
         when (key) {
             is HardKey.Text -> onText(key.text, Touch.NONE)
             HardKey.Backspace -> onBackspace()

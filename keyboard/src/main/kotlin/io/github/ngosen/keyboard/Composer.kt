@@ -572,18 +572,19 @@ class Composer(
      * The keys of the BiAn word typed last and what they show, as its text does not tell its keys:
      * a search field may start over after each letter, which would end the word there.
      */
-    private class Kept(val keys: String, val shown: String, val telex: Boolean, val spaced: Boolean)
+    private class Kept(val keys: String, val shown: String, val telex: Boolean, val spaced: Boolean, val caret: Int)
 
     private var kept: Kept? = null
 
     /** After a key: keeps the word being typed, or the Space the key [s] wrote after one. */
     private fun keep(s: String = "") {
         val l = last
+        val at = expected.lastOrNull() ?: caret
         kept = when {
             !vietnamese || !engine.bian || needsSync -> null
-            shown.isNotEmpty() -> Kept(engine.typedKeys(), shown, telex = engine.keyLabels() == null, spaced = false)
+            shown.isNotEmpty() -> Kept(engine.typedKeys(), shown, telex = engine.keyLabels() == null, spaced = false, caret = at)
             s.isNotBlank() && l != null && l.viaEngine && l.after.length > 1 && l.after.endsWith(" ") ->
-                Kept("", l.after, telex = false, spaced = true)
+                Kept("", l.after, telex = false, spaced = true, caret = at)
             else -> null
         }
     }
@@ -593,7 +594,9 @@ class Composer(
         val k = kept ?: return null
         val here = beforeCaret(k.shown.length + 1) ?: return null
         val whole = here.text.endsWith(k.shown) && here.text.dropLast(k.shown.length).none { it.isLetterOrDigit() }
-        return here.takeIf { !it.selected && whole }
+        // The same word may stand elsewhere in the field, typed with other keys.
+        val there = here.caret < 0 || k.caret == UNKNOWN || here.caret == k.caret
+        return here.takeIf { !it.selected && whole && there }
     }
 
     /** Types the kept word's keys into the engine again, to go on with it. */
@@ -621,7 +624,8 @@ class Composer(
      * Space and a closing mark takes its place, as when the engine knows it.
      */
     private fun afterKeptSpace(s: String): Boolean {
-        if (kept?.spaced != true || !needsSync || s != " " && s !in CLOSING || keptHere() == null) return false
+        // With the last key known, so is the word to the engine.
+        if (kept?.spaced != true || last != null || s != " " && s !in CLOSING || keptHere() == null) return false
         if (s != " ") edit(" ", s)
         last = LastKey(viaEngine = false, before = "", after = s, spaceAfterWord = s == " ")
         return true
