@@ -552,6 +552,7 @@ class Composer(
         if (!sameField || !vietnamese || !engine.bian) kept = null
         // The word goes on: half of it must not count as a word typed, and [resume] takes it back.
         if (keptHere() != null) marking.reset()
+        bianEnded = null
         swapped = null
         swiped = null
         forgetAddress()
@@ -580,14 +581,17 @@ class Composer(
 
     private var kept: Kept? = null
 
+    /** The word or words the last BiAn key ended, with their Space, as the field shows them. */
+    private var bianEnded: String? = null
+
     /** After a key: keeps the word being typed, or the one just ended with its Space. */
     private fun keep() {
-        val l = last
         val at = expected.lastOrNull() ?: caret
+        val ended = bianEnded
         kept = when {
             !vietnamese || !engine.bian || needsSync -> null
-            shown.isNotEmpty() -> Kept(shown, shown, l, at)
-            l != null && l.viaEngine && l.after.length > 1 && l.after.endsWith(" ") -> Kept(l.after, "", l, at)
+            shown.isNotEmpty() -> Kept(shown, shown, last, at)
+            ended != null -> Kept(ended, "", last, at)
             else -> null
         }
     }
@@ -627,6 +631,8 @@ class Composer(
      * first reads the word back from the field.
      */
     fun leave() {
+        // Some search fields finish and start again as their results change; [start] takes it back.
+        if (kept != null) marking.reset()
         // The caret may move while the keyboard is hidden: the keys followed were typed before.
         forgetAddress()
         swiped = null
@@ -1227,6 +1233,7 @@ class Composer(
 
     private fun textKey(s: String, near: Touch) {
         slipFixed = false
+        bianEnded = null
         swapped = null
         // A key typed into the swiped word makes it a typed word; Backspace then takes a letter.
         swiped = null
@@ -1320,6 +1327,10 @@ class Composer(
             dropped?.caret = beforeCaret(0)?.caret
             // In English mode a mark leaves the rest of the word just after the caret.
             if (shown.isEmpty() && (vietnamese || s.isBlank())) maybeInside = false
+            if (engine.bian && shown.isEmpty()) {
+                // A Space that wrote nothing stands for the one there already.
+                bianEnded = if (s == " " && after.isEmpty()) kept?.text else after.takeIf { it.length > 1 && it.endsWith(" ") }
+            }
             val afterWord = s == " " && prev != null && prev.after.lastOrNull()?.isLetterOrDigit() == true
             val finished = shown.isEmpty() && !Character.isLetterOrDigit(cp)
             last = when {
@@ -1736,6 +1747,7 @@ class Composer(
     }
 
     fun backspace() {
+        bianEnded = null
         backspaceKey()
         keep()
         refresh()

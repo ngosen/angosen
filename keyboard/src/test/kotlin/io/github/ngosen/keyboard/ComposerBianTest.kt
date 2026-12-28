@@ -171,6 +171,24 @@ class ComposerBianTest {
         composer.start(field.text.length, vietnamese = true, sameField = true)
         type(" ")
         assertEquals("khỏi ", field.text)
+        composer.start(field.text.length, vietnamese = true, sameField = true)
+        type(",")
+        assertEquals("khỏi,", field.text)
+    }
+
+    @Test
+    fun aFieldThatFinishesAndStartsAgainKeepsTheWord() {
+        for (key in "vvtj,") {
+            type(key.toString())
+            composer.leave()
+            composer.start(field.text.length, vietnamese = true, sameField = true)
+        }
+        assertEquals("việt,", field.text)
+    }
+
+    @Test
+    fun anotherFieldDoesNotGoOnWithTheWord() {
+        type("k  ")
         composer.start(field.text.length, vietnamese = true, sameField = false)
         composer.backspace()
         assertEquals("khỏi", field.text)
