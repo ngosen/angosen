@@ -923,7 +923,8 @@ class Composer(
         if (!vietnamese || needsSync || caret == UNKNOWN) return null
         // An emoji in place of a word would break a web address or an email.
         if (address || inAddress == true) return null
-        if (shown.isNotEmpty()) return EmojiWord(shown, typing = true)
+        // Half a BiAn code shows letters that are no word yet ("m" found Ⓜ️).
+        if (shown.isNotEmpty()) return if (engine.bian) null else EmojiWord(shown, typing = true)
         val ended = when {
             picked -> pickWrote
             last?.let { it.viaEngine && (it.key == " " || engine.bian) } == true -> last!!.after

@@ -187,6 +187,16 @@ class ComposerBianTest {
     }
 
     @Test
+    fun anEmojiIsOfferedForAWordAndNotForHalfItsKeys() {
+        for (key in "vvt") {
+            type(key.toString())
+            assertEquals(null, composer.emojiWord())
+        }
+        type("j")
+        assertEquals(EmojiWord("việt", typing = false), composer.emojiWord())
+    }
+
+    @Test
     fun anotherFieldDoesNotGoOnWithTheWord() {
         type("k  ")
         composer.start(field.text.length, vietnamese = true, sameField = false)
