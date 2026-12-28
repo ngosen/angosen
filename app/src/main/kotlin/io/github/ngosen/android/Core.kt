@@ -58,7 +58,7 @@ internal object Core {
     @JvmStatic external fun spaceChangesWord(handle: Long): Boolean
     @JvmStatic external fun typeTelexWord(handle: Long)
     @JvmStatic external fun keyLabels(handle: Long): String?
-    @JvmStatic external fun typedKeys(handle: Long): String
+    @JvmStatic external fun resume(handle: Long): Boolean
     @JvmStatic external fun newField(handle: Long)
     @JvmStatic external fun key(handle: Long, codePoint: Int): Boolean
     @JvmStatic external fun backspace(handle: Long): Boolean
@@ -312,7 +312,7 @@ internal class CoreWord(method: Int) : WordEngine, AutoCloseable {
     override fun openLast() = Core.openLast(handle)
     override fun spaceChangesWord() = Core.spaceChangesWord(handle)
     override fun typeTelexWord() = Core.typeTelexWord(handle)
-    override fun typedKeys() = Core.typedKeys(handle)
+    override fun resume() = Core.resume(handle)
     override fun keyLabels() = Core.keyLabels(handle)?.let(KeyLabels::parse)
 
     /** Keys such as `is` give the English word before í; a change starts the engine anew. */

@@ -202,8 +202,11 @@ interface WordEngine {
     /** What the keys mean at this place in a BiAn word; null when they are plain letters. */
     fun keyLabels(): KeyLabels? = null
 
-    /** The keys typed for the word being typed. */
-    fun typedKeys(): String = ""
+    /**
+     * In BiAn, goes on from before the last [reset], with the words typed before; false when
+     * something was typed since.
+     */
+    fun resume(): Boolean = false
 }
 
 /**
@@ -547,7 +550,7 @@ class Composer(
     fun start(initialCaret: Int, vietnamese: Boolean, sameField: Boolean = false) {
         this.vietnamese = vietnamese
         if (!sameField || !vietnamese || !engine.bian) kept = null
-        // The word goes on: half of it must not count as a word typed.
+        // The word goes on: half of it must not count as a word typed, and [resume] takes it back.
         if (keptHere() != null) marking.reset()
         swapped = null
         swiped = null
@@ -569,65 +572,52 @@ class Composer(
     }
 
     /**
-     * The keys of the BiAn word typed last and what they show, as its text does not tell its keys:
-     * a search field may start over after each letter, which would end the word there.
+     * What a BiAn key left: the text before the caret does not tell the keys behind it, and a
+     * search field may start over after each letter, which would end the word there. [text] is
+     * what the field ends with, [shown] the word being typed, empty after one a Space ended.
      */
-    private class Kept(val keys: String, val shown: String, val telex: Boolean, val spaced: Boolean, val caret: Int)
+    private class Kept(val text: String, val shown: String, val last: LastKey?, val caret: Int)
 
     private var kept: Kept? = null
 
-    /** After a key: keeps the word being typed, or the Space the key [s] wrote after one. */
-    private fun keep(s: String = "") {
+    /** After a key: keeps the word being typed, or the one just ended with its Space. */
+    private fun keep() {
         val l = last
         val at = expected.lastOrNull() ?: caret
         kept = when {
             !vietnamese || !engine.bian || needsSync -> null
-            shown.isNotEmpty() -> Kept(engine.typedKeys(), shown, telex = engine.keyLabels() == null, spaced = false, caret = at)
-            s.isNotBlank() && l != null && l.viaEngine && l.after.length > 1 && l.after.endsWith(" ") ->
-                Kept("", l.after, telex = false, spaced = true, caret = at)
+            shown.isNotEmpty() -> Kept(shown, shown, l, at)
+            l != null && l.viaEngine && l.after.length > 1 && l.after.endsWith(" ") -> Kept(l.after, "", l, at)
             else -> null
         }
     }
 
-    /** The word kept, where the editor still has it as a whole word just before the caret. */
+    /** What is before the caret, where the editor still has the text kept as whole words there. */
     private fun keptHere(): BeforeCaret? {
         val k = kept ?: return null
-        val here = beforeCaret(k.shown.length + 1) ?: return null
-        val whole = here.text.endsWith(k.shown) && here.text.dropLast(k.shown.length).none { it.isLetterOrDigit() }
+        val here = beforeCaret(k.text.length + 1) ?: return null
+        val whole = here.text.endsWith(k.text) && here.text.dropLast(k.text.length).none { it.isLetterOrDigit() }
         // The same word may stand elsewhere in the field, typed with other keys.
         val there = here.caret < 0 || k.caret == UNKNOWN || here.caret == k.caret
         return here.takeIf { !it.selected && whole && there }
     }
 
-    /** Types the kept word's keys into the engine again, to go on with it. */
+    /** Goes on with the word kept, the engine knowing the words before it too. */
     private fun resume(reported: Int? = null): Boolean {
-        val k = kept?.takeIf { !it.spaced } ?: return false
+        val k = kept ?: return false
         val here = keptHere() ?: return false
         // An old report: a newer one, or the next key, looks again.
         if (reported != null && here.caret >= 0 && here.caret != reported) return false
-        engine.reset()
-        if (k.telex) engine.typeTelexWord()
-        k.keys.forEach { engine.key(it.code) }
-        engine.takeCommit()
+        if (!engine.resume()) return false
         if (engine.preedit() != k.shown) {
             engine.reset()
+            kept = null
             return false
         }
         shown = k.shown
+        last = k.last
         if (here.caret >= 0) caret = here.caret
         needsSync = false
-        return true
-    }
-
-    /**
-     * The key [s] right after a tone key's Space, once the engine forgot that word: a Space is that
-     * Space and a closing mark takes its place, as when the engine knows it.
-     */
-    private fun afterKeptSpace(s: String): Boolean {
-        // With the last key known, so is the word to the engine.
-        if (kept?.spaced != true || last != null || s != " " && s !in CLOSING || keptHere() == null) return false
-        if (s != " ") edit(" ", s)
-        last = LastKey(viaEngine = false, before = "", after = s, spaceAfterWord = s == " ")
         return true
     }
 
@@ -1229,8 +1219,9 @@ class Composer(
     /** Text from one key: a letter, digit, symbol or space, with the letters its touch was [near]. */
     fun text(s: String, near: Touch = Touch.NONE) {
         if (s.isEmpty()) return
-        if (!afterKeptSpace(s)) textKey(s, near)
-        keep(s)
+        if (needsSync) resume()
+        textKey(s, near)
+        keep()
         refresh()
     }
 

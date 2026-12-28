@@ -63,6 +63,10 @@ pub struct Word {
     /// What the last BiAn key finished, told against the field as the keyboard keeps it.
     bian_commit: String,
     bian_change: Option<(String, String)>,
+    /// Whether BiAn has typed since the engine was last fresh.
+    bian_typed: bool,
+    /// The engine [`Word::reset`] set aside in BiAn, for [`Word::resume`], and its `changes_seen`.
+    set_aside: Option<(Box<Typing>, u64)>,
 }
 
 /// Đoán dấu as the keyboard starts: it changes no word until [`Word::set_changing`], it only
@@ -130,6 +134,8 @@ impl Word {
             bian_writes_y: false,
             bian_commit: String::new(),
             bian_change: None,
+            bian_typed: false,
+            set_aside: None,
         };
         word.typing.set_guessing(GUESSING);
         word.typing.set_offering_english(true);
@@ -150,31 +156,44 @@ impl Word {
             self.typing.commit_word();
             self.typing.take_commit();
         }
+        if std::mem::take(&mut self.bian_typed) {
+            self.set_aside = None;
+        }
         self.reset();
         self.changes_seen = changes;
-        self.typing = Typing::new(&self.settings(), &self.lists);
-        self.typing.set_guessing(self.guessing);
-        self.typing.set_wide_fixing(self.wide_fixing);
-        self.typing.set_slip_fixing(self.slip_margin);
-        self.typing.set_slip_offering(self.slip_offer_margin);
-        self.typing.set_slip_choosing(self.slip_choosing);
-        self.typing.set_fixing_misspellings(self.fixing_misspellings);
-        self.typing.set_moving_slipped_keys(self.moving_slipped_keys);
-        self.typing.set_moving_keys_at_once(self.moving_keys_at_once);
-        self.typing.set_store(self.store.as_deref());
-        self.typing.set_shorthand(self.shorthand.as_ref());
-        self.typing.set_macros(self.macros.as_ref());
-        self.typing.set_suggesting(self.suggesting);
-        self.typing.set_offering_english(true);
-        self.typing.set_offering_marks(true);
-        self.typing.set_correcting(self.corrects());
-        self.typing.set_counting_plain_words(self.counting_plain);
+        self.typing = self.fresh();
+    }
+
+    fn fresh(&self) -> Typing {
+        let mut typing = Typing::new(&self.settings(), &self.lists);
+        self.set_up(&mut typing);
+        typing
+    }
+
+    fn set_up(&self, typing: &mut Typing) {
+        typing.set_guessing(self.guessing);
+        typing.set_wide_fixing(self.wide_fixing);
+        typing.set_slip_fixing(self.slip_margin);
+        typing.set_slip_offering(self.slip_offer_margin);
+        typing.set_slip_choosing(self.slip_choosing);
+        typing.set_fixing_misspellings(self.fixing_misspellings);
+        typing.set_moving_slipped_keys(self.moving_slipped_keys);
+        typing.set_moving_keys_at_once(self.moving_keys_at_once);
+        typing.set_store(self.store.as_deref());
+        typing.set_shorthand(self.shorthand.as_ref());
+        typing.set_macros(self.macros.as_ref());
+        typing.set_suggesting(self.suggesting);
+        typing.set_offering_english(true);
+        typing.set_offering_marks(true);
+        typing.set_correcting(self.corrects());
+        typing.set_counting_plain_words(self.counting_plain);
     }
 
     /// Đoán dấu's store, shared by every field, once it has opened.
     pub fn set_store(&mut self, store: Option<&SharedStore>) {
         self.store = store.cloned();
         self.changes_seen = self.changes();
+        self.set_aside = None;
         self.typing.set_store(store.map(SharedStore::store));
     }
 
@@ -382,6 +401,7 @@ impl Word {
         if method != self.method {
             self.method = method;
             self.new_field();
+            self.set_aside = None;
         }
     }
 
@@ -511,10 +531,38 @@ impl Word {
         self.typing.commit_word();
     }
 
+    /// Forgets the word being typed. In BiAn [`Word::resume`] can take it back.
     pub fn reset(&mut self) {
-        self.typing.reset();
+        if std::mem::take(&mut self.bian_typed) {
+            let typing = self.fresh();
+            let typed = std::mem::replace(&mut self.typing, typing);
+            self.set_aside = Some((Box::new(typed), self.changes_seen));
+        } else {
+            self.typing.reset();
+        }
         self.bian_commit.clear();
         self.bian_change = None;
+    }
+
+    /// Goes on from before the last [`Word::reset`], the words before included: a field that starts
+    /// over after each key would lose them. False when that was not BiAn or something was typed since.
+    pub fn resume(&mut self) -> bool {
+        match self.set_aside.take() {
+            Some((mut typing, seen)) if self.bian() && seen == self.changes() => {
+                self.set_up(&mut typing);
+                self.typing = *typing;
+                self.bian_typed = true;
+                self.bian_commit.clear();
+                self.bian_change = None;
+                true
+            }
+            _ => false,
+        }
+    }
+
+    fn bian_types(&mut self) {
+        self.bian_typed = true;
+        self.set_aside = None;
     }
 
     fn settings(&self) -> Settings {
@@ -543,11 +591,13 @@ impl Word {
             self.bian_writes_y = writes_y;
             if self.bian() {
                 self.new_field();
+                self.set_aside = None;
             }
         }
     }
 
     fn bian_key(&mut self, key: Key) -> bool {
+        self.bian_types();
         let spaced = self.typing.preedit().starts_with(' ');
         let took = self.typing.key(key);
         self.settle_bian(spaced);
@@ -591,6 +641,7 @@ impl Word {
         if !self.bian() || self.typing.preedit() != " " {
             return None;
         }
+        self.bian_types();
         self.typing.key(Key::Backspace);
         let word = self.typing.last_ended()?;
         self.typing.reopen_committed(&word);
@@ -610,15 +661,11 @@ impl Word {
     /// Types the next word in Telex, for a name BiAn has no keys for; the word being typed ends.
     pub fn type_telex_word(&mut self) {
         if self.bian() {
+            self.bian_types();
             let spaced = self.typing.preedit().starts_with(' ');
             self.typing.type_telex_word();
             self.settle_bian(spaced);
         }
-    }
-
-    /// The keys of the word being typed, to type it again where the field started over.
-    pub fn typed_keys(&self) -> String {
-        self.typing.raw_text()
     }
 
     /// For the key labels: a line for each key that goes on with the word, `key<TAB>sound`, an
@@ -1096,10 +1143,24 @@ mod tests {
     /// The field as the keyboard's `Composer` writes it in BiAn: `<` is Backspace, `^` the
     /// button for a word in Telex.
     fn bian_typed(level: i32, keys: &str) -> String {
+        let text = bian_typed_in(level, keys, false);
+        assert_eq!(bian_typed_in(level, keys, true), text, "{keys} in a field that starts over");
+        text
+    }
+
+    /// With `starts_over` the field starts again before each key.
+    fn bian_typed_in(level: i32, keys: &str, starts_over: bool) -> String {
         let mut w = Word::new(Method::BiAn, lists());
         w.set_bian(level, false);
         let mut field = String::new();
+        let mut known = false;
         for c in keys.chars() {
+            if starts_over && known {
+                w.reset();
+                w.new_field();
+                assert!(w.resume());
+            }
+            known = true;
             let shown = w.preedit().to_owned();
             let mut left = false;
             match c {
@@ -1112,7 +1173,10 @@ mod tests {
                             assert_eq!(w.preedit(), word, "{keys}");
                             assert!(field.ends_with(&word), "{keys}: {field:?} does not end with {word:?}");
                         }
-                        None => w.reset(),
+                        None => {
+                            w.reset();
+                            known = false;
+                        }
                     }
                     continue;
                 }
@@ -1244,23 +1308,33 @@ mod tests {
     }
 
     #[test]
-    fn bian_goes_on_from_its_keys() {
+    fn bian_goes_on_where_it_was_set_aside() {
         for telex in [false, true] {
             let mut w = Word::new(Method::BiAn, lists());
-            let mut again = Word::new(Method::BiAn, lists());
             if telex {
                 w.type_telex_word();
-                again.type_telex_word();
             }
             for c in if telex { "Kroo" } else { "Vvt" }.chars() {
                 w.key(c);
+                w.reset();
+                w.new_field();
+                assert_eq!(w.preedit(), "");
+                assert!(w.resume());
             }
-            for c in w.typed_keys().chars() {
-                again.key(c);
-            }
-            assert_eq!(again.preedit(), w.preedit());
-            assert_eq!(again.preedit(), if telex { "Krô" } else { "Viêt" });
+            assert_eq!(w.preedit(), if telex { "Krô" } else { "Viêt" });
         }
+        let mut w = Word::new(Method::BiAn, lists());
+        w.key('v');
+        w.reset();
+        w.key('n');
+        assert!(!w.resume(), "typed since");
+        w.new_field();
+        assert!(!w.resume(), "another field");
+        w.key('v');
+        w.reset();
+        w.set_method(Method::Telex);
+        w.set_method(Method::BiAn);
+        assert!(!w.resume(), "another method");
     }
 
     #[test]

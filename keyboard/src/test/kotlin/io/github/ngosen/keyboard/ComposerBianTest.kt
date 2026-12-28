@@ -41,10 +41,20 @@ private class BianEngine : WordEngine {
     /** The word just ended with a Space not settled yet, and its keys. */
     private var open: Pair<String, String>? = null
 
+    /** The keys and the word [reset] set aside. */
+    private var aside: Pair<String, Pair<String, String>?>? = null
+
     override fun newField() = reset()
-    override fun typedKeys() = keys
+    override fun resume(): Boolean {
+        val (keys, open) = aside ?: return false
+        this.keys = keys
+        this.open = open
+        aside = null
+        return true
+    }
     override fun keyLabels() = KeyLabels(mapOf('g' to "ng", 'c' to "c"), emptyMap())
     override fun reset() {
+        if (keys.isNotEmpty() || open != null) aside = keys to open
         keys = ""
         commit = ""
         change = null
@@ -53,6 +63,7 @@ private class BianEngine : WordEngine {
 
     override fun key(codePoint: Int): Boolean {
         val c = codePoint.toChar()
+        aside = null
         commit = ""
         change = null
         val was = open
@@ -151,6 +162,18 @@ class ComposerBianTest {
         assertEquals("việt ", field.text)
         type("nam ")
         assertEquals("việt nam ", field.text)
+    }
+
+    @Test
+    fun aWordEndedBeforeTheFieldStartedOverIsStillKnown() {
+        type("k ")
+        assertEquals("không ", field.text)
+        composer.start(field.text.length, vietnamese = true, sameField = true)
+        type(" ")
+        assertEquals("khỏi ", field.text)
+        composer.start(field.text.length, vietnamese = true, sameField = false)
+        composer.backspace()
+        assertEquals("khỏi", field.text)
     }
 
     @Test
