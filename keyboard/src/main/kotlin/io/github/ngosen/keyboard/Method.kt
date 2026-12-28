@@ -11,15 +11,9 @@ enum class Method(val id: String) {
     BIAN("bian"),
     ;
 
-    /**
-     * The letters page; [digitRow] puts digits on top for Telex too, as the user may ask. [plain]
-     * where BiAn is not typed, or a full stop is needed at hand, as in a web address.
-     */
-    fun letters(digitRow: Boolean = false, plain: Boolean = false): Layout = when {
-        this == BIAN && !plain -> Layouts.bian(digitRow)
-        this == VNI || digitRow -> Layouts.LETTERS_WITH_DIGITS
-        else -> Layouts.LETTERS
-    }
+    /** The letters page; [digitRow] puts digits on top for Telex too, as the user may ask. */
+    fun letters(digitRow: Boolean = false): Layout =
+        if (this == VNI || digitRow) Layouts.LETTERS_WITH_DIGITS else Layouts.LETTERS
 
     companion object {
         /** Unknown or missing values fall back to Telex, so a bad setting never stops typing. */

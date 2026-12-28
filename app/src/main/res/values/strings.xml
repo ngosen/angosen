@@ -102,7 +102,6 @@
     <string name="bian_y">Viết y thay i</string>
     <string name="bian_y_summary">Ra “lý”, “mỹ” thay cho “lí”, “mĩ”.</string>
     <string name="bian_telex_note">Gõ tên riêng hay chữ lạ: chạm “Một chữ Telex” trong lưới công cụ, chữ kế tiếp gõ bằng Telex.</string>
-    <string name="bian_marks_note">Dấu phẩy: giữ phím ; rồi nhấc tay. Dấu chấm: giữ phím ; rồi trượt sang. Cả hai cũng có trong trang ?123.</string>
     <string name="bian_off_note">BiAn chưa có gõ vuốt, gợi ý chữ kế tiếp, tự thêm dấu và tự sửa lỗi gõ. Các cài đặt đó vẫn giữ nguyên cho Telex và VNI.</string>
     <string name="fix_bian_note">Đang gõ BiAn nên tự thêm dấu và sửa lỗi ở đây chưa chạy. Đổi lại Telex hoặc VNI thì chạy như cũ.</string>
     <string name="swipe_bian_note">BiAn chưa có gõ vuốt.</string>

@@ -66,30 +66,6 @@ class LayoutsTest {
     }
 
     @Test
-    fun bianHasASemicolonBeforeTheSpaceAndNoOtherMark() {
-        for (digits in listOf(false, true)) {
-            val plain = Method.TELEX.letters(digits)
-            val bian = Method.BIAN.letters(digits)
-            assertTrue(bian.page === plain)
-            assertTrue(Method.BIAN.letters(digits, plain = true) === plain)
-            assertEquals(plain.rows.dropLast(1), bian.rows.dropLast(1))
-            val row = bian.rows.last().keys
-            assertEquals(listOf(KeyKind.SYMBOLS, KeyKind.CHAR, KeyKind.SPACE, KeyKind.ENTER), row.map { it.kind })
-            assertEquals(";", row[1].text)
-            val tablet = Layouts.onTablet(bian)
-            assertTrue(tablet.page === plain)
-            assertEquals(12.4f, tablet.units, 1e-3f)
-            val marks = tablet.rows.flatMap { it.keys }.map { it.text }
-            assertTrue(marks.containsAll(listOf(";", ",", ".")))
-            for (page in listOf(bian, tablet)) {
-                assertEquals(listOf(",", "."), Alternates.of(row[1], page, ";", symbols = false, marks = false))
-                assertEquals(",", Alternates.hint(row[1], page, symbols = false))
-            }
-        }
-        assertEquals(emptyList<String>(), Alternates.of(Key(KeyKind.CHAR, ";"), Layouts.SYMBOLS, ";"))
-    }
-
-    @Test
     fun holdingALetterOffersTheSameOnATablet() {
         for (p in pages) for (k in p.rows.flatMap { it.keys }) {
             assertEquals(Alternates.of(k, p, k.text), Alternates.of(k, Layouts.onTablet(p), k.text))

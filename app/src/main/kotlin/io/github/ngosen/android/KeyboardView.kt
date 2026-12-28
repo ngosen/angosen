@@ -127,7 +127,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         set(value) {
             val onLetters = layout === field
             field = value
-            presses.letters = value.page
+            presses.letters = value
             if (onLetters) setLayout(value)
         }
 
