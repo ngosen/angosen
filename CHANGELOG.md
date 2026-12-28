@@ -7,6 +7,8 @@
   the words the next key can end; tap one to type it.
 - BiAn has a settings page: three levels, from full codes to one key for a last consonant and its tone, `lý` or `lí`,
   and the labels on the keys. "Một chữ Telex" in the tool grid types the next word in Telex.
+- BiAn keeps common English words as typed once Space or a mark ends them: `ios`, `server`, `dashboard`. A few that
+  are more often Vietnamese stay so, as `ver` for `vẻ`.
 - BiAn has no swipe typing, next-word suggestions or typo fixing yet. Telex stays the default.
 - The tool that switches the typing method goes back to the one used before.
 

@@ -1156,6 +1156,21 @@ mod tests {
     }
 
     #[test]
+    fn bian_keeps_english_words() {
+        for (keys, text) in [
+            ("ios ", "ios "),
+            ("virus ", "virus "),
+            ("server,", "server,"),
+            ("vvtj ios ", "việt ios "),
+            ("iPhone ", "iPhone "),
+            // More often Vietnamese.
+            ("ver ", "vẻ "),
+        ] {
+            assert_eq!(bian_typed(1, keys), text, "{keys:?}");
+        }
+    }
+
+    #[test]
     fn bian_changes_only_what_the_field_shows() {
         let keys = b"vjsfnaetkl g,.cho xr";
         let mut seed = 7u32;
