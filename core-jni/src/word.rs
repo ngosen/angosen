@@ -594,7 +594,8 @@ impl Word {
         self.typing.key(Key::Backspace);
         let word = self.typing.last_ended()?;
         self.typing.reopen_committed(&word);
-        (self.typing.preedit() == word).then_some(word)
+        // A Space a tone key showed before the word is in the field already.
+        (self.typing.preedit() == word).then(|| word.trim_start().to_owned())
     }
 
     /// Whether another Space now changes the word before the caret (`k` Space Space for khỏi),
@@ -1104,8 +1105,15 @@ mod tests {
             match c {
                 '<' if shown.is_empty() => {
                     let word = w.open_last();
-                    assert_eq!(field.pop(), Some(' '));
-                    assert!(word.is_some_and(|word| field.ends_with(&word)));
+                    let gone = field.pop();
+                    match word {
+                        Some(word) => {
+                            assert_eq!(gone, Some(' '), "{keys}");
+                            assert_eq!(w.preedit(), word, "{keys}");
+                            assert!(field.ends_with(&word), "{keys}: {field:?} does not end with {word:?}");
+                        }
+                        None => w.reset(),
+                    }
                     continue;
                 }
                 '<' => left = !w.backspace(),
@@ -1144,6 +1152,12 @@ mod tests {
             ("vvtj<<", "viêt"),
             ("vvtjn<<<s", "viết "),
             ("ba <<", "b"),
+            // Back through more than one word, to type on from there.
+            ("vvtjnam<<<<", "việt"),
+            ("vvtjnam<<<<<j", "việt "),
+            ("vvtjnaf nam <<<<<", "việt nà"),
+            ("vvtjnaf nam <<<<< nam ", "việt nà nam "),
+            ("vvtjnafnam <<<<<<<<<", "việt"),
             ("test ", "test "),
             ("yes,", "yes,"),
             ("cafe.", "cafe."),
@@ -1163,16 +1177,48 @@ mod tests {
             ("server,", "server,"),
             ("vvtj ios ", "việt ios "),
             ("iPhone ", "iPhone "),
-            // More often Vietnamese.
+            // More often Vietnamese, but not right after an English word.
             ("ver ", "vẻ "),
+            ("server ver ", "server ver "),
+            ("vvtj ver ", "việt vẻ "),
+            // In no list.
+            ("kurosaki ", "kurosaki "),
+            // Shown before the Space that ends them.
+            ("mixed", "mixed"),
+            ("vvtj mixed", "việt mixed"),
+            ("vvtjmixed", "việt mixed"),
+            ("vvtj, virus nam ", "việt, virus nam "),
+            ("mixed<<", "mix"),
+            ("vvtjmixed<<<<<<", "việt"),
         ] {
             assert_eq!(bian_typed(1, keys), text, "{keys:?}");
         }
     }
 
     #[test]
+    fn bian_shows_english_early_in_step_with_the_field() {
+        let words = ["vvtj", "nam", "mixed", "virus", "server", "naf", "ios", "kurosaki", "test", "dashboard"];
+        let between = [" ", "", ", ", "<", "<<", "<<<<", " <<"];
+        let mut seed = 11u32;
+        let mut pick = |n: usize| {
+            seed = seed.wrapping_mul(1_103_515_245).wrapping_add(12345);
+            (seed >> 16) as usize % n
+        };
+        for level in 1..=3 {
+            for _ in 0..1500 {
+                let mut typed = String::new();
+                for _ in 0..5 {
+                    typed += words[pick(words.len())];
+                    typed += between[pick(between.len())];
+                }
+                bian_typed(level, &typed);
+            }
+        }
+    }
+
+    #[test]
     fn bian_changes_only_what_the_field_shows() {
-        let keys = b"vjsfnaetkl g,.cho xr";
+        let keys = b"vjsfnaetkl g,.cho xr<<<";
         let mut seed = 7u32;
         for level in 1..=3 {
             for _ in 0..1500 {
@@ -1226,13 +1272,15 @@ mod tests {
         w.key('t');
         assert_eq!(w.key_labels().as_deref(), Some("\ns\tviết\nj\tviệt\n"));
         let mut english = Word::new(Method::BiAn, lists());
-        for (keys, spaced) in [("pig", "pig"), ("nam", "nam")] {
+        // Never a Vietnamese word where Space leaves the English one.
+        for (keys, spaced) in [("team", None), ("men", Some("men")), ("nam", Some("nam"))] {
             english.reset();
             keys.chars().for_each(|c| {
                 english.key(c);
             });
             let labels = english.key_labels().unwrap();
-            assert!(labels.contains(&format!("\n \t{spaced}\n")), "{keys}: {labels}");
+            let space = labels.lines().find_map(|line| line.strip_prefix(" \t"));
+            assert_eq!(space, spaced, "{keys}: {labels}");
         }
         assert_eq!(w.peek('j').as_deref(), Some("việt"));
         assert_eq!(w.peek(','), None);

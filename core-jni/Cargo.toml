@@ -13,7 +13,7 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 # The shared core, pinned to a commit; it re-exports bamboo-core. Bump with the core.
-ngosen-bamboo = { git = "https://github.com/ngosen/ngosen", rev = "965918431d16c48e2a66bb1ec5710e6b4439c03c" }
+ngosen-bamboo = { git = "https://github.com/ngosen/ngosen", rev = "bedf9dc12626f9990aabe7210f247225a0f71560" }
 # Raw JNI type and function-table declarations only: no code, no transitive deps.
 jni-sys = "0.4.1"
 # Reads and writes the learned-words backup file the Linux settings share; a hand parser for an
