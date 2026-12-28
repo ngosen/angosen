@@ -986,6 +986,12 @@ class Composer(
     }
 
     /**
+     * Whether [text], written by our own keys, may still be edited. BiAn changes what it wrote
+     * with nearly every word, so an editor that cannot answer is taken at its silence there.
+     */
+    private fun stands(text: String) = if (engine.bian) !movedFrom(text) else caretAfter(text)
+
+    /**
      * [caretAfter] for edits that predate picks (the double-space period, long-press
      * alternates): an editor that cannot answer, or a caret not known yet, keeps them working as
      * before rather than turning them off.
@@ -1494,13 +1500,13 @@ class Composer(
         // before is left as it stands: the field there is not checked. The edit rewrites more of
         // the word than a key does, so the editor must still show the word where this class put
         // it. With the caret not known, the same word elsewhere could pass: the word stays as typed.
-        val applies = change != null && commit.endsWith(change.first) && caretAfter(shown)
+        val applies = change != null && commit.endsWith(change.first) && stands(shown)
         if (applies) commit = commit.dropLast(change!!.first.length) + change.second
         // A key moved across a Space changes the words before this commit too. The field must
         // still show them where this class wrote them, right before the word shown.
         val back = change?.first?.takeIf { reach && !applies && it.length > commit.length && it.endsWith(commit) }
             ?.dropLast(commit.length)
-        val reaches = back != null && caretAfter(back + typed)
+        val reaches = back != null && stands(back + typed)
         if (reaches) {
             reachedBack = back!!
             commit = change!!.second
@@ -1709,7 +1715,7 @@ class Composer(
         }
         if (vietnamese && engine.bian && !needsSync && shown.isEmpty()) {
             val word = engine.openLast()
-            if (word != null && caretAfter("$word ")) {
+            if (word != null && stands("$word ")) {
                 moved(-1)
                 field.replace(1, "")
                 shown = word
@@ -1972,7 +1978,7 @@ class Composer(
      */
     private fun enterBian(spaced: Boolean): Boolean {
         endBian()
-        if (spaced && caretAfter(" ")) edit(" ", "")
+        if (spaced && stands(" ")) edit(" ", "")
         refresh()
         return true
     }
@@ -1986,7 +1992,7 @@ class Composer(
         engine.reset()
         shown = ""
         val back = change?.first?.takeIf { it.endsWith(commit) }?.dropLast(commit.length)
-        if (back != null && caretAfter(back + before)) {
+        if (back != null && stands(back + before)) {
             edit(back + before, change.second)
         } else if (before.isNotEmpty() && !movedFrom(before)) {
             edit(before, commit)
@@ -2005,7 +2011,7 @@ class Composer(
         val commit = engine.takeCommit()
         shown = engine.preedit()
         last = null
-        if (caretAfter(before)) edit(before, commit + shown)
+        if (stands(before)) edit(before, commit + shown)
         refresh()
     }
 

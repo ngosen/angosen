@@ -237,6 +237,13 @@ class ComposerBianTest {
     }
 
     @Test
+    fun aMarkTakesTheSpaceBackWhereTheEditorTellsNothing() {
+        field.answers = false
+        type("vvtj,")
+        assertEquals("việt,", field.text)
+    }
+
+    @Test
     fun anAddressGetsItsKeysBack() {
         composer.address = true
         type("yes.")
