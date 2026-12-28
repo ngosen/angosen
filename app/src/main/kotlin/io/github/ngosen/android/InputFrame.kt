@@ -664,7 +664,7 @@ class InputFrame(
             Tool.UNDO, Tool.REDO -> it in chosen && undoAllowed
             Tool.ONE_HAND -> it in chosen && oneHandFits
             Tool.SPLIT -> it in chosen && splitFits
-            Tool.TELEX_WORD -> it in chosen && keyboard.method == Method.BIAN
+            Tool.TELEX_WORD -> it in chosen && keyboard.method == Method.BIAN && !keyboard.english
             else -> it in chosen
         }
     }
@@ -1104,7 +1104,7 @@ class InputFrame(
                 Tool.UNDO, Tool.REDO -> undoAllowed
                 Tool.ONE_HAND -> oneHandFits
                 Tool.SPLIT -> splitFits
-                Tool.TELEX_WORD -> keyboard.method == Method.BIAN
+                Tool.TELEX_WORD -> keyboard.method == Method.BIAN && !keyboard.english
                 else -> true
             }
         }

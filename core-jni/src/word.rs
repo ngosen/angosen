@@ -626,7 +626,10 @@ impl Word {
         }
         lines.push('\n');
         for end in &hints.ends {
-            lines += &format!("{}\t{}\n", end.key, end.word);
+            // Space may give an English word its keys back, which the hint does not say.
+            let spaced = (end.key == ' ').then(|| self.typing.peek(Key::Char(' ')).commit);
+            let word = spaced.as_deref().map(str::trim).filter(|w| !w.is_empty());
+            lines += &format!("{}\t{}\n", end.key, word.unwrap_or(&end.word));
         }
         Some(lines)
     }
@@ -1182,6 +1185,15 @@ mod tests {
         assert_eq!(w.rank_keys(&['t', 's', 'q', ' '], true), [1.0, 1.0, 0.0, 0.0]);
         w.key('t');
         assert_eq!(w.key_labels().as_deref(), Some("\ns\tviết\nj\tviệt\n"));
+        let mut english = Word::new(Method::BiAn, lists());
+        for (keys, spaced) in [("pig", "pig"), ("nam", "nam")] {
+            english.reset();
+            keys.chars().for_each(|c| {
+                english.key(c);
+            });
+            let labels = english.key_labels().unwrap();
+            assert!(labels.contains(&format!("\n \t{spaced}\n")), "{keys}: {labels}");
+        }
         assert_eq!(w.peek('j').as_deref(), Some("việt"));
         assert_eq!(w.peek(','), None);
         w.type_telex_word();

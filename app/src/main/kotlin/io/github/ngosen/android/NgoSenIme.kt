@@ -60,6 +60,7 @@ import io.github.ngosen.keyboard.LearnedWords
 import io.github.ngosen.keyboard.Learning
 import io.github.ngosen.keyboard.Method
 import io.github.ngosen.keyboard.Pinch
+import io.github.ngosen.keyboard.Shift
 import io.github.ngosen.keyboard.Swipe
 import io.github.ngosen.keyboard.Touch
 import io.github.ngosen.keyboard.ToolGrid
@@ -657,7 +658,11 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         override fun onEndWord(word: String) {
             // Written first, a character waiting for its finger may lead to other words.
             keyboard?.resolvePending(commit = true)
-            composer.keyLabels()?.words?.firstOrNull { it.second == word }?.let { (key, _) -> onText(key.toString(), Touch.NONE) }
+            composer.keyLabels()?.words?.firstOrNull { it.second == word }?.let { (key, _) ->
+                // As the key itself would come: a capital keeps a word in capitals.
+                val locked = keyboard?.shift?.mode == Shift.Mode.LOCKED
+                onText(if (locked) key.uppercase() else key.toString(), Touch.NONE)
+            }
             updateShift()
         }
 
@@ -1393,7 +1398,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         val now = if (searching() == null) composer.keyLabels() else null
         kb.holdMarks = now == null
         kb.labels = now?.takeIf { prefs.bianLabels }
-        frame?.showEnds(if (now != null && prefs.suggestWords) now.words.map { it.second } else emptyList())
+        frame?.showEnds(if (now != null && prefs.suggestWords && fieldSuggests) now.words.map { it.second } else emptyList())
     }
 
     override fun onSwiped(swipe: Swipe) {
@@ -1922,6 +1927,8 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         val english = !prefs.english
         prefs.english = english
         keyboard?.english = english
+        // Its tools differ: English has no Telex word to type.
+        frame?.methodChanged()
         // A field that never takes marks (a password, an address) stays plain either way.
         composer.switchTo(fieldVietnamese && !english)
         if (fieldVietnamese && english) loadEnglish()
