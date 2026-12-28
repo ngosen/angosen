@@ -29,6 +29,13 @@ object Alternates {
         'ư' to each("ừứửữự"),
     )
     private val MARKED = each("aeiouyd")
+
+    /** What BiAn's letters page has no keys for. */
+    private val BESIDE_SEMICOLON = listOf(",", ".")
+
+    private fun letters(layout: Layout) =
+        layout.page.let { it === Layouts.LETTERS || it === Layouts.LETTERS_WITH_DIGITS }
+
     private val KEYS = mapOf('â' to "a", 'ă' to "a", 'ê' to "e", 'ô' to "o", 'ơ' to "o", 'ư' to "u")
 
     private fun each(letters: String) = letters.map(Char::toString)
@@ -64,6 +71,7 @@ object Alternates {
         if (key.kind != KeyKind.CHAR) return emptyList()
         // Pads offer only the phone's +: sentence marks have no place in a number.
         if (Layouts.isPad(layout)) return listOfNotNull(hint(key, layout))
+        if (key.text == ";" && letters(layout)) return BESIDE_SEMICOLON
         if (!marks && key.text in MARKED) return listOfNotNull(hint(key, layout, symbols))
         val capital = typed != key.text && typed == key.text.uppercase()
         val shape = before?.let(::shaped)?.takeIf { KEYS[it] == key.text }
@@ -82,6 +90,7 @@ object Alternates {
     fun hint(key: Key, layout: Layout, symbols: Boolean = true): String? = when {
         // A phone number's + has no other key on its pad.
         layout === Layouts.PHONE && key.text == "0" -> "+"
+        key.text == ";" && letters(layout) -> BESIDE_SEMICOLON.first()
         !symbols -> null
         layout.page == Layouts.LETTERS -> DIGITS[key.text] ?: MARKS[key.text]
         layout.page == Layouts.LETTERS_WITH_DIGITS -> MARKS[key.text]

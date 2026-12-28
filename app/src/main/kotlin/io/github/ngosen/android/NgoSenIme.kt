@@ -644,6 +644,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
             learner.reset()
             prefs.method = prefs.otherMethod
             applyMethod()
+            showPage()
             composer.methodChanged()
             updateSwipes()
             updateShift()
@@ -1222,7 +1223,12 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         keyboard?.method = method
         keyboard?.otherMethod = prefs.otherMethod
         frame?.methodChanged()
-        keyboard?.letters = method.letters(prefs.digitRow)
+    }
+
+    /** The letters page for what the field takes and how it is typed now. */
+    private fun showPage() {
+        val plain = !fieldVietnamese || prefs.english || composer.address
+        keyboard?.letters = prefs.method.letters(prefs.digitRow, plain)
     }
 
     // Sideways, the default is a full-screen editor that hides the app; keep the app in view and
@@ -1465,6 +1471,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         composer.learnedHere = learnsHere
         composer.address = FieldKind.address(info.inputType)
         fieldVietnamese = FieldKind.vietnamese(info.inputType)
+        showPage()
         composer.plainChosen = fieldVietnamese && prefs.english
         if (composer.plainChosen) loadEnglish()
         // A selection may run backwards; a key replaces it from its first end.
@@ -1938,6 +1945,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         val english = !prefs.english
         prefs.english = english
         keyboard?.english = english
+        showPage()
         // Its tools differ: English has no Telex word to type.
         frame?.methodChanged()
         // A field that never takes marks (a password, an address) stays plain either way.

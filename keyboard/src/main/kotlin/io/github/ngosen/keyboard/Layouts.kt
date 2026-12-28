@@ -131,8 +131,30 @@ object Layouts {
         ),
     )
 
+    /** [this] with a `;` before the Space, for BiAn, where it is to start an English word. */
+    private fun Layout.withSemicolon(space: Float) = Layout(
+        rows.dropLast(1) + Row(
+            rows.last().keys.filter { it.kind != KeyKind.CHAR }.flatMap {
+                if (it.kind == KeyKind.SPACE) listOf(Key(KeyKind.CHAR, ";"), it.copy(width = space)) else listOf(it)
+            },
+        ),
+        page,
+    )
+
+    // As on an iPhone, the comma and the full stop are on the symbols page; holding `;` gives them too.
+    private val bianPages = listOf(LETTERS, LETTERS_WITH_DIGITS).map { it.withSemicolon(space = 6f) }
+
+    // A tablet has them in the row above.
+    private val bianTabletPages = tabletPages.take(2).map { it.withSemicolon(space = 6f) }
+
+    /** The letters page for BiAn. */
+    fun bian(digitRow: Boolean): Layout = bianPages[if (digitRow) 1 else 0]
+
     /** [l] as a tablet held sideways arranges it; the number pads stay as they are. */
-    fun onTablet(l: Layout): Layout = tabletPages.firstOrNull { it.page === l } ?: l
+    fun onTablet(l: Layout): Layout {
+        val bian = bianPages.indexOfFirst { it === l }
+        return if (bian >= 0) bianTabletPages[bian] else tabletPages.firstOrNull { it.page === l } ?: l
+    }
 
     /** Whether [l] is one of the pads for number fields. */
     fun isPad(l: Layout) = l === NUMBER || l === PHONE || l === PHONE_SYMBOLS || l === DATETIME

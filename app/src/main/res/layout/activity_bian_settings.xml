@@ -148,6 +148,11 @@
             <TextView
                 style="@style/Settings.PageNote"
                 android:layout_marginTop="16dp"
+                android:text="@string/bian_marks_note" />
+
+            <TextView
+                style="@style/Settings.PageNote"
+                android:layout_marginTop="16dp"
                 android:text="@string/bian_telex_note" />
 
             <TextView

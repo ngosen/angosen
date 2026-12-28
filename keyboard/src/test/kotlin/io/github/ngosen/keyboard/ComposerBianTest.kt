@@ -76,9 +76,9 @@ private class BianEngine : WordEngine {
                 commit = open!!.first + " "
                 keys = ""
             }
-            c == ',' && keys.isEmpty() && was != null -> {
-                commit = ","
-                change = " ," to ","
+            c in ",;" && keys.isEmpty() && was != null -> {
+                commit = "$c"
+                change = " $c" to "$c"
                 open = null
             }
             c.isLetter() -> {
@@ -138,6 +138,17 @@ class ComposerBianTest {
     fun aToneKeyWritesTheSpaceToo() {
         type("vvtjnam ")
         assertEquals("việt nam ", field.text)
+    }
+
+    @Test
+    fun aHeldSemicolonIsACommaRightAfterTheWord() {
+        type("vvtj;")
+        assertEquals("việt;", field.text)
+        assertTrue(composer.swapLast(","))
+        assertEquals("việt,", field.text)
+        type(" nam;")
+        composer.swapLast(",")
+        assertEquals("việt, nam,", field.text)
     }
 
     @Test
