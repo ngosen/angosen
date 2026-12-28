@@ -665,6 +665,7 @@
     <string name="libraries_std_summary">Đi kèm bộ công cụ Rust, nằm trong lõi gõ chữ</string>
     <string name="libraries_runtime">Kotlin và công cụ dựng Android</string>
     <string name="libraries_runtime_summary">Thư viện Kotlin, chú thích JetBrains, R8</string>
+    <string name="licences_data_credits">Nguồn của dữ liệu chữ</string>
     <string name="libraries_adapted">Mã chuyển thể</string>
     <string name="libraries_adapted_summary">Cách đọc nét vuốt theo VietTelex · MIT</string>
     <string name="licences_texts">Toàn văn giấy phép</string>

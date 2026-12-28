@@ -639,7 +639,7 @@ class Composer(
         // The word is finished only where the editor says it still stands: after a move or under a
         // selection not reported yet, finishing it would write elsewhere or into the selection.
         val target = expected.lastOrNull() ?: caret
-        val here = if (follows && !needsSync && shown.isNotEmpty()) beforeCaret(shown.length) else null
+        val here = if (follows && !needsSync && (shown.isNotEmpty() || engine.bian)) beforeCaret(shown.length) else null
         val inPlace = here != null && !here.selected && (target == UNKNOWN || here.caret == target) &&
             (here.text == shown || here.text == shown.uppercase(Locale.ROOT))
         if (inPlace) finishWord() else engine.reset()
@@ -1225,6 +1225,8 @@ class Composer(
                 last = null
                 return
             }
+            // The engine takes a Space for the one after its last word: not once the caret left it.
+            if (engine.bian && s == " " && shown.isEmpty() && prev != null && movedFrom(prev.after)) engine.reset()
             val before = shown
             // BiAn's own Space goes for a comma in an address field too.
             val after = type(cp, s, near, reach = !address || engine.bian)
@@ -1244,6 +1246,9 @@ class Composer(
                 // The key rewrote words before it, so no alternate can retype it; a Space after a
                 // Space is still the double-space period.
                 s == " " -> LastKey(viaEngine = false, before = "", after = " ", spaceAfterWord = true)
+                // A mark in place of BiAn's Space: only the mark is swapped.
+                engine.bian && after == s && s in CLOSING ->
+                    LastKey(viaEngine = false, before = "", after = s, spaceAfterWord = false)
                 else -> null
             }
             return
@@ -1966,19 +1971,26 @@ class Composer(
      * wrong rather than plain, and the Space a tone key wrote ([spaced]) goes, as nothing follows it.
      */
     private fun enterBian(spaced: Boolean): Boolean {
+        endBian()
+        if (spaced && caretAfter(" ")) edit(" ", "")
+        refresh()
+        return true
+    }
+
+    /** Ends the BiAn word being typed, with the words before it when they were one in English. */
+    private fun endBian() {
         val before = shown
         engine.enter()
         val commit = engine.takeCommit()
         val change = engine.takeChange()
+        engine.reset()
         shown = ""
         val back = change?.first?.takeIf { it.endsWith(commit) }?.dropLast(commit.length)
-        val old = (back ?: "") + before
-        val new = if (back == null) commit else change.second
-        if (caretAfter(old)) edit(old, new)
-        if (spaced && caretAfter(" ")) edit(" ", "")
-        engine.reset()
-        refresh()
-        return true
+        if (back != null && caretAfter(back + before)) {
+            edit(back + before, change.second)
+        } else if (before.isNotEmpty() && !movedFrom(before)) {
+            edit(before, commit)
+        }
     }
 
     /**
@@ -2007,7 +2019,7 @@ class Composer(
         dropped = null
         fixed = false
         picked = false
-        if (vietnamese && !needsSync && shown.isNotEmpty() && caretAfter(shown)) finishWord() else engine.reset()
+        if (vietnamese && !needsSync && (shown.isNotEmpty() || engine.bian) && caretAfter(shown)) finishWord() else engine.reset()
         shown = ""
         // The key may put text here or move to another field: read before the next letter.
         needsSync = true
@@ -2177,6 +2189,7 @@ class Composer(
     /** Ends the word being typed as the engine says, before text it does not take. */
     private fun finishWord() {
         maybeInside = false
+        if (engine.bian) return endBian()
         if (shown.isEmpty()) {
             engine.reset()
             return

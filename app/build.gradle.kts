@@ -270,6 +270,8 @@ abstract class CoreData : DefaultTask() {
         check(texts.resolve("GPL-3.0-or-later.txt").delete()) { "the core no longer keeps the GPL text" }
         licence.get().asFile.copyTo(texts.resolve("$OURS.txt"))
         notice.get().asFile.copyTo(texts.resolve("NOTICE.txt"))
+        // The core's notices name it as shipped beside them.
+        texts.resolve("DATA-CREDITS.txt").writeText(ourTerms(crate.resolveSibling("DATA-CREDITS.md")).substringAfter("-->").trimStart())
         val linked = linkedPackages(metadata, packages)
         // Packages from our own repositories (the core, Tim Sen) compile data files into the
         // library; their notices reach the APK only this way. Registry crates carry their own.

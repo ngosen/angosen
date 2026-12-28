@@ -7,7 +7,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 private class BianField(var text: String = "") : Field {
-    override fun beforeCaret(length: Int) = BeforeCaret(text.length, text.takeLast(length))
+    /** False for an editor that takes edits and tells nothing. */
+    var answers = true
+
+    override fun beforeCaret(length: Int) = if (answers) BeforeCaret(text.length, text.takeLast(length)) else null
     override fun textBeforeCursor(length: Int): CharSequence = text.takeLast(length)
     override fun replace(delete: Int, text: String) {
         this.text = this.text.dropLast(delete) + text
@@ -91,7 +94,8 @@ private class BianEngine : WordEngine {
     }
 
     override fun enter(): Boolean {
-        commit = preedit()
+        // As the real engine gives a code that is no word: its keys.
+        commit = words[keys] ?: keys
         if (open?.first == "é") change = "é " to "yes "
         keys = ""
         open = null
@@ -199,6 +203,37 @@ class ComposerBianTest {
         type("vvtj")
         composer.paste("Nam")
         assertEquals("việt Nam", field.text)
+    }
+
+    @Test
+    fun aPasteGivesAnEnglishWordBackFirst() {
+        type("yes")
+        composer.paste("!")
+        assertEquals("yes !", field.text)
+    }
+
+    @Test
+    fun aHeldMarkIsSwappedWhereItStands() {
+        type("vvtj,")
+        assertTrue(composer.swapLast("?"))
+        assertEquals("việt?", field.text)
+    }
+
+    @Test
+    fun aSpaceTypedElsewhereIsWritten() {
+        type("vvtj")
+        // The app moved the caret and has not said so yet.
+        field.text = "xong"
+        type(" ")
+        assertEquals("xong ", field.text)
+    }
+
+    @Test
+    fun enterEndsTheWordWhereTheEditorTellsNothing() {
+        field.answers = false
+        type("vvt")
+        composer.enter()
+        assertEquals("vvt", field.text)
     }
 
     @Test
