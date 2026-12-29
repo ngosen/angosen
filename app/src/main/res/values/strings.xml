@@ -548,7 +548,7 @@
     <string name="prefers_english">Ưu tiên từ tiếng Anh trùng phím</string>
     <string name="prefers_english_summary">Khi tắt, is, of ra í, ò trước; từ kia nằm trên thanh gợi ý. Chỉ dùng cho Telex.</string>
     <string name="prefers_english_example">is → is, em is → em í</string>
-    <string name="fix_typos">Sửa chữ gõ sai</string>
+    <string name="fix_typos">Sửa lỗi trượt phím</string>
     <string name="fix_typos_example">xem phmi → xem phim</string>
     <string name="section_fix_level">Mức sửa</string>
     <string name="fix_cautious">Thận trọng</string>
@@ -637,7 +637,7 @@
     <string name="report_settings_on">bật</string>
     <string name="report_settings_off">tắt</string>
     <!-- Settings line in the report: method, adding marks, fixing typos, fixing hỏi and ngã, learning words, emoji, English words first. -->
-    <string name="report_settings">%1$s · thêm dấu %2$s · sửa chữ gõ sai %3$s · sửa hỏi, ngã %4$s · học chữ %5$s · emoji %6$s · ưu tiên tiếng Anh %7$s</string>
+    <string name="report_settings">%1$s · thêm dấu %2$s · sửa lỗi trượt phím %3$s · sửa hỏi, ngã %4$s · học chữ %5$s · emoji %6$s · ưu tiên tiếng Anh %7$s</string>
     <string name="licences_lead">Bạn được dùng Ngó Sen miễn phí, kể cả khi đi làm. Ai cũng xem, sửa và chia sẻ được mã nguồn, miễn là không để kinh doanh; muốn bán hoặc đưa vào sản phẩm thương mại thì phải xin phép. Mã nguồn của đúng bản này nằm ở các dòng Mã nguồn, mỗi dòng ghi rõ phiên bản. Từ điển và thư viện của người khác bên dưới dùng theo giấy phép của họ. Văn bản giấy phép để nguyên tiếng Anh.</string>
     <string name="licences_source">Mã nguồn</string>
     <string name="source_app">Ngó Sen cho Android</string>
