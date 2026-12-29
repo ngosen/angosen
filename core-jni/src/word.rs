@@ -656,10 +656,17 @@ impl Word {
         self.bian_change = change;
     }
 
-    /// For Backspace right after a BiAn word and its Space: opens the word to type on and returns
-    /// it; the caller takes the Space out of the field. None when there is no such word.
+    /// For Backspace right after a BiAn word and one more character, its Space or a mark: opens the
+    /// word to type on and returns it; the caller takes that character out of the field. None when
+    /// there is no such word.
     pub fn open_last(&mut self) -> Option<String> {
-        if !self.bian() || self.typing.preedit() != " " {
+        // A mark, or a Space once a word was typed after it and erased again, is part of the text.
+        let after = match self.typing.preedit().as_ref() {
+            " " => true,
+            "" => self.typing.last_ended().is_none(),
+            _ => false,
+        };
+        if !self.bian() || !after {
             return None;
         }
         self.bian_types();
@@ -1231,7 +1238,7 @@ mod tests {
                     let gone = field.pop();
                     match word {
                         Some(word) => {
-                            assert_eq!(gone, Some(' '), "{keys}");
+                            assert!(gone.is_some_and(|c| !c.is_alphanumeric()), "{keys}: {gone:?}");
                             assert_eq!(w.preedit(), word, "{keys}");
                             assert!(field.ends_with(&word), "{keys}: {field:?} does not end with {word:?}");
                         }

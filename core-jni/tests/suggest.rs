@@ -400,7 +400,7 @@ fn type_bian(w: &mut Word, field: &mut String, keys: &str, starts_over: bool) {
             let word = w.open_last();
             let gone = field.pop();
             if let Some(word) = word {
-                assert_eq!(gone, Some(' '), "{keys:?}");
+                assert!(gone.is_some_and(|c| !c.is_alphanumeric()), "{keys:?}: {gone:?}");
                 assert!(field.ends_with(&word), "{keys:?}: {field:?} ends with {word:?}");
             } else {
                 // The keyboard keeps nothing to go on with here either.
@@ -705,4 +705,22 @@ fn bian_learns_a_last_word_sent_with_no_space() {
         w.message_sent();
     }
     assert!(learned_nam(&store) > 1.0 + 1e-9);
+}
+
+#[test]
+fn bian_goes_back_to_a_word_through_what_was_typed_after_it() {
+    for (keys, want) in [
+        ("mif nam<<<<<h", "minh"),
+        ("mif nam<<<<<hf", "mình "),
+        ("mif h<<<h", "minh"),
+        ("vvtj mif nam<<<<<hf", "việt mình "),
+        ("mif, nam<<<<", "mì,"),
+        ("mif,<<h", "minh"),
+    ] {
+        for starts_over in [false, true] {
+            let mut field = String::new();
+            type_bian(&mut suggesting_bian(), &mut field, keys, starts_over);
+            assert_eq!(field, want, "{keys:?} {starts_over}");
+        }
+    }
 }

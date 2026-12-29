@@ -200,8 +200,8 @@ interface WordEngine {
     val bian: Boolean get() = false
 
     /**
-     * Right after a BiAn word and its Space: opens the word to type on and returns it, for the
-     * caller to take the Space out of the field; null when no word is there.
+     * Right after a BiAn word and its Space or a mark: opens the word to type on and returns it,
+     * for the caller to take that character out of the field; null when no word is there.
      */
     fun openLast(): String? = null
 
@@ -1836,7 +1836,8 @@ class Composer(
         }
         if (vietnamese && engine.bian && !needsSync && shown.isEmpty()) {
             val word = engine.openLast()
-            if (word != null && stands("$word ")) {
+            val after = word?.let { field.textBeforeCursor(1)?.firstOrNull() ?: ' ' }
+            if (word != null && after != null && !after.isLetterOrDigit() && stands("$word$after")) {
                 moved(-1)
                 field.replace(1, "")
                 shown = word
