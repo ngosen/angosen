@@ -11,7 +11,7 @@
   show at their last letter, as `mixed`. `ver` is `vẻ`, more common, unless an English word comes before: `server ver`.
 - BiAn has ô on `k` and ơ on `g`, away from the side of the screen; a setting puts them on `l` and `p`, as on a
   computer.
-- BiAn offers the words likely to come next after each word.
+- BiAn offers the words likely to come next after each word, and words for its first two keys.
 - BiAn has no swipe typing or typo fixing yet. Telex stays the default.
 - The tool that switches the typing method goes back to the one used before.
 

@@ -240,9 +240,15 @@ impl Word {
     /// Commits suggestion `i` of the last list and a Space in place of the word being typed;
     /// [`Word::take_commit`] then gives the text. False when there is no such suggestion.
     pub fn pick(&mut self, i: usize) -> bool {
+        self.typing.pick(i)
+    }
+
+    /// [`Word::pick`] in BiAn, with the word as the field will show it: Shift may have given it
+    /// capitals. False also when `text` is another word.
+    pub fn pick_as(&mut self, i: usize, text: &str) -> bool {
         let spaced = self.typing.preedit().starts_with(' ');
-        let picked = self.typing.pick(i);
-        if self.bian() && picked {
+        let picked = self.typing.pick_as(i, text);
+        if picked {
             self.bian_types();
             self.settle_bian(spaced);
         }

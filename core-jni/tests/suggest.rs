@@ -379,12 +379,17 @@ fn suggesting_bian() -> Word {
 /// `!` picks the first word offered, `<` is Backspace, anything else a key; the field starts over
 /// before each when `starts_over`.
 fn type_bian(w: &mut Word, field: &mut String, keys: &str, starts_over: bool) {
+    let mut known = false;
     for ch in keys.chars() {
-        if starts_over {
+        if starts_over && known {
             w.reset();
             w.new_field();
-            w.resume();
+            assert!(w.resume(), "{keys:?}");
         }
+        if ch == '!' && w.suggestions().is_empty() {
+            continue;
+        }
+        known = true;
         if ch == '<' && w.preedit().is_empty() {
             let word = w.open_last();
             let gone = field.pop();
@@ -392,14 +397,19 @@ fn type_bian(w: &mut Word, field: &mut String, keys: &str, starts_over: bool) {
                 assert_eq!(gone, Some(' '), "{keys:?}");
                 assert!(field.ends_with(&word), "{keys:?}: {field:?} ends with {word:?}");
             } else {
+                // The keyboard keeps nothing to go on with here either.
                 w.reset();
+                known = false;
             }
             continue;
         }
         let before = w.preedit().len();
         let took = match ch {
-            '!' if w.suggestions().is_empty() => continue,
-            '!' => w.pick(0),
+            '!' => {
+                let word = w.suggestions()[0].clone();
+                assert!(w.pick_as(0, &word), "{keys:?}");
+                true
+            }
             '<' => w.backspace(),
             _ => w.key(ch),
         };
@@ -442,16 +452,31 @@ fn bian_offers_next_words_and_a_pick_is_as_typed() {
 }
 
 #[test]
-fn bian_offers_nothing_inside_a_word_and_refuses_an_old_list() {
+fn bian_offers_words_for_the_keys_typed_and_refuses_an_old_list() {
     let mut w = suggesting_bian();
     let mut field = String::new();
     type_bian(&mut w, &mut field, "vvtj", false);
-    assert!(!w.suggestions().is_empty());
-    type_bian(&mut w, &mut field, "n", false);
-    assert!(!w.pick(0));
-    assert_eq!(w.preedit(), "n");
+    let next = w.suggestions()[0].clone();
+    type_bian(&mut w, &mut field, "k", false);
+    assert!(!w.pick_as(0, &next));
+    assert_eq!(w.preedit(), "kh");
     assert_eq!(w.take_commit(), "");
-    assert!(w.suggestions().is_empty());
+    let words = w.suggestions();
+    assert!(words.iter().all(|word| word.starts_with("kh")), "{words:?}");
+    type_bian(&mut w, &mut field, "!", false);
+    assert_eq!(field, format!("việt {} ", words[0]));
+}
+
+#[test]
+fn bian_opens_a_word_picked_with_shift() {
+    let mut w = suggesting_bian();
+    let mut field = String::new();
+    type_bian(&mut w, &mut field, "vvtj", false);
+    let i = w.suggestions().iter().position(|word| word == "nam").unwrap();
+    assert!(!w.pick_as(i, "năm"));
+    assert!(w.pick_as(i, "NAM"));
+    assert_eq!(w.take_commit(), "NAM ");
+    assert_eq!(w.open_last().as_deref(), Some("NAM"));
 }
 
 #[test]

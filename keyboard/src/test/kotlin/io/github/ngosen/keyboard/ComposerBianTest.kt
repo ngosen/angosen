@@ -143,13 +143,18 @@ private class BianEngine : WordEngine {
         word
     }
     override fun spaceChangesWord() = open?.first == "không"
-    override fun suggestions() = if (open?.first == "việt" && keys.isEmpty()) listOf("nam", "nữ") else emptyList()
-    override fun pick(i: Int): Boolean {
-        val word = suggestions().getOrNull(i) ?: return false
+    override fun suggestions() = when {
+        keys == "v" -> listOf("việc", "vẫn")
+        open?.first == "việt" && keys.isEmpty() -> listOf("nam", "nữ")
+        else -> emptyList()
+    }
+    override fun pickAs(i: Int, text: String): Boolean {
+        if (!suggestions().getOrNull(i).equals(text, ignoreCase = true)) return false
         aside = null
         change = null
-        commit = "$word "
-        open = word to "nam"
+        keys = ""
+        commit = "$text "
+        open = text to "nam"
         return true
     }
 }
@@ -239,6 +244,19 @@ class ComposerBianTest {
         assertEquals("việt Nam ", field.text)
         composer.backspace()
         assertEquals("việt Nam", field.text)
+        assertEquals("open to type on", true, composer.keyLabels()?.open)
+    }
+
+    @Test
+    fun aWordPickedTakesThePlaceOfTheKeysTyped() {
+        composer.suggesting = true
+        type("vvtjv")
+        assertEquals("việt v", field.text)
+        assertEquals(listOf("việc", "vẫn"), composer.suggestions)
+        assertTrue(composer.pick("vẫn"))
+        assertEquals("việt vẫn ", field.text)
+        composer.backspace()
+        assertEquals("việt vẫn", field.text)
     }
 
     @Test

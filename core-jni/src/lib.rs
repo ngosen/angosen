@@ -739,6 +739,22 @@ pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_pick(
     i >= 0 && unsafe { word(h) }.pick(i as usize)
 }
 
+/// See `Word::pick_as`.
+///
+/// # Safety
+/// See [`word`]; `text` is a string of `env`.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_pickAs(
+    env: *mut JNIEnv,
+    _c: jclass,
+    h: jlong,
+    i: jint,
+    text: jstring,
+) -> jboolean {
+    let text = unsafe { from_java(env, text) };
+    i >= 0 && unsafe { word(h) }.pick_as(i as usize, &text)
+}
+
 /// # Safety
 /// See [`word`].
 #[unsafe(no_mangle)]

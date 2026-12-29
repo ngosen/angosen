@@ -86,6 +86,7 @@ internal object Core {
     @JvmStatic external fun messageSent(handle: Long)
     @JvmStatic external fun suggestions(handle: Long): String
     @JvmStatic external fun pick(handle: Long, i: Int): Boolean
+    @JvmStatic external fun pickAs(handle: Long, i: Int, text: String): Boolean
     @JvmStatic external fun closePick(handle: Long, codePoint: Int): Boolean
     @JvmStatic external fun takeBackPick(handle: Long): String?
     @JvmStatic external fun keyTapped(handle: Long, codePoint: Int, near: String, odds: DoubleArray): Boolean
@@ -341,6 +342,7 @@ internal class CoreWord(method: Int) : WordEngine, AutoCloseable {
         Core.suggestions(handle).let { if (it.isEmpty()) emptyList() else it.split('\n') }
 
     override fun pick(i: Int) = Core.pick(handle, i)
+    override fun pickAs(i: Int, text: String) = Core.pickAs(handle, i, text)
     override fun closePick(codePoint: Int) = Core.closePick(handle, codePoint)
     override fun takeBackPick() = Core.takeBackPick(handle)
 

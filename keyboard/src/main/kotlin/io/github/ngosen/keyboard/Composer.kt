@@ -59,6 +59,9 @@ interface WordEngine {
     /** Commits suggestion [i] and a Space in place of the word; [takeCommit] gives the text. */
     fun pick(i: Int): Boolean = false
 
+    /** [pick] in BiAn: the engine keeps the word as [text], what the field shows with Shift on. */
+    fun pickAs(i: Int, text: String): Boolean = false
+
     /**
      * A closing mark right after a pick, in place of the Space it added; [takeCommit] then gives
      * the replacement, or nothing for the mark as typed. False on any other key.
@@ -885,7 +888,7 @@ class Composer(
             else -> last?.after ?: return false
         }
         if (!caretAfter(before)) return false
-        if (!engine.pick(i)) {
+        if (!(if (engine.bian) engine.pickAs(i, word) else engine.pick(i))) {
             refresh()
             return false
         }
