@@ -400,7 +400,7 @@ abstract class CoreData : DefaultTask() {
         // Exported, or placed before a module, a macro reaches other files.
         val reachesOut = "macro_export" in code || Regex("""\bmod\s+\w+\s*;|\buse\s+${macro.groupValues[1]}\b""") in code
         if (macro.groupValues[2] != argument || at > end || reachesOut) return null
-        val uses = Regex("""\b${macro.groupValues[1]}!""").findAll(code).count()
+        val uses = Regex("""\b${macro.groupValues[1]}\s*!""").findAll(code).count()
         val directories = Regex("""\b${macro.groupValues[1]}!\("([^"]*)"\)""").findAll(code).map { it.groupValues[1] }.toList()
         return directories.map { it + name }.takeIf { it.isNotEmpty() && it.size == uses }
     }
