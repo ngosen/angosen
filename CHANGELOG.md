@@ -9,6 +9,8 @@
   and the labels on the keys. "Một chữ Telex" in the tool grid types the next word in Telex.
 - BiAn keeps English words and names as typed once Space or a mark ends them: `ios`, `server`, `kurosaki`. Longer ones
   show at their last letter, as `mixed`. `ver` is `vẻ`, more common, unless an English word comes before: `server ver`.
+- BiAn has ô on `k` and ơ on `g`, away from the side of the screen; a setting puts them on `l` and `p`, as on a
+  computer.
 - BiAn has no swipe typing, next-word suggestions or typo fixing yet. Telex stays the default.
 - The tool that switches the typing method goes back to the one used before.
 

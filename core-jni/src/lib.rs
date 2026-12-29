@@ -842,8 +842,9 @@ pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_setBian(
     h: jlong,
     level: jint,
     writes_y: jboolean,
+    short_reach: jboolean,
 ) {
-    unsafe { word(h) }.set_bian(level, writes_y);
+    unsafe { word(h) }.set_bian(level, writes_y, short_reach);
 }
 
 /// See `Word::open_last`; null for none.

@@ -53,7 +53,7 @@ internal object Core {
     @JvmStatic external fun destroy(handle: Long)
     @JvmStatic external fun setMethod(handle: Long, method: Int)
     @JvmStatic external fun setPrefersEnglish(handle: Long, on: Boolean)
-    @JvmStatic external fun setBian(handle: Long, level: Int, writesY: Boolean)
+    @JvmStatic external fun setBian(handle: Long, level: Int, writesY: Boolean, shortReach: Boolean)
     @JvmStatic external fun openLast(handle: Long): String?
     @JvmStatic external fun spaceChangesWord(handle: Long): Boolean
     @JvmStatic external fun typeTelexWord(handle: Long)
@@ -307,7 +307,8 @@ internal class CoreWord(method: Int) : WordEngine, AutoCloseable {
     }
 
     /** BiAn's shorter ways, [level] 1 to 3, and lý written with y; a change starts the engine anew. */
-    fun setBian(level: Int, writesY: Boolean) = Core.setBian(handle, level, writesY)
+    fun setBian(level: Int, writesY: Boolean, shortReach: Boolean) =
+        Core.setBian(handle, level, writesY, shortReach)
 
     override fun openLast() = Core.openLast(handle)
     override fun spaceChangesWord() = Core.spaceChangesWord(handle)

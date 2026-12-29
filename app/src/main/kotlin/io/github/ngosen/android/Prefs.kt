@@ -108,6 +108,14 @@ internal class Prefs(private val context: Context) {
         get() = prefs.getInt(BIAN_LEVEL, 1).coerceIn(1, 3)
         set(value) = prefs.edit().putInt(BIAN_LEVEL, value).apply()
 
+    /**
+     * Whether ô and ơ are on k and g in BiAn rather than on l and p, at the screen's side. On, unlike
+     * on a computer: here the keys show what they type.
+     */
+    var bianShortReach: Boolean
+        get() = prefs.getBoolean(BIAN_SHORT_REACH, true)
+        set(value) = prefs.edit().putBoolean(BIAN_SHORT_REACH, value).apply()
+
     /** Whether BiAn writes lý and mỹ for the keys of lí and mĩ. */
     var bianWritesY: Boolean
         get() = prefs.getBoolean(BIAN_Y, false)
@@ -505,6 +513,7 @@ internal class Prefs(private val context: Context) {
     fun forBackup(): Map<String, Any?> = mapOf(
         METHOD to method.id,
         BIAN_LEVEL to bianLevel,
+        BIAN_SHORT_REACH to bianShortReach,
         BIAN_Y to bianWritesY,
         BIAN_LABELS to bianLabels,
         ADDS_MARKS to addsMarks,
@@ -622,6 +631,7 @@ internal class Prefs(private val context: Context) {
         const val METHOD = "method"
         const val METHOD_BEFORE = "method_before"
         const val BIAN_LEVEL = "bian_level"
+        const val BIAN_SHORT_REACH = "bian_short_reach"
         const val BIAN_Y = "bian_y"
         const val BIAN_LABELS = "bian_labels"
         const val TOOLBAR = "toolbar"
@@ -672,6 +682,7 @@ internal class Prefs(private val context: Context) {
             SettingKey(FIX_MISSPELLINGS, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(PREFERS_ENGLISH, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(BIAN_LEVEL, Kind.NUMBER, Goes.ANYWHERE),
+            SettingKey(BIAN_SHORT_REACH, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(BIAN_Y, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(BIAN_LABELS, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(CHAT_SHORTHAND, Kind.FLAG, Goes.ANYWHERE),

@@ -278,12 +278,15 @@ abstract class CoreData : DefaultTask() {
         val ours = linked.filter { (it["source"] as String?).orEmpty().startsWith("git+") }
         val embedded = ours.flatMap { embeddedFiles(File(it["manifest_path"] as String).parentFile) }.distinct()
         check(embedded.isNotEmpty()) { "found no files compiled into ${ours.map { it["name"] }}" }
-        // The notices are kept by file name: two files of one name would lose one.
-        embedded.groupBy { it.name }.values.firstOrNull { it.size > 1 }
-            ?.let { throw GradleException("two compiled-in files named ${it.first().name}: $it") }
-        for (f in embedded.sortedBy { it.name }) {
+        // The notices are kept by file name, with the folder's before it where files share one: the
+        // core has a set of lists for each BiAn layout. Two of one name would still lose one.
+        val shared = embedded.groupBy { it.name }.filterValues { it.size > 1 }.keys
+        val names = embedded.associateWith { if (it.name in shared) "${it.parentFile.name}-${it.name}" else it.name }
+        names.entries.groupBy({ it.value }, { it.key }).values.firstOrNull { it.size > 1 }
+            ?.let { throw GradleException("two compiled-in files kept as ${names[it.first()]}: $it") }
+        for ((f, name) in names.entries.sortedBy { it.value }) {
             val notice = noticeOf(f) ?: throw GradleException("compiled into the library without a notice: $f")
-            licenses.resolve("data/${f.name}.license").apply { parentFile.mkdirs() }.writeText(ourTerms(notice))
+            licenses.resolve("data/$name.license").apply { parentFile.mkdirs() }.writeText(ourTerms(notice))
         }
         licenses.resolve("crates.txt").writeText(crateNotices(linked))
         licenses.resolve("rust-std.txt").writeText(standardLibraryNotices())
@@ -357,7 +360,7 @@ abstract class CoreData : DefaultTask() {
     /**
      * The files `include_str!` and `include_bytes!` put into a crate's code, outside tests and
      * vendored copies; `doc = include_str!(...)` only feeds the documentation. A call whose file
-     * is not a plain string (`concat!`, a macro argument) fails the build rather than slip by.
+     * is neither a plain string nor one [filesOfMacro] can tell fails the build rather than slip by.
      */
     private fun embeddedFiles(crate: File): List<File> {
         // Any delimiter and spacing Rust accepts: include_str!(..), include_str![..], include_str ! {..}.
@@ -371,14 +374,35 @@ abstract class CoreData : DefaultTask() {
                 val code = rs.readText()
                     .replace(Regex("""/\*.*?\*/""", RegexOption.DOT_MATCHES_ALL)) { it.value.replace(Regex("[^\n]"), " ") }
                     .replace(Regex("""(^|(?<=[\s;,(){}\]]))//[^\n]*""", RegexOption.MULTILINE)) { " ".repeat(it.value.length) }
-                include.findAll(code).filter { it.groupValues[1].isEmpty() }.map {
-                    val path = it.groups[2]?.value ?: throw GradleException(
-                        "cannot tell which file this compiles in: $rs:${code.take(it.range.first).count { c -> c == '\n' } + 1}",
-                    )
-                    rs.parentFile.resolve(path).normalize()
+                include.findAll(code).filter { it.groupValues[1].isEmpty() }.flatMap {
+                    val paths = it.groups[2]?.let { plain -> listOf(plain.value) }
+                        ?: filesOfMacro(code, it.range.first)
+                        ?: throw GradleException(
+                            "cannot tell which file this compiles in: $rs:${code.take(it.range.first).count { c -> c == '\n' } + 1}",
+                        )
+                    paths.map { path -> rs.parentFile.resolve(path).normalize() }
                 }
             }
             .toList()
+    }
+
+    /**
+     * The files of `include_str!(concat!($directory, "name"))` at [at], inside a macro whose only
+     * argument is that directory: one for each use of the macro. Null when the call has another
+     * shape, or when a use is not a plain string or could be in another file.
+     */
+    private fun filesOfMacro(code: String, at: Int): List<String>? {
+        val call = Regex("""include_(?:str|bytes)!\(concat!\(\$(\w+), "([^"]+)"\)\)""").matchAt(code, at) ?: return null
+        val (argument, name) = call.destructured
+        val macro = Regex("""macro_rules!\s*(\w+)\s*\{\s*\(\$(\w+):literal\)\s*=>""").findAll(code)
+            .lastOrNull { it.range.first < at } ?: return null
+        val end = code.indexOf("\n}", macro.range.first)
+        // Exported, or placed before a module, a macro reaches other files.
+        val reachesOut = "macro_export" in code || Regex("""\bmod\s+\w+\s*;|\buse\s+${macro.groupValues[1]}\b""") in code
+        if (macro.groupValues[2] != argument || at > end || reachesOut) return null
+        val uses = Regex("""\b${macro.groupValues[1]}!""").findAll(code).count()
+        val directories = Regex("""\b${macro.groupValues[1]}!\("([^"]*)"\)""").findAll(code).map { it.groupValues[1] }.toList()
+        return directories.map { it + name }.takeIf { it.isNotEmpty() && it.size == uses }
     }
 
     /** A file's notice: `name.license` (REUSE) or `LICENSE.name` beside it, not empty. */
