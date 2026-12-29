@@ -659,6 +659,9 @@ class Presses(
         if (letter?.id == id) slide(x, y)
     }
 
+    /** Whether finger [id] is on Ctrl, where its last place chooses the mark. */
+    fun holdsCtrl(id: Int) = id == ctrlPointer && id in down
+
     /** The alternate under the finger holding them, by index. */
     fun select(index: Int) {
         val selected = index.coerceIn(0, alts.size - 1)
@@ -775,8 +778,17 @@ class Presses(
         if (altsShown) out.alternatesChanged()
     }
 
-    /** Another field took the keyboard: a hold on the space bar moves nothing there. */
-    fun fieldChanged() {
+    /**
+     * Another field took the keyboard, or the [same] one started over: a hold on the space bar
+     * moves nothing there, and one on Ctrl writes nothing in another.
+     */
+    fun fieldChanged(same: Boolean = false) {
+        if (!same) {
+            timers.cancel(showMarks)
+            pending.remove(ctrlPointer)
+            if (onCtrl) closeAlternates()
+            ctrlPointer = -1
+        }
         timers.cancel(startTracking)
         stopTracking()
     }

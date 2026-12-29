@@ -725,8 +725,8 @@ impl Word {
     }
 
     /// Ctrl: keeps a word as typed, the one before the caret if it looks foreign, or else the
-    /// next. What the field ends with and what to put there, None when nothing in it changes; a
-    /// second call takes the first back.
+    /// next. What the field ends with and what to put there, the same when only the word being
+    /// typed changes and None when that does not either; a second call takes the first back.
     pub fn tap_as_typed(&mut self) -> Option<(String, String)> {
         if !self.bian() {
             return None;
@@ -734,6 +734,7 @@ impl Word {
         self.bian_types();
         self.bian_commit.clear();
         self.bian_change = None;
+        let was = self.preedit().to_owned();
         let mut old = self.typing.preedit().to_owned();
         self.typing.tap_as_typed();
         let mut new = self.typing.take_commit();
@@ -747,7 +748,7 @@ impl Word {
             }
         }
         new += self.typing.preedit();
-        (old != new).then_some((old, new))
+        (old != new || was != self.preedit()).then_some((old, new))
     }
 
     /// Whether the word is kept as typed, until it ends.

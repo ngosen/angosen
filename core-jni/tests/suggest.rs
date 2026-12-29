@@ -466,7 +466,15 @@ fn bian_keeps_a_word_as_typed_after_ctrl() {
             ("nam ues^", "nam ues"),
             ("vvtjkurosaki^", "việt kurosaki"),
             ("cosvirus^ vvtj", "có virus việt "),
+            ("vvtjuesugi^", "việt uesugi"),
+            ("awfuesugi^s nam ", "chừ uesugis nam "),
+            ("cosmifuesugi^", "có mì uesugi"),
+            ("cosmifuesugi^^", "có mifuesugi"),
+            ("cosmifuesugi^^^", "có mì tré ugi"),
+            ("cosmifuesugi^^^^", "có mì tré trơi"),
             ("nam vv^", "nam vv"),
+            ("mixed^s nam ", "mixeds nam "),
+            ("mixed^^ nam ", "mixed nam "),
             ("nam vv^^t", "nam viêt"),
         ] {
             let mut w = suggesting_bian();

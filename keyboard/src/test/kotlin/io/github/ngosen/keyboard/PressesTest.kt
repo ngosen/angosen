@@ -1879,4 +1879,22 @@ class PressesTest {
         clock.advance(1000)
         assertEquals(emptyList<String>(), out.done)
     }
+
+    @Test
+    fun ctrlHeldIntoAnotherFieldWritesNothingThere() {
+        bian()
+        for (hold in listOf(10L, 1000L)) {
+            out.done.clear()
+            down(0, ctrl)
+            clock.advance(hold)
+            presses.fieldChanged()
+            clock.advance(1000)
+            up(0, ctrl)
+            assertEquals(emptyList<String>(), out.done - "alternates")
+            down(0, ctrl)
+            presses.fieldChanged(same = true)
+            up(0, ctrl)
+            assertEquals("ctrl", out.done.last())
+        }
+    }
 }

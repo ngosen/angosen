@@ -32,7 +32,7 @@ private class BianField(var text: String = "") : Field {
  */
 private class BianEngine : WordEngine {
     override val bian = true
-    private val words = mapOf("vvtj" to "việt", "nam" to "nam", "yes" to "é", "k" to "không")
+    private val words = mapOf("vvtj" to "việt", "nam" to "nam", "noks" to "noks", "yes" to "é", "k" to "không")
     private val shown = mapOf("v" to "v", "vv" to "via", "vvt" to "viêt", "k" to "kh", "ye" to "e")
     private var keys = ""
     private var commit = ""
@@ -275,6 +275,15 @@ class ComposerBianTest {
         type("vv")
         composer.tapAsTyped()
         assertEquals("nam vvtjs vv", field.text)
+    }
+
+    @Test
+    fun ctrlTakesUpAWordThatShowsItsKeysAlready() {
+        type("noks")
+        assertEquals("noks ", field.text)
+        composer.tapAsTyped()
+        type("t ")
+        assertEquals("nokst ", field.text)
     }
 
     @Test

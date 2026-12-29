@@ -851,6 +851,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
             startQuery()
             val kb = keyboard ?: return
             pageBeforeSearch = kb.page
+            updateLetters()
             kb.showLetters()
             // The search takes taps only: a swipe there would swallow the letter keys it crossed.
             kb.swipes = false
@@ -1318,7 +1319,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         // A trackpad still held knew the text of the field before; dropped first, so ending it
         // settles nothing in this one.
         pad = null
-        keyboard?.fieldChanged()
+        keyboard?.fieldChanged(same = restarting)
         // A new field opens on the keys. Before its page is chosen: leaving the emoji search
         // puts back the page it started on, which must not replace this field's.
         frame?.closeEmoji()

@@ -213,8 +213,8 @@ interface WordEngine {
 
     /**
      * Ctrl in BiAn: a foreign word before the caret goes back to its keys and goes on as
-     * [preedit]; the pair is what the field ends with and what replaces it. With no such word,
-     * null, and the next one is typed as its keys. A second call takes the first back.
+     * [preedit]; the pair is what the field ends with and what replaces it, the same
+     * where the field shows its keys already. With no such word, null, and the next one is typed as its keys. A second call takes the first back.
      */
     fun tapAsTyped(): Pair<String, String>? = null
 

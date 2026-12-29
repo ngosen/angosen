@@ -586,6 +586,17 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         return OpenAlternates(presses.alts, presses.altSelected, grid)
     }
 
+    private fun followAlternates(event: MotionEvent) {
+        val i = event.findPointerIndex(presses.altPointer)
+        val k = presses.altKey ?: return
+        if (!presses.altsShown || i < 0) return
+        val x = event.getX(i)
+        val y = event.getY(i)
+        val fromX = altFromX ?: x.also { altFromX = it }
+        val fromY = altFromY ?: y.also { altFromY = it }
+        presses.select(altGrid(k).indexAt(x - fromX, y - fromY, fromX))
+    }
+
     private fun altGrid(k: PlacedKey) = AltGrid(k.centerX, presses.alts.size, width.toFloat(), density, oneRow = presses.onCtrl)
 
     /** The lift actually drawn after the height cap, in px. */
@@ -761,7 +772,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
      * would otherwise act ahead of it or on text it no longer belongs to.
      */
     /** Another field took the keyboard: a trackpad held, or about to be, ends. */
-    fun fieldChanged() = presses.fieldChanged()
+    fun fieldChanged(same: Boolean) = presses.fieldChanged(same)
 
     fun resolvePending(commit: Boolean) {
         if (!presses.waiting) return
@@ -1498,15 +1509,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
                     }
                 }
                 for (i in 0 until event.pointerCount) presses.move(event.getPointerId(i), event.getX(i), event.getY(i), event.eventTime)
-                val i = event.findPointerIndex(presses.altPointer)
-                val k = presses.altKey
-                if (presses.altsShown && i >= 0 && k != null) {
-                    val x = event.getX(i)
-                    val y = event.getY(i)
-                    val fromX = altFromX ?: x.also { altFromX = it }
-                    val fromY = altFromY ?: y.also { altFromY = it }
-                    presses.select(altGrid(k).indexAt(x - fromX, y - fromY, fromX))
-                }
+                followAlternates(event)
                 return true
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
@@ -1517,6 +1520,11 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
                 ) {
                     presses.drop(event.getPointerId(i))
                 } else {
+                    // A quick slide off Ctrl may have gone far enough only here.
+                    if (presses.holdsCtrl(event.getPointerId(i))) {
+                        presses.move(event.getPointerId(i), event.getX(i), event.getY(i), event.eventTime)
+                        followAlternates(event)
+                    }
                     presses.lift(event.getPointerId(i), event.getX(i), event.getY(i), event.eventTime)
                 }
             }
