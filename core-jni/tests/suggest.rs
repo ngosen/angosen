@@ -638,6 +638,17 @@ fn bian_learns_nothing_of_a_private_field_from_the_next_one() {
 }
 
 #[test]
+fn bian_types_abbreviations_with_d_stroke() {
+    for (keys, want) in [("ddk ", "đk "), ("sddt ", "sđt "), ("DDK ", "ĐK "), ("ddk,", "đk,")] {
+        for starts_over in [false, true] {
+            let mut field = String::new();
+            type_bian(&mut suggesting_bian(), &mut field, keys, starts_over);
+            assert_eq!(field, want, "{keys:?} {starts_over}");
+        }
+    }
+}
+
+#[test]
 fn bian_weighs_keys_by_the_sentence() {
     let ranked = |keys: &str, tried: &[char]| {
         let mut w = Word::new(Method::BiAn, lists());
