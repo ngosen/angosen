@@ -1180,8 +1180,12 @@ class Composer(
         onSuggestions?.invoke(now)
     }
 
-    /** The capitals Shift gives a word not yet begun; a word begun keeps its own. */
-    private fun casing(): Shift.Mode = if (shown.isEmpty()) shift else Shift.Mode.OFF
+    /**
+     * The capitals Shift gives a word not yet begun; a word begun keeps its own. BiAn's first key
+     * may be all there is of a word, which does not tell caps lock from a capital.
+     */
+    private fun casing(): Shift.Mode =
+        if (shown.isEmpty() || engine.bian && shift == Shift.Mode.LOCKED) shift else Shift.Mode.OFF
 
     private fun cased(text: String, casing: Shift.Mode): String = when (casing) {
         Shift.Mode.OFF -> text

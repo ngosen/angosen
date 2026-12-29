@@ -248,6 +248,16 @@ class ComposerBianTest {
     }
 
     @Test
+    fun aWordOfferedWithCapsLockIsInCapitals() {
+        composer.suggesting = true
+        composer.shift = Shift.Mode.LOCKED
+        type("v")
+        assertEquals(listOf("VIỆC", "VẪN"), composer.suggestions)
+        assertTrue(composer.pick("VẪN"))
+        assertEquals("VẪN ", field.text)
+    }
+
+    @Test
     fun aWordPickedTakesThePlaceOfTheKeysTyped() {
         composer.suggesting = true
         type("vvtjv")

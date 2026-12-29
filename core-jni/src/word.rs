@@ -239,8 +239,9 @@ impl Word {
 
     /// Commits suggestion `i` of the last list and a Space in place of the word being typed;
     /// [`Word::take_commit`] then gives the text. False when there is no such suggestion.
+    /// Not in BiAn, which has [`Word::pick_as`].
     pub fn pick(&mut self, i: usize) -> bool {
-        self.typing.pick(i)
+        !self.bian() && self.typing.pick(i)
     }
 
     /// [`Word::pick`] in BiAn, with the word as the field will show it: Shift may have given it
