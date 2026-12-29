@@ -903,6 +903,14 @@ class Composer(
         } else {
             edit(word, commit + shown)
         }
+        if (engine.bian) {
+            // As a tone key leaves a word: Backspace, a mark or a Space after it is the engine's.
+            last = LastKey(viaEngine = true, before = word, after = commit, spaceAfterWord = false, finished = true)
+            bianEnded = commit
+            keep()
+            refresh()
+            return true
+        }
         pickWrote = commit + shown
         pickedFrom = word
         pickedOver = suggestions.filter { it != suggestions[shownAt] }

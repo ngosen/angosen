@@ -137,6 +137,15 @@ private class BianEngine : WordEngine {
         word
     }
     override fun spaceChangesWord() = open?.first == "không"
+    override fun suggestions() = if (open?.first == "việt" && keys.isEmpty()) listOf("nam", "nữ") else emptyList()
+    override fun pick(i: Int): Boolean {
+        val word = suggestions().getOrNull(i) ?: return false
+        aside = null
+        change = null
+        commit = "$word "
+        open = word to "nam"
+        return true
+    }
 }
 
 class ComposerBianTest {
@@ -184,6 +193,55 @@ class ComposerBianTest {
             composer.start(field.text.length, vietnamese = true, sameField = true)
         }
         assertEquals("việt,", field.text)
+    }
+
+    private fun afterPick(then: String): String {
+        field.text = ""
+        composer.start(0, vietnamese = true)
+        composer.suggesting = true
+        type("vvtj")
+        assertEquals(listOf("nam", "nữ"), composer.suggestions)
+        assertTrue(composer.pick("nam"))
+        for (key in then) if (key == '<') composer.backspace() else type(key.toString())
+        return field.text
+    }
+
+    @Test
+    fun aWordPickedGoesOnAsOneTyped() {
+        assertEquals("việt nam ", afterPick(""))
+        assertEquals("việt nam", afterPick("<"))
+        assertEquals("việt nam,", afterPick(","))
+        assertEquals("việt nam ", afterPick(" "))
+        assertEquals("việt nam việt ", afterPick("vvtj"))
+        assertEquals("việt nam không ", afterPick("k "))
+    }
+
+    @Test
+    fun aWordPickedIsStillKnownWhereTheFieldStartsOver() {
+        afterPick("")
+        composer.start(field.text.length, vietnamese = true, sameField = true)
+        composer.backspace()
+        assertEquals("việt nam", field.text)
+    }
+
+    @Test
+    fun aWordPickedWithShiftGetsItsCapital() {
+        composer.suggesting = true
+        type("vvtj")
+        composer.shift = Shift.Mode.ONCE
+        assertTrue(composer.pick("Nam"))
+        assertEquals("việt Nam ", field.text)
+        composer.backspace()
+        assertEquals("việt Nam", field.text)
+    }
+
+    @Test
+    fun noWordIsPickedOnceTheCaretMoved() {
+        composer.suggesting = true
+        type("vvtj")
+        field.caret = 1
+        assertFalse(composer.pick("nam"))
+        assertEquals("việt ", field.text)
     }
 
     @Test

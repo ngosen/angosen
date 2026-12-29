@@ -73,7 +73,7 @@ dependencies = [
 [[package]]
 name = "ngosen-bamboo"
 version = "0.1.0"
-source = "git+https://github.com/ngosen/ngosen?rev=4d23d78da885e4bc8330362b52db77fa4b77906e#4d23d78da885e4bc8330362b52db77fa4b77906e"
+source = "git+https://github.com/ngosen/ngosen?rev=f8d1ff4d380adc42b63f47f1dcacbe3bc326c172#f8d1ff4d380adc42b63f47f1dcacbe3bc326c172"
 dependencies = [
  "bamboo-core",
  "libc",

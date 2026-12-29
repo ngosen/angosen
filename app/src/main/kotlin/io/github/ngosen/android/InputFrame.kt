@@ -889,7 +889,7 @@ class InputFrame(
         // Over a copy offered too: Android shows them nowhere else once the keyboard takes them.
         val filling = chips.isNotEmpty() && !clipsOpen && (!toolsOpen || toolsBeside) && !emoji && !searching && !voicing
         val offering = !filling && offered != null && !clipsOpen && !toolsOpen && !emoji && !searching && !voicing
-        val ending = endWords.isNotEmpty() && !taking
+        val ending = endWords.isNotEmpty() && words.isEmpty() && !taking
         endRow.visibility = if (ending) VISIBLE else GONE
         wordRow.visibility = if (ending) GONE else VISIBLE
         val suggesting = (words.isNotEmpty() || taking || offeredEmoji != null || ending) && !clipsOpen &&

@@ -106,6 +106,7 @@ fn fixing(level: i32) -> Fixing {
 fn settings(method: Method) -> Settings {
     Settings {
         input_method: method.name().to_owned(),
+        bian_offers_words: true,
         ..Settings::default()
     }
 }
@@ -239,7 +240,13 @@ impl Word {
     /// Commits suggestion `i` of the last list and a Space in place of the word being typed;
     /// [`Word::take_commit`] then gives the text. False when there is no such suggestion.
     pub fn pick(&mut self, i: usize) -> bool {
-        self.typing.pick(i)
+        let spaced = self.typing.preedit().starts_with(' ');
+        let picked = self.typing.pick(i);
+        if self.bian() && picked {
+            self.bian_types();
+            self.settle_bian(spaced);
+        }
+        picked
     }
 
     /// A closing mark right after a pick, taking the place of the Space it added; then
