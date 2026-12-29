@@ -724,6 +724,37 @@ impl Word {
         }
     }
 
+    /// Ctrl: keeps a word as typed, the one before the caret if it looks foreign, or else the
+    /// next. What the field ends with and what to put there, None when nothing in it changes; a
+    /// second call takes the first back.
+    pub fn tap_as_typed(&mut self) -> Option<(String, String)> {
+        if !self.bian() {
+            return None;
+        }
+        self.bian_types();
+        self.bian_commit.clear();
+        self.bian_change = None;
+        let mut old = self.typing.preedit().to_owned();
+        self.typing.tap_as_typed();
+        let mut new = self.typing.take_commit();
+        if let Some((from, to)) = self.typing.take_change() {
+            // The change is of the text up to the end of what was just committed.
+            if let Some(kept) = new.strip_suffix(from.as_str()) {
+                new = format!("{kept}{to}");
+            } else if let Some(before) = from.strip_suffix(new.as_str()) {
+                old.insert_str(0, before);
+                new = to;
+            }
+        }
+        new += self.typing.preedit();
+        (old != new).then_some((old, new))
+    }
+
+    /// Whether the word is kept as typed, until it ends.
+    pub fn as_typed(&self) -> bool {
+        self.bian() && self.typing.as_typed()
+    }
+
     /// For the key labels: a line for each key that goes on with the word, `key<TAB>sound`, an
     /// empty line, then one for each that ends it, `key<TAB>word`. None in another method and in
     /// a word typed in Telex.

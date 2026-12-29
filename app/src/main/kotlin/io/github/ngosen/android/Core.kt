@@ -57,6 +57,9 @@ internal object Core {
     @JvmStatic external fun openLast(handle: Long): String?
     @JvmStatic external fun spaceChangesWord(handle: Long): Boolean
     @JvmStatic external fun typeTelexWord(handle: Long)
+    /** The old and new text joined by U+001F, or null. */
+    @JvmStatic external fun tapAsTyped(handle: Long): String?
+    @JvmStatic external fun asTyped(handle: Long): Boolean
     @JvmStatic external fun keyLabels(handle: Long): String?
     @JvmStatic external fun resume(handle: Long): Boolean
     @JvmStatic external fun newField(handle: Long)
@@ -320,6 +323,8 @@ internal class CoreWord(method: Int) : WordEngine, AutoCloseable {
     override fun openLast() = Core.openLast(handle)
     override fun spaceChangesWord() = Core.spaceChangesWord(handle)
     override fun typeTelexWord() = Core.typeTelexWord(handle)
+    override fun tapAsTyped(): Pair<String, String>? = pair(Core.tapAsTyped(handle))
+    override fun asTyped() = Core.asTyped(handle)
     override fun resume() = Core.resume(handle)
     override fun keyLabels() = Core.keyLabels(handle)?.let(KeyLabels::parse)
 

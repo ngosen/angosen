@@ -27,6 +27,19 @@ object Layouts {
     /** Letters with a digit row on top, for VNI, where digits are the marks. */
     val LETTERS_WITH_DIGITS = Layout(listOf(Row(chars("1234567890"))) + LETTERS.rows)
 
+    // BiAn's letters: Ctrl types the next word as its keys, as on a computer, and holds the marks.
+    private val ctrlRow = Row(
+        listOf(
+            Key(KeyKind.SYMBOLS, width = 1.5f),
+            Key(KeyKind.CTRL, width = 1.5f),
+            Key(KeyKind.SPACE, width = 5.5f),
+            Key(KeyKind.ENTER, width = 1.5f),
+        ),
+    )
+
+    val BIAN = Layout(LETTERS.rows.dropLast(1) + ctrlRow, LETTERS)
+    val BIAN_WITH_DIGITS = Layout(LETTERS_WITH_DIGITS.rows.dropLast(1) + ctrlRow, LETTERS_WITH_DIGITS)
+
     val SYMBOLS = Layout(
         listOf(
             Row(chars("1234567890")),
@@ -132,7 +145,21 @@ object Layouts {
     )
 
     /** [l] as a tablet held sideways arranges it; the number pads stay as they are. */
-    fun onTablet(l: Layout): Layout = tabletPages.firstOrNull { it.page === l } ?: l
+    fun onTablet(l: Layout): Layout {
+        val page = tabletPages.firstOrNull { it.page === l.page } ?: return l
+        return if (l === BIAN || l === BIAN_WITH_DIGITS) withCtrl(page) else page
+    }
+
+    // The marks have keys of their own there: only the space bar gives way.
+    private fun withCtrl(l: Layout) = tabletCtrl.getOrPut(l) {
+        val last = l.rows.last().keys.flatMap {
+            if (it.kind == KeyKind.SPACE) listOf(Key(KeyKind.CTRL, width = CTRL), it.copy(width = it.width - CTRL)) else listOf(it)
+        }
+        Layout(l.rows.dropLast(1) + Row(last), l.page)
+    }
+
+    private const val CTRL = 1.6f
+    private val tabletCtrl = HashMap<Layout, Layout>()
 
     /** Whether [l] is one of the pads for number fields. */
     fun isPad(l: Layout) = l === NUMBER || l === PHONE || l === PHONE_SYMBOLS || l === DATETIME

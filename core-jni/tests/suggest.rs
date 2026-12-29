@@ -409,6 +409,15 @@ fn type_bian(w: &mut Word, field: &mut String, keys: &str, starts_over: bool) {
             }
             continue;
         }
+        if ch == '^' {
+            // The change is the whole of it, the word now being typed included.
+            if let Some((old, new)) = w.tap_as_typed() {
+                assert!(field.ends_with(&old), "{keys:?}: {field:?} ends with {old:?}");
+                field.truncate(field.len() - old.len());
+                field.push_str(&new);
+            }
+            continue;
+        }
         let before = w.preedit().len();
         let took = match ch {
             '!' => {
@@ -439,6 +448,49 @@ fn type_bian(w: &mut Word, field: &mut String, keys: &str, starts_over: bool) {
             field.push(ch);
         }
     }
+}
+
+#[test]
+fn bian_keeps_a_word_as_typed_after_ctrl() {
+    for starts_over in [false, true] {
+        for (keys, shown) in [
+            ("^uesugi vvtj", "uesugi việt "),
+            ("^test nam ", "test nam "),
+            ("vvtj^test vvtj", "việt test việt "),
+            ("^^vvtj", "việt "),
+            ("^Test, vvtj", "Test, việt "),
+            ("^tes<<s vvtj", "ts việt "),
+            ("uesugi^", "uesugi"),
+            ("uesugi^s nam ", "uesugis nam "),
+            ("ues^ugi nam ", "uesugi nam "),
+            ("nam ues^", "nam ues"),
+            ("vvtjkurosaki^", "việt kurosaki"),
+            ("cosvirus^ vvtj", "có virus việt "),
+            ("nam vv^", "nam vv"),
+            ("nam vv^^t", "nam viêt"),
+        ] {
+            let mut w = suggesting_bian();
+            let mut field = String::new();
+            type_bian(&mut w, &mut field, keys, starts_over);
+            assert_eq!(field, shown, "{keys:?} {starts_over}");
+        }
+    }
+}
+
+#[test]
+fn bian_says_while_a_word_is_kept_as_typed() {
+    let mut w = suggesting_bian();
+    let mut field = String::new();
+    let mut on = |keys: &str| {
+        type_bian(&mut w, &mut field, keys, false);
+        (w.as_typed(), w.key_labels().is_none(), w.suggestions().is_empty())
+    };
+    assert!(!on("").0);
+    assert_eq!(on("^"), (true, true, true));
+    assert_eq!(on("tes"), (true, true, true));
+    assert!(!on("t ").0);
+    assert!(!on("^^").0);
+    assert!(on("ues^").0);
 }
 
 #[test]

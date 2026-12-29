@@ -1,7 +1,7 @@
 package io.github.ngosen.keyboard
 
 /** What a key does. Only [CHAR] keys carry text; the rest are drawn as icons or labels by the view. */
-enum class KeyKind { CHAR, SHIFT, BACKSPACE, ENTER, SPACE, SYMBOLS, LETTERS, MORE_SYMBOLS, PHONE_SYMBOLS, PHONE, TAB, CAPS_LOCK, EMOJI }
+enum class KeyKind { CHAR, SHIFT, BACKSPACE, ENTER, SPACE, SYMBOLS, LETTERS, MORE_SYMBOLS, PHONE_SYMBOLS, PHONE, TAB, CAPS_LOCK, EMOJI, CTRL }
 
 /**
  * One key. [width] is in key units: every row of a layout spans the same number of units,

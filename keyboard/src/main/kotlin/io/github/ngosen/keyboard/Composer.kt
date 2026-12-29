@@ -211,6 +211,16 @@ interface WordEngine {
     /** In BiAn, types the next word in Telex; the word being typed ends. */
     fun typeTelexWord() {}
 
+    /**
+     * Ctrl in BiAn: a foreign word before the caret goes back to its keys and goes on as
+     * [preedit]; the pair is what the field ends with and what replaces it. With no such word,
+     * null, and the next one is typed as its keys. A second call takes the first back.
+     */
+    fun tapAsTyped(): Pair<String, String>? = null
+
+    /** Whether keys now stay as typed, until the word ends. */
+    fun asTyped(): Boolean = false
+
     /** What the keys mean at this place in a BiAn word; null when they are plain letters. */
     fun keyLabels(): KeyLabels? = null
 
@@ -2178,6 +2188,36 @@ class Composer(
         if (stands(before)) edit(before, commit + shown)
         refresh()
     }
+
+    /** The Ctrl key: see [WordEngine.tapAsTyped]. */
+    fun tapAsTyped() {
+        if (!vietnamese || !engine.bian) return
+        if (needsSync) sync()
+        slipFixed = false
+        swapped = null
+        dropped = null
+        fixed = false
+        val change = engine.tapAsTyped()
+        if (change != null) {
+            val (old, new) = change
+            picked = false
+            if (stands(old)) {
+                shown = engine.preedit()
+                edit(old, new)
+                // Taken back, the word is ended again, and Backspace or a Space after it is the engine's.
+                val ended = shown.isEmpty()
+                last = if (ended) LastKey(viaEngine = true, before = "", after = new, spaceAfterWord = false, finished = true, picked = true) else null
+                bianEnded = new.takeIf { ended && it.endsWith(" ") }
+                keep()
+            } else {
+                lost()
+            }
+        }
+        refresh()
+    }
+
+    /** Whether Ctrl is on: the word is typed as its keys. */
+    val asTyped: Boolean get() = vietnamese && engine.bian && !needsSync && engine.asTyped()
 
     /** Ends the word being typed, before a key the app handles itself, such as Tab. */
     fun endWord() {

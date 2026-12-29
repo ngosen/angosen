@@ -81,6 +81,9 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         /** The Tab key, which only a tablet has. */
         fun onTab() = Unit
 
+        /** The Ctrl key, which only BiAn has. */
+        fun onCtrl() = Unit
+
         /** A character began to wait for its finger (the lift mode): note where it would go. */
         fun onWaitStarted() = Unit
 
@@ -115,6 +118,14 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             invalidate()
         }
 
+    /** Whether the word is typed as its keys: Ctrl is lit. */
+    var asTyped = false
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
+
     /** Whether a held letter offers its marked forms. */
     var holdMarks: Boolean
         get() = presses.holdMarks
@@ -125,6 +136,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     /** The letters page: plain QWERTY, or with a digit row for VNI. */
     var letters: Layout = Layouts.LETTERS
         set(value) {
+            if (field === value) return
             val onLetters = layout === field
             field = value
             presses.letters = value
@@ -242,6 +254,8 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         override fun enterHeld() = listener.onEnterHeld()
 
         override fun tab() = listener.onTab()
+
+        override fun ctrl() = listener.onCtrl()
 
         override fun emoji() {
             // Opens what holding Enter opens.
@@ -572,7 +586,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         return OpenAlternates(presses.alts, presses.altSelected, grid)
     }
 
-    private fun altGrid(k: PlacedKey) = AltGrid(k.centerX, presses.alts.size, width.toFloat(), density)
+    private fun altGrid(k: PlacedKey) = AltGrid(k.centerX, presses.alts.size, width.toFloat(), density, oneRow = presses.onCtrl)
 
     /** The lift actually drawn after the height cap, in px. */
     val raisePx: Float get() = raise
@@ -1126,6 +1140,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         // Where there is a Caps Lock key, it says so instead.
         KeyKind.SHIFT -> shift.mode == Shift.Mode.LOCKED && !onTablet()
         KeyKind.CAPS_LOCK -> shift.mode == Shift.Mode.LOCKED
+        KeyKind.CTRL -> asTyped
         else -> false
     }
 
@@ -1154,6 +1169,10 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             KeyKind.TAB -> drawTab(canvas, cx, cy)
             KeyKind.CAPS_LOCK -> drawCapsLock(canvas, cx, cy)
             KeyKind.EMOJI -> drawSmile(canvas, cx, cy)
+            KeyKind.CTRL -> {
+                drawText(canvas, "Ctrl", cx, cy, 0.75f)
+                if (!asTyped) drawMarks(canvas)
+            }
         }
     }
 
@@ -1186,7 +1205,13 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
 
     /** The language, or in BiAn the word a Space would end. */
     private fun spaceName() =
-        labels?.ends?.get(' ') ?: context.getString(if (english) R.string.space_english else R.string.app_name)
+        labels?.ends?.get(' ') ?: context.getString(
+            when {
+                asTyped -> R.string.space_as_typed
+                english -> R.string.space_english
+                else -> R.string.app_name
+            },
+        )
 
     private fun rest(color: Int) = Color.argb(Color.alpha(color) * REST_INK_PERCENT / 100, Color.red(color), Color.green(color), Color.blue(color))
 
@@ -1304,6 +1329,12 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         // No room even small: the letter matters more than the reminder of its alternate.
         hintPaint.textSize = KeyHint.size(letterSize, letterRight, letterTop, rect.width(), share, inset, density) ?: return
         canvas.drawText(digit, rect.right - inset, rect.top + inset + lettering.figures(hintPaint), hintPaint)
+    }
+
+    /** What holding Ctrl gives. Marks are mostly air: at a digit's size they are specks. */
+    private fun drawMarks(canvas: Canvas) {
+        hintPaint.textSize = minOf(MARKS_DP * density, rect.height() * 0.4f)
+        canvas.drawText(", .", rect.right - HINT_INSET_DP * density, rect.top + hintPaint.textSize * 0.6f, hintPaint)
     }
 
     private fun drawSpace(canvas: Canvas, cx: Float, cy: Float, resting: Boolean) {
@@ -1529,6 +1560,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         // The keys fading into a trackpad and back: quick, so the caret is free at once.
         const val TRACK_FADE_MS = 150L
 
+        const val MARKS_DP = 17f
         const val HINT_INSET_DP = 3f
 
         // The chevrons beside the name on the space bar, and a little air.

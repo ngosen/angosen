@@ -40,6 +40,14 @@ class AltGridTest {
     }
 
     @Test
+    fun aSingleRowGoesToTheRightOfTheFirst() {
+        val grid = AltGrid(80f, 4, 411f, 1f, oneRow = true)
+        assertEquals(1, grid.rows)
+        assertEquals(listOf(0, 1, 2, 3), (0..3).map(grid::column))
+        assertEquals(listOf(0, 0, 1, 2, 3, 3), listOf(-40f, 10f, 16f, 64f, 96f, 300f).map { grid.indexAt(it, -40f, 80f) })
+    }
+
+    @Test
     fun aDriftingFingerKeepsTheFirst() {
         val grid = AltGrid(41f, 8, 411f, 1f)
         for (dx in listOf(-14f, 0f, 14f)) for (dy in listOf(-14f, 0f, 14f)) assertEquals(0, grid.indexAt(dx, dy))

@@ -66,6 +66,24 @@ class LayoutsTest {
     }
 
     @Test
+    fun bianHasCtrlInPlaceOfTheMarksOnAPhoneAndBesideThemOnATablet() {
+        for ((bian, page) in listOf(Layouts.BIAN to Layouts.LETTERS, Layouts.BIAN_WITH_DIGITS to Layouts.LETTERS_WITH_DIGITS)) {
+            assertTrue(bian.page === page)
+            assertEquals(page.units, bian.units, 1e-3f)
+            assertEquals(
+                listOf(KeyKind.SYMBOLS, KeyKind.CTRL, KeyKind.SPACE, KeyKind.ENTER),
+                bian.rows.last().keys.map { it.kind },
+            )
+            val tablet = Layouts.onTablet(bian)
+            assertTrue(tablet.page === page && tablet === Layouts.onTablet(bian))
+            assertEquals(12.4f, tablet.units, 1e-3f)
+            val keys = tablet.rows.flatMap { it.keys }
+            assertEquals(1, keys.count { it.kind == KeyKind.CTRL })
+            assertEquals(listOf(",", "."), keys.map { it.text }.filter { it in listOf(",", ".") })
+        }
+    }
+
+    @Test
     fun holdingALetterOffersTheSameOnATablet() {
         for (p in pages) for (k in p.rows.flatMap { it.keys }) {
             assertEquals(Alternates.of(k, p, k.text), Alternates.of(k, Layouts.onTablet(p), k.text))

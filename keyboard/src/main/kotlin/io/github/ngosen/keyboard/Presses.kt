@@ -94,6 +94,9 @@ class Presses(
         /** The emoji key. */
         fun emoji() = Unit
 
+        /** Ctrl was tapped: in BiAn, the word is typed as its keys. */
+        fun ctrl() = Unit
+
         /** Whether the word the last key ended was fixed as a slip: its touches missed their keys. */
         fun slipFixed(): Boolean = false
 
@@ -316,13 +319,17 @@ class Presses(
         private set
 
     /** Where the finger holding the alternates is now, or null when its key wrote on landing. */
-    val altX: Float? get() = letter?.takeIf { it.id == altPointer }?.nowX
+    val altX: Float? get() = if (onCtrl) ctrlX else letter?.takeIf { it.id == altPointer }?.nowX
 
     /** As [altX], down the keys. */
-    val altY: Float? get() = letter?.takeIf { it.id == altPointer }?.nowY
+    val altY: Float? get() = if (onCtrl) ctrlY else letter?.takeIf { it.id == altPointer }?.nowY
+
+    /** Whether the open alternates are Ctrl's marks, which stand in one row. */
+    val onCtrl get() = altKey?.key?.kind == KeyKind.CTRL
 
     // A pad key with an alternate types only when the gesture ends: the key or the alternate,
     // once. Swapping after the fact could delete the character before a key the field refused.
+    // Ctrl's marks go in the same way.
     private var padKey: String? = null
     private var padNear = Touch.NONE
     private val showAlternates = Runnable {
@@ -396,6 +403,39 @@ class Presses(
         selecting = false
         out.feel(long = true)
         out.trackpad(true)
+    }
+
+    // The finger on Ctrl, until its marks open: where it landed and where it is.
+    private var ctrlPointer = -1
+    private var ctrlFromX = 0f
+    private var ctrlFromY = 0f
+    private var ctrlX = 0f
+    private var ctrlY = 0f
+    private val showMarks = Runnable { openMarks() }
+
+    private fun openMarks() {
+        val id = ctrlPointer
+        val k = down[id]?.takeIf { it.key.kind == KeyKind.CTRL } ?: return
+        if (!pending.remove(id)) return
+        timers.cancel(showMarks)
+        alts = CTRL_MARKS
+        altKey = k
+        altPointer = id
+        altSelected = 0
+        altsShown = true
+        padKey = alts[0]
+        padNear = Touch.NONE
+        out.alternatesOpened()
+        out.feel(long = true)
+    }
+
+    /** Sliding off Ctrl opens its marks without the wait of a hold, counted from where the finger landed. */
+    private fun slideCtrl(x: Float, y: Float) {
+        if (altsShown || ctrlPointer !in pending) return
+        val far = maxOf(x - ctrlFromX, ctrlFromY - y) >= FLICK_DP * dp
+        ctrlX = if (far) ctrlFromX else x
+        ctrlY = if (far) ctrlFromY else y
+        if (far) openMarks()
     }
 
     // The finger on Enter, until it lifts or holds long enough for what holding opens.
@@ -538,7 +578,7 @@ class Presses(
     fun press(id: Int, x: Float, y: Float, ms: Long = timers.now()): PlacedKey? {
         if (tracking) return null
         val page = geometry ?: return null
-        val onLetters = page.layout.page === letters
+        val onLetters = page.layout.page === letters?.page
         val choice = chooser?.takeIf { onLetters }?.choose(page, x, y, rankKeys)
         val k = choice?.key ?: page.keyAt(x, y)
         if (onLetters && k.key.kind == KeyKind.CHAR && !onLift) {
@@ -547,6 +587,9 @@ class Presses(
             if (!k.key.text[0].isLetterOrDigit()) wordEnded() else if (choice?.byWords != true) learner?.letter(k, x, y)
         }
         down[id] = k
+        if (ctrlPointer == id) ctrlPointer = -1
+        ctrlFromX = x.also { ctrlX = it }
+        ctrlFromY = y.also { ctrlY = it }
         landedMs = ms
         firstX = x
         firstY = y
@@ -611,6 +654,7 @@ class Presses(
             spaceNowY = y
             swipeSpace(x, y)
         }
+        if (id == ctrlPointer) slideCtrl(x, y)
         if (swipeTo(id, x, y, ms)) return
         if (letter?.id == id) slide(x, y)
     }
@@ -620,6 +664,8 @@ class Presses(
         val selected = index.coerceIn(0, alts.size - 1)
         if (!altsShown || selected == altSelected) return
         altSelected = selected
+        // The next finger to land writes the mark chosen by then.
+        if (onCtrl) padKey = alts[selected]
         out.alternatesChanged()
     }
 
@@ -655,6 +701,7 @@ class Presses(
         }
         if (id == altPointer) {
             when {
+                onCtrl -> typeWaiting()
                 padKey != null && altsShown -> {
                     padKey = null
                     typed(alts[altSelected], Touch.NONE)
@@ -714,6 +761,7 @@ class Presses(
         if (k.key.kind == KeyKind.BACKSPACE) timers.cancel(repeatBackspace)
         if (k.key.kind == KeyKind.SPACE) timers.cancel(startTracking)
         if (k.key.kind == KeyKind.ENTER) timers.cancel(holdEnter)
+        if (k.key.kind == KeyKind.CTRL) timers.cancel(showMarks)
     }
 
     /** Shift changed while a character waits: its bubble and its alternates follow. */
@@ -751,6 +799,7 @@ class Presses(
         timers.cancel(repeatBackspace)
         timers.cancel(startTracking)
         timers.cancel(holdEnter)
+        timers.cancel(showMarks)
     }
 
     private fun act(id: Int, k: PlacedKey, layout: Layout, near: Touch) {
@@ -783,6 +832,11 @@ class Presses(
             }
             KeyKind.SPACE -> {
                 timers.post(startTracking, (TRACKPAD_HOLD_MS - late).coerceAtLeast(0))
+                pending += id
+            }
+            KeyKind.CTRL -> {
+                ctrlPointer = id
+                timers.post(showMarks, (holdMs - late).coerceAtLeast(0))
                 pending += id
             }
             KeyKind.ENTER -> {
@@ -931,8 +985,8 @@ class Presses(
         if (altPointer == w.id) closeAlternates()
         // The caret moved or the field changed since the finger landed: the character belongs nowhere now.
         if (!out.stillThere()) return
-        val ends = w.layout.page === letters && !(alt ?: k.key.text)[0].isLetterOrDigit()
-        if (w.layout.page === letters) {
+        val ends = w.layout.page === letters?.page && !(alt ?: k.key.text)[0].isLetterOrDigit()
+        if (w.layout.page === letters?.page) {
             val page = geometry
             when {
                 ends -> Unit
@@ -992,6 +1046,7 @@ class Presses(
         if (k.key.kind == KeyKind.BACKSPACE) timers.cancel(repeatBackspace)
         if (k.key.kind == KeyKind.SPACE) timers.cancel(startTracking)
         if (k.key.kind == KeyKind.ENTER) timers.cancel(holdEnter)
+        if (k.key.kind == KeyKind.CTRL) timers.cancel(showMarks)
         if (pending.remove(id)) fire(k)
     }
 
@@ -1001,6 +1056,7 @@ class Presses(
             down[id]?.let {
                 if (it.key.kind == KeyKind.SPACE) timers.cancel(startTracking)
                 if (it.key.kind == KeyKind.ENTER) timers.cancel(holdEnter)
+                if (it.key.kind == KeyKind.CTRL) timers.cancel(showMarks)
                 fire(it)
             }
         }
@@ -1026,6 +1082,7 @@ class Presses(
                 wordEnded()
             }
             KeyKind.EMOJI -> out.emoji()
+            KeyKind.CTRL -> out.ctrl()
             KeyKind.CHAR, KeyKind.BACKSPACE -> Unit
             else -> out.page(k.key.kind)
         }
@@ -1040,8 +1097,13 @@ class Presses(
     /** Types the pad key still waiting for its gesture to end, as tapped. */
     private fun typeWaiting() {
         val text = padKey ?: return
+        val ends = onCtrl
         padKey = null
         typed(text, padNear)
+        if (ends) {
+            wordEnded()
+            shift.consumed()
+        }
     }
 
     private fun closeAlternates() {
@@ -1062,7 +1124,14 @@ class Presses(
     }
 
     private companion object {
-        val ACT_ALONE = setOf(KeyKind.BACKSPACE, KeyKind.ENTER, KeyKind.TAB, KeyKind.EMOJI)
+        val ACT_ALONE = setOf(KeyKind.BACKSPACE, KeyKind.ENTER, KeyKind.TAB, KeyKind.EMOJI, KeyKind.CTRL)
+
+        // Letting go writes the first; the others are in a row to its right.
+        val CTRL_MARKS = listOf(",", ".", "?", "!")
+
+        // How far a finger slides off Ctrl to open its marks: past the drift of a tap, and
+        // enough to the right for the second.
+        const val FLICK_DP = AltGrid.STEP_DP / 2f
 
         const val REPEAT_START_MS = 400L
         const val REPEAT_MS = 50L

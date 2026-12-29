@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">Ngó Sen</string>
     <!-- The space bar's label while typing without marks. -->
+    <string name="space_as_typed">Tiếng Anh</string>
     <string name="space_english" translatable="false">English</string>
     <string name="subtype_vietnamese">Tiếng Việt</string>
 
@@ -101,6 +102,7 @@
     <string name="bian_labels_summary">Phím hiện âm hoặc dấu nó sắp gõ, chữ gốc nằm nhỏ ở góc. Thuộc phím rồi thì tắt đi.</string>
     <string name="bian_y">Viết y thay i</string>
     <string name="bian_y_summary">Ra “lý”, “mỹ” thay cho “lí”, “mĩ”.</string>
+    <string name="bian_ctrl_note">Gõ tiếng Anh: chạm Ctrl, chữ kế tiếp giữ nguyên như gõ. Vừa gõ ra chữ sai thì chạm Ctrl để lấy lại các phím đã bấm. Giữ Ctrl ra dấu phẩy, trượt sang phải ra dấu chấm, chấm hỏi, chấm than.</string>
     <string name="bian_telex_note">Gõ tên riêng hay chữ lạ: chạm “Một chữ Telex” trong lưới công cụ, chữ kế tiếp gõ bằng Telex.</string>
     <string name="bian_off_note">BiAn chưa có gõ vuốt, tự thêm dấu và tự sửa lỗi gõ. Các cài đặt đó vẫn giữ nguyên cho Telex và VNI.</string>
     <string name="fix_bian_note">Đang gõ BiAn nên tự thêm dấu và sửa lỗi ở đây chưa chạy. Đổi lại Telex hoặc VNI thì chạy như cũ.</string>

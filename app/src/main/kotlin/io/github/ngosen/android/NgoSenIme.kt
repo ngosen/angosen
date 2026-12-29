@@ -1205,6 +1205,12 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         keyboard?.learner = learner
     }
 
+    private fun updateLetters() {
+        // The emoji search types Telex.
+        val vietnamese = fieldVietnamese && !prefs.english && searching() == null
+        keyboard?.letters = prefs.method.letters(prefs.digitRow, vietnamese)
+    }
+
     private fun wide() = KeyboardFit.splitAtFirst(resources.configuration.smallestScreenWidthDp)
 
     private fun landscape() = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -1222,7 +1228,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         keyboard?.method = method
         keyboard?.otherMethod = prefs.otherMethod
         frame?.methodChanged()
-        keyboard?.letters = method.letters(prefs.digitRow)
+        updateLetters()
     }
 
     // Sideways, the default is a full-screen editor that hides the app; keep the app in view and
@@ -1389,6 +1395,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         val wanted = (prefs.swipeTyping || prefs.floating) && prefs.method != Method.BIAN
         keyboard?.swipes = wanted && fieldSwipes && fieldVietnamese && !prefs.english &&
             frame?.emojiSearching != true
+        updateLetters()
         showLabels()
     }
 
@@ -1397,6 +1404,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         val kb = keyboard ?: return
         // The emoji search types Telex.
         val now = if (searching() == null) composer.keyLabels() else null
+        kb.asTyped = searching() == null && composer.asTyped
         kb.holdMarks = now == null
         kb.labels = now?.takeIf { prefs.bianLabels }
         frame?.showEnds(if (now != null && prefs.suggestWords && fieldSuggests) now.words.map { it.second } else emptyList())
@@ -1687,6 +1695,13 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         if (multiLine()) return composer.paste("\t")
         composer.endWord()
         sendDownUpKeyEvents(KeyEvent.KEYCODE_TAB)
+    }
+
+    override fun onCtrl() {
+        if (searching() != null) return
+        userTyped()
+        composer.tapAsTyped()
+        updateShift()
     }
 
     override fun onEnterHeld(): Boolean {

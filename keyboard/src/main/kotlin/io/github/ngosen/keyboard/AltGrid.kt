@@ -5,16 +5,18 @@ import kotlin.math.roundToInt
 /**
  * Where [count] alternates stand over a held key: up to three rows of three, filled from the
  * bottom. The first one, which letting go writes, is in the middle of the bottom row, so every
- * other is one step to a side and at most two up. [keyCentre] and [width] are in pixels across
+ * other is one step to a side and at most two up. With [oneRow] they go to the right of the
+ * first instead, all in a row. [keyCentre] and [width] are in pixels across
  * the keyboard; [dp] is the size of a density-independent one.
  *
  * The finger chooses by how far it went from where it was when the grid opened, not by the cell
  * it is on: it stays below the letters it chooses among, its way is shorter than the cells are
  * wide, and a direction means the same letter on a key at the screen's edge.
  */
-class AltGrid(keyCentre: Float, private val count: Int, private val width: Float, private val dp: Float) {
-    private val columns = minOf(count, COLUMNS)
-    val rows = (count + COLUMNS - 1) / COLUMNS
+class AltGrid(keyCentre: Float, private val count: Int, private val width: Float, private val dp: Float, private val oneRow: Boolean = false) {
+    private val perRow = if (oneRow) maxOf(count, 1) else COLUMNS
+    private val columns = minOf(count, perRow)
+    val rows = (count + perRow - 1) / perRow
 
     val cellWidth: Float = CELL_WIDTH_DP * dp
     val cellHeight: Float = CELL_HEIGHT_DP * dp
@@ -27,7 +29,7 @@ class AltGrid(keyCentre: Float, private val count: Int, private val width: Float
     /** The column of alternate [index], from the left. */
     fun column(index: Int): Int = when {
         // Two are a row of their own, the second to the right of the key.
-        count < COLUMNS -> index
+        oneRow || count < COLUMNS -> index
         index / COLUMNS == 0 -> FIRST_ROW[index]
         // A row with one or two starts in the middle: straight up is its first.
         rowSize(index / COLUMNS) < COLUMNS -> index % COLUMNS + 1
@@ -35,7 +37,7 @@ class AltGrid(keyCentre: Float, private val count: Int, private val width: Float
     }
 
     /** The row of alternate [index], from the bottom. */
-    fun row(index: Int): Int = index / COLUMNS
+    fun row(index: Int): Int = index / perRow
 
     /**
      * The alternate for a finger that went [dx] to the right and [dy] down since the grid opened
@@ -46,7 +48,7 @@ class AltGrid(keyCentre: Float, private val count: Int, private val width: Float
         val step = minOf(STEP_DP * dp, room * EDGE_SHARE).coerceAtLeast(dp)
         val row = (-dy / (STEP_DP * dp)).roundToInt().coerceIn(0, rows - 1)
         val column = column(0) + (dx / step).roundToInt()
-        val inRow = (row * COLUMNS until minOf(count, (row + 1) * COLUMNS))
+        val inRow = (row * perRow until minOf(count, (row + 1) * perRow))
         val last = inRow.maxOf(::column)
         return inRow.first { column(it) == column.coerceIn(inRow.minOf(::column), last) }
     }
@@ -64,7 +66,7 @@ class AltGrid(keyCentre: Float, private val count: Int, private val width: Float
 
         // From one cell to the next. Half of it, the way out of the first one, is past a
         // finger's drift while it holds.
-        private const val STEP_DP = 32
+        const val STEP_DP = 32
 
         // A step as a share of the room beside the finger: half of it chooses, well before the edge.
         private const val EDGE_SHARE = 1.2f

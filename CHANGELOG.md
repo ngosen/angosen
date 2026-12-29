@@ -9,8 +9,10 @@
   and the labels on the keys. "Một chữ Telex" in the tool grid types the next word in Telex.
 - BiAn keeps English words and names as typed once Space or a mark ends them: `ios`, `server`, `kurosaki`. Longer ones
   show at their last letter, as `mixed`. `ver` is `vẻ`, more common, unless an English word comes before: `server ver`.
-- BiAn has ô on `k` and ơ on `g`, away from the side of the screen; a setting puts them on `l` and `p`, as on a
-  computer.
+- BiAn has a Ctrl key beside `?123` in place of the comma and the full stop. Tap it and the next word stays as
+  typed; tapped right after a word, it gives that word its keys back. Hold it for a comma, sliding right for the full
+  stop, `?` and `!`; sliding up or right at once writes the comma or the full stop without the wait.
+- BiAn has ô on `k` and ơ on `g`, away from the side of the screen.
 - BiAn offers the words likely to come next after each word, and words for its first two keys.
 - After a word whose BiAn keys are both English and Vietnamese (`ver` and `vẻ`), a button changes it to the other one.
 - Words typed in BiAn are learned as in Telex, under the same setting.

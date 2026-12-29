@@ -904,6 +904,35 @@ pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_typeTelexWord(
     unsafe { word(h) }.type_telex_word();
 }
 
+/// See `Word::tap_as_typed`; the old and new text joined by U+001F, or null.
+///
+/// # Safety
+/// As for `preedit`.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_tapAsTyped(
+    env: *mut JNIEnv,
+    _c: jclass,
+    h: jlong,
+) -> jstring {
+    match unsafe { word(h) }.tap_as_typed() {
+        Some((old, new)) => unsafe { to_java(env, &format!("{old}\u{1f}{new}")) },
+        None => std::ptr::null_mut(),
+    }
+}
+
+/// See `Word::as_typed`.
+///
+/// # Safety
+/// As for `preedit`.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_asTyped(
+    _env: *mut JNIEnv,
+    _c: jclass,
+    h: jlong,
+) -> jboolean {
+    unsafe { word(h) }.as_typed().into()
+}
+
 /// See `Word::resume`.
 ///
 /// # Safety

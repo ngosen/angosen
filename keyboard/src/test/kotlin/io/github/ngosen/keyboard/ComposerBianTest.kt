@@ -63,6 +63,7 @@ private class BianEngine : WordEngine {
         change = null
         open = null
         under = null
+        raw = false
     }
 
     override fun key(codePoint: Int): Boolean {
@@ -70,6 +71,16 @@ private class BianEngine : WordEngine {
         aside = null
         commit = ""
         change = null
+        if (raw) {
+            if (c.isLetter()) {
+                keys += c
+            } else {
+                commit = "$keys$c"
+                keys = ""
+                raw = false
+            }
+            return true
+        }
         val was = open
         when {
             c == ' ' && keys.isEmpty() -> when {
@@ -127,7 +138,22 @@ private class BianEngine : WordEngine {
         return false
     }
 
-    override fun preedit() = shown[keys] ?: keys
+    private var raw = false
+    override fun asTyped() = raw
+    override fun tapAsTyped(): Pair<String, String>? {
+        val (word, typed) = open ?: (preedit() to keys)
+        val spaced = open != null
+        // A Space typed after the word leaves nothing to give back.
+        if (word.isEmpty() || typed.endsWith(" ")) {
+            raw = !raw
+            return null
+        }
+        raw = true
+        keys = typed
+        open = null
+        return (if (spaced) "$word " else word) to typed
+    }
+    override fun preedit() = if (raw) keys else shown[keys] ?: keys
     override fun takeCommit() = commit.also { commit = "" }
     override fun takeChange() = change.also { change = null }
     override fun takeDroppedWord() = ""
@@ -218,6 +244,45 @@ class ComposerBianTest {
             composer.start(field.text.length, vietnamese = true, sameField = true)
         }
         assertEquals("việt,", field.text)
+    }
+
+    @Test
+    fun ctrlKeepsTheNextWordAsTyped() {
+        composer.tapAsTyped()
+        assertTrue(composer.asTyped)
+        type("vvtj ")
+        assertEquals("vvtj ", field.text)
+        assertFalse(composer.asTyped)
+        type("vvtj")
+        assertEquals("vvtj việt ", field.text)
+    }
+
+    @Test
+    fun ctrlAgainBeforeAKeyTurnsItOff() {
+        repeat(2) { composer.tapAsTyped() }
+        assertFalse(composer.asTyped)
+        type("vvtj")
+        assertEquals("việt ", field.text)
+    }
+
+    @Test
+    fun ctrlGivesAWordItsKeysBackAndItGoesOn() {
+        type("nam vvtj")
+        composer.tapAsTyped()
+        assertEquals("nam vvtj", field.text)
+        type("s ")
+        assertEquals("nam vvtjs ", field.text)
+        type("vv")
+        composer.tapAsTyped()
+        assertEquals("nam vvtjs vv", field.text)
+    }
+
+    @Test
+    fun ctrlLeavesAWordTheCaretHasLeft() {
+        type("vvtj")
+        field.text = "khác"
+        composer.tapAsTyped()
+        assertEquals("khác", field.text)
     }
 
     private fun afterPick(then: String): String {
