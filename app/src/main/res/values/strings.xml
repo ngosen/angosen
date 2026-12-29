@@ -97,11 +97,6 @@
     <string name="bian_level_1_summary">Mỗi phím một phần: âm đầu, vần, âm cuối, rồi phím dấu hoặc dấu cách. Gõ vvtj ra “việt”.</string>
     <string name="bian_level_2_summary">Thêm chữ hay dùng gõ một phím: k rồi dấu cách ra “không”, thêm một dấu cách nữa ra “khỏi”.</string>
     <string name="bian_level_3_summary">Thêm phím gõ luôn âm cuối và dấu: daw ra “đáng”. Có cả chữ tắt.</string>
-    <string name="bian_layout">Bảng phím</string>
-    <string name="bian_layout_standard">Kiểu cũ</string>
-    <string name="bian_layout_short">Ít với tay</string>
-    <string name="bian_layout_standard_summary">ô ở phím l, ơ ở phím p. Bài tập trên web không dạy kiểu này.</string>
-    <string name="bian_layout_short_summary">ô ở phím k, ơ ở phím g, ngón cái khỏi với ra mép phải. Giống bản máy tính và bài tập trên web. Vần “oe” dời sang l, “oă” dời sang p.</string>
     <string name="bian_labels">Nhãn trên phím</string>
     <string name="bian_labels_summary">Phím hiện âm hoặc dấu nó sắp gõ, chữ gốc nằm nhỏ ở góc. Thuộc phím rồi thì tắt đi.</string>
     <string name="bian_y">Viết y thay i</string>

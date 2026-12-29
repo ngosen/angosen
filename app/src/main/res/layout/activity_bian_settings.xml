@@ -103,31 +103,6 @@
                 </LinearLayout>
 
                 <LinearLayout
-                    style="@style/Settings.CardBlock">
-
-                    <TextView
-                        style="@style/Settings.RowTitle"
-                        android:text="@string/bian_layout" />
-
-                    <LinearLayout
-                        android:id="@+id/group_bian_layout"
-                        style="@style/Settings.Cells">
-
-                        <RadioButton
-                            android:id="@+id/bian_layout_short"
-                            style="@style/Settings.CardCell" />
-
-                        <RadioButton
-                            android:id="@+id/bian_layout_standard"
-                            style="@style/Settings.CardCell" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/bian_layout_summary"
-                        style="@style/Settings.RowSummary" />
-                </LinearLayout>
-
-                <LinearLayout
                     android:id="@+id/row_bian_labels"
                     style="@style/Settings.CardRow">
 

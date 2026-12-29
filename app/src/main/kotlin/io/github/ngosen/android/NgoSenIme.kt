@@ -1217,7 +1217,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
             Method.BIAN -> Core.BIAN
         }
         engine.setMethod(core)
-        engine.setBian(prefs.bianLevel, prefs.bianWritesY, prefs.bianShortReach)
+        engine.setBian(prefs.bianLevel, prefs.bianWritesY)
         engine.setPrefersEnglish(prefs.prefersEnglish)
         keyboard?.method = method
         keyboard?.otherMethod = prefs.otherMethod

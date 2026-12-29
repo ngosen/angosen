@@ -5,7 +5,7 @@
 //! apps blocks.
 
 use crate::store::SharedStore;
-use ngosen_bamboo::typing::{BIAN, BianLayout, BianLevel, ChatShorthand, Fixing, Guessing, Key, Lists, Macros, Settings, Typing};
+use ngosen_bamboo::typing::{BIAN, BianLevel, ChatShorthand, Fixing, Guessing, Key, Lists, Macros, Settings, Typing};
 
 /// Longest trailing word [`Word::rebuild`] takes back from the field.
 pub const MAX_WORD_CHARS: usize = 32;
@@ -60,7 +60,6 @@ pub struct Word {
     counting_plain: bool,
     bian_level: BianLevel,
     bian_writes_y: bool,
-    bian_layout: BianLayout,
     /// What the last BiAn key finished, told against the field as the keyboard keeps it.
     bian_commit: String,
     bian_change: Option<(String, String)>,
@@ -134,8 +133,6 @@ impl Word {
             changes_seen: 0,
             bian_level: BianLevel::default(),
             bian_writes_y: false,
-            // As `settings` leaves it, or `set_bian` would take the other layout for no change.
-            bian_layout: BianLayout::default(),
             bian_commit: String::new(),
             bian_change: None,
             bian_typed: false,
@@ -594,7 +591,6 @@ impl Word {
             prefers_english: self.prefers_english,
             bian_level: self.bian_level,
             bian_writes_y: self.bian_writes_y,
-            bian_layout: self.bian_layout,
             ..settings(self.method)
         }
     }
@@ -604,17 +600,14 @@ impl Word {
     }
 
     /// The BiAn settings: which shorter ways are on (1 to 3; the fourth needs a `;` the letters
-    /// page does not have), whether lý is written with y, and whether ô and ơ are on k and g, away from
-    /// the side of the screen. A change starts the field over.
-    pub fn set_bian(&mut self, level: i32, writes_y: bool, short_reach: bool) {
-        let layout = if short_reach { BianLayout::ShortReach } else { BianLayout::Standard };
+    /// page does not have), and whether lý is written with y. A change starts the field over.
+    pub fn set_bian(&mut self, level: i32, writes_y: bool) {
         let level = match level {
             2 => BianLevel::Shortcuts,
             3 => BianLevel::CombinedKeys,
             _ => BianLevel::Full,
         };
-        if level != self.bian_level || writes_y != self.bian_writes_y || layout != self.bian_layout {
-            self.bian_layout = layout;
+        if level != self.bian_level || writes_y != self.bian_writes_y {
             self.bian_level = level;
             self.bian_writes_y = writes_y;
             if self.bian() {
@@ -1212,19 +1205,15 @@ mod tests {
     /// The field as the keyboard's `Composer` writes it in BiAn: `<` is Backspace, `^` the
     /// button for a word in Telex.
     fn bian_typed(level: i32, keys: &str) -> String {
-        bian_typed_on(level, keys, false)
-    }
-
-    fn bian_typed_on(level: i32, keys: &str, short_reach: bool) -> String {
-        let text = bian_typed_in(level, keys, short_reach, false);
-        assert_eq!(bian_typed_in(level, keys, short_reach, true), text, "{keys} in a field that starts over");
+        let text = bian_typed_in(level, keys, false);
+        assert_eq!(bian_typed_in(level, keys, true), text, "{keys} in a field that starts over");
         text
     }
 
     /// With `starts_over` the field starts again before each key.
-    fn bian_typed_in(level: i32, keys: &str, short_reach: bool, starts_over: bool) -> String {
+    fn bian_typed_in(level: i32, keys: &str, starts_over: bool) -> String {
         let mut w = Word::new(Method::BiAn, lists());
-        w.set_bian(level, false, short_reach);
+        w.set_bian(level, false);
         let mut field = String::new();
         let mut known = false;
         for c in keys.chars() {
@@ -1299,7 +1288,7 @@ mod tests {
             ("yes,", "yes,"),
             ("cafe.", "cafe."),
             ("yes\n", "yes \n"),
-            ("mlt ", "một "),
+            ("mkt ", "một "),
             ("vvtj^Kroong na", "việt Krông na"),
         ] {
             assert_eq!(bian_typed(1, keys), text, "{keys:?}");
@@ -1307,18 +1296,12 @@ mod tests {
     }
 
     #[test]
-    fn bian_short_reach_moves_o_with_marks_off_the_side() {
-        for (standard, short, text) in [
-            ("klg ", "kkg ", "không "),
-            ("vpis", "vgis", "với "),
-            ("vvtj", "vvtj", "việt "),
-            ("server ", "server ", "server "),
-        ] {
-            assert_eq!(bian_typed_on(1, short, true), text, "{short:?}");
-            assert_eq!(bian_typed_on(1, standard, false), text, "{standard:?}");
+    fn bian_has_o_with_marks_off_the_side() {
+        for (keys, text) in [("kkg ", "không "), ("vgis", "với "), ("vvtj", "việt "), ("server ", "server ")] {
+            assert_eq!(bian_typed(1, keys), text, "{keys:?}");
         }
         let mut w = Word::new(Method::BiAn, lists());
-        w.set_bian(1, false, true);
+        w.set_bian(1, false);
         w.key('t');
         let labels = w.key_labels().unwrap();
         assert!(labels.contains("k\tô\n") && labels.contains("g\tơ\n"), "{labels}");
@@ -1366,7 +1349,7 @@ mod tests {
                     typed += words[pick(words.len())];
                     typed += between[pick(between.len())];
                 }
-                bian_typed_on(level, &typed, pick(2) == 0);
+                bian_typed(level, &typed);
             }
         }
     }
@@ -1394,8 +1377,8 @@ mod tests {
         assert_eq!(bian_typed(2, "k "), "không ");
         assert_eq!(bian_typed(2, "k  "), "khỏi ");
         assert_eq!(bian_typed(2, "ks,"), "khách,");
-        assert_eq!(bian_typed(3, "klw"), "khống ");
-        assert_eq!(bian_typed(2, "klw"), "klw");
+        assert_eq!(bian_typed(3, "kkw"), "khống ");
+        assert_eq!(bian_typed(2, "kkw"), "kkw");
     }
 
     #[test]
@@ -1457,7 +1440,7 @@ mod tests {
     #[test]
     fn bian_second_space_is_a_word_or_the_period() {
         let mut w = Word::new(Method::BiAn, lists());
-        w.set_bian(2, false, false);
+        w.set_bian(2, false);
         w.key('k');
         w.key(' ');
         assert!(w.space_changes_word());
