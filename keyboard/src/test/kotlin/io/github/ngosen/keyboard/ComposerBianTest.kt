@@ -41,6 +41,9 @@ private class BianEngine : WordEngine {
     /** The word just ended with a Space not settled yet, and its keys. */
     private var open: Pair<String, String>? = null
 
+    /** The word before the one being typed, open again once its letters are gone. */
+    private var under: Pair<String, String>? = null
+
     /** The keys and the word [reset] set aside. */
     private var aside: Pair<String, Pair<String, String>?>? = null
 
@@ -59,6 +62,7 @@ private class BianEngine : WordEngine {
         commit = ""
         change = null
         open = null
+        under = null
     }
 
     override fun key(codePoint: Int): Boolean {
@@ -93,6 +97,7 @@ private class BianEngine : WordEngine {
                 open = null
             }
             c.isLetter() -> {
+                under = open ?: under
                 open = null
                 keys += c
                 if (c in "sj" && keys in words) {
@@ -109,6 +114,7 @@ private class BianEngine : WordEngine {
     override fun backspace(): Boolean {
         if (keys.isEmpty()) return false
         keys = keys.dropLast(1)
+        if (keys.isEmpty()) open = under
         return true
     }
 
@@ -233,6 +239,28 @@ class ComposerBianTest {
         assertEquals("việt Nam ", field.text)
         composer.backspace()
         assertEquals("việt Nam", field.text)
+    }
+
+    @Test
+    fun aWordOfferedAgainOnceTheLettersAreGoneIsPicked() {
+        composer.suggesting = true
+        type("vvtjn")
+        assertEquals(emptyList<String>(), composer.suggestions)
+        composer.backspace()
+        assertEquals(listOf("nam", "nữ"), composer.suggestions)
+        assertTrue(composer.pick("nam"))
+        assertEquals("việt nam ", field.text)
+    }
+
+    @Test
+    fun aKeyHeldSinceBeforeAPickDoesNotReplaceTheWordPicked() {
+        composer.suggesting = true
+        type("vvtj")
+        assertTrue(composer.pick("nam"))
+        assertFalse(composer.swapLast("+"))
+        assertEquals("việt nam ", field.text)
+        composer.backspace()
+        assertEquals("việt nam", field.text)
     }
 
     @Test

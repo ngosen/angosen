@@ -506,6 +506,8 @@ class Composer(
          * alternate that is no address mark gives back.
          */
         val restored: Restored? = null,
+        /** A word picked, which no key held since before may replace. */
+        val picked: Boolean = false,
     )
 
     private class Restored(val text: String, val keys: String, val mixed: Boolean)
@@ -905,7 +907,7 @@ class Composer(
         }
         if (engine.bian) {
             // As a tone key leaves a word: Backspace, a mark or a Space after it is the engine's.
-            last = LastKey(viaEngine = true, before = word, after = commit, spaceAfterWord = false, finished = true)
+            last = LastKey(viaEngine = true, before = word, after = commit, spaceAfterWord = false, finished = true, picked = true)
             bianEnded = commit
             keep()
             refresh()
@@ -1648,7 +1650,7 @@ class Composer(
         swapped = null
         val l = last ?: return false
         // A popup held since before a pick: its key is no longer the last thing typed.
-        if (picked) return false
+        if (picked || l.picked) return false
         forgetAddress()
         last = null
         dropped = null
@@ -1837,7 +1839,13 @@ class Composer(
             return
         }
         if (vietnamese && shown.isNotEmpty()) {
-            if (applied(engine.backspace())) return
+            if (applied(engine.backspace())) {
+                // The words after the one before are offered again, to pick after its Space.
+                if (engine.bian && shown.isEmpty() && caretAfter(" ")) {
+                    last = LastKey(viaEngine = false, before = "", after = " ", spaceAfterWord = false)
+                }
+                return
+            }
         }
         engine.reset()
         shown = ""
