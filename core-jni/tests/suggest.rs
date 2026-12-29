@@ -658,3 +658,24 @@ fn time_bian_first_letters() {
         println!("field {field}, ms: {}", times.join(", "));
     }
 }
+
+/// How much more likely "nam" is after "việt" for what was learned; 1 for nothing.
+fn learned_nam(store: &SharedStore) -> f64 {
+    let mut w = Word::new(Method::Telex, lists());
+    w.set_store(Some(store));
+    type_keys(&mut w, &mut String::new(), "vieejt ");
+    w.rank_words(&["nam"], true)[0] / w.rank_words(&["nam"], false)[0]
+}
+
+#[test]
+fn bian_learns_a_last_word_sent_with_no_space() {
+    let store = own_store("bian-last-word");
+    store.set_learning_mode(LearningMode::Learn);
+    for _ in 0..3 {
+        let mut w = Word::new(Method::BiAn, lists());
+        w.set_store(Some(&store));
+        type_bian(&mut w, &mut String::new(), "vvtjnam", false);
+        w.message_sent();
+    }
+    assert!(learned_nam(&store) > 1.0 + 1e-9);
+}
