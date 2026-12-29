@@ -148,6 +148,14 @@ private class BianEngine : WordEngine {
         open?.first == "việt" && keys.isEmpty() -> listOf("nam", "nữ")
         else -> emptyList()
     }
+    private val others = mapOf("é" to "yes", "yes" to "é")
+    override fun otherReading() = open?.first?.let(others::get)
+    override fun swapReading(): Pair<String, String>? {
+        val (word, typed) = open ?: return null
+        val other = others[word] ?: return null
+        open = other to typed
+        return "$word " to "$other "
+    }
     override fun pickAs(i: Int, text: String): Boolean {
         if (!suggestions().getOrNull(i).equals(text, ignoreCase = true)) return false
         aside = null
@@ -245,6 +253,42 @@ class ComposerBianTest {
         composer.backspace()
         assertEquals("việt Nam", field.text)
         assertEquals("open to type on", true, composer.keyLabels()?.open)
+    }
+
+    @Test
+    fun aWordInDoubtChangesToTheOtherLanguageAndBack() {
+        type("yes")
+        assertEquals("é ", field.text)
+        val offer = composer.offer!!
+        assertEquals("é" to "yes", offer.was to offer.made)
+        assertTrue(composer.takeOffer(offer))
+        assertEquals("yes ", field.text)
+        assertFalse("the old offer is gone", composer.takeOffer(offer))
+        assertTrue(composer.takeOffer(composer.offer!!))
+        assertEquals("é ", field.text)
+        assertTrue(composer.takeOffer(composer.offer!!))
+        composer.backspace()
+        assertEquals("yes", field.text)
+        assertNull(composer.offer)
+    }
+
+    @Test
+    fun aWordInDoubtIsStillOfferedWhereTheFieldStartsOver() {
+        type("yes")
+        composer.start(field.text.length, vietnamese = true, sameField = true)
+        assertTrue(composer.takeOffer(composer.offer!!))
+        assertEquals("yes ", field.text)
+        type("vvtj")
+        assertEquals("yes việt ", field.text)
+        assertNull(composer.offer)
+    }
+
+    @Test
+    fun aWordInDoubtStaysOnceTheCaretMoved() {
+        type("yes")
+        field.caret = 0
+        assertFalse(composer.takeOffer(composer.offer!!))
+        assertEquals("é ", field.text)
     }
 
     @Test

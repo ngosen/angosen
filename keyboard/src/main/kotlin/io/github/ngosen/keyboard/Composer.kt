@@ -59,6 +59,12 @@ interface WordEngine {
     /** Commits suggestion [i] and a Space in place of the word; [takeCommit] gives the text. */
     fun pick(i: Int): Boolean = false
 
+    /** In BiAn, what the word just ended is in the other language ("ver" for "vẻ"); null for no doubt. */
+    fun otherReading(): String? = null
+
+    /** Changes that word to [otherReading], or back: what the field ends with, and what replaces it. */
+    fun swapReading(): Pair<String, String>? = null
+
     /** [pick] in BiAn: the engine keeps the word as [text], what the field shows with Shift on. */
     fun pickAs(i: Int, text: String): Boolean = false
 
@@ -573,7 +579,7 @@ class Composer(
         caret = if (initialCaret >= 0) initialCaret else UNKNOWN
         needsSync = follows
         ownReport = false
-        resume()
+        if (resume()) offerReading()
         refresh()
     }
 
@@ -1246,6 +1252,7 @@ class Composer(
         if (needsSync) resume()
         textKey(s, near)
         keep()
+        offerReading()
         refresh()
     }
 
@@ -1999,6 +2006,7 @@ class Composer(
     fun takeOffer(made: Offer): Boolean {
         val o = offer ?: return false
         if (o !== made || !vietnamese) return false
+        if (engine.bian) return swapReading()
         last = null
         dropped = null
         picked = false
@@ -2009,6 +2017,34 @@ class Composer(
         }
         edit(o.old, o.new)
         endedBySpace(o.new)
+        refresh()
+        return true
+    }
+
+    /** After a BiAn key: offers the word it ended in the other language, where its keys leave a doubt. */
+    private fun offerReading() {
+        if (!vietnamese || !engine.bian || !offersWords || needsSync || shown.isNotEmpty()) return
+        val other = engine.otherReading() ?: return
+        val was = field.textBeforeCursor(SYNC_LENGTH)?.toString().orEmpty().trimEnd { !it.isLetter() }.takeLastWhile { it.isLetter() }
+        offer = Offer(was, other, "", "")
+    }
+
+    /** The strip's tap on what [offerReading] offers; the word it replaces is then offered. */
+    private fun swapReading(): Boolean {
+        fixed = false
+        val (old, new) = engine.swapReading() ?: return false
+        if (!caretAfter(old)) {
+            // Back as the field has it.
+            engine.swapReading()
+            refresh()
+            return false
+        }
+        edit(old, new)
+        // As a key that ended the word: Backspace, a mark or a Space after it is the engine's.
+        last = LastKey(viaEngine = true, before = "", after = new, spaceAfterWord = false, finished = true, picked = true)
+        bianEnded = new.takeIf { it.endsWith(" ") }
+        keep()
+        offerReading()
         refresh()
         return true
     }

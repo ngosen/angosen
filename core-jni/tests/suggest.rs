@@ -2,7 +2,7 @@
 
 use ngosen_android::store::{self, Buffer, SharedStore};
 use ngosen_android::word::{Method, Word};
-use ngosen_bamboo::typing::Lists;
+use ngosen_bamboo::typing::{LearningMode, Lists};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::OnceLock;
@@ -31,16 +31,22 @@ fn core_data() -> PathBuf {
 
 fn store() -> &'static SharedStore {
     static STORE: OnceLock<SharedStore> = OnceLock::new();
-    STORE.get_or_init(|| {
+    STORE.get_or_init(|| own_store("shared"))
+}
+
+/// A store that learns into a file of its own.
+fn own_store(name: &str) -> SharedStore {
+    static DATA: OnceLock<(Vec<u8>, Vec<u8>)> = OnceLock::new();
+    let (bytes, names) = DATA.get_or_init(|| {
         let data = core_data();
-        let bytes = std::fs::read(data.join("diacritics.timsen")).unwrap();
-        let names = std::fs::read(data.join("diacritics.names")).unwrap();
-        let mut table = Buffer::with_capacity(bytes.len()).unwrap();
-        table.grow(bytes.len()).unwrap().copy_from_slice(&bytes);
-        let dir = std::env::temp_dir().join(format!("ngosen-suggest-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        store::open(table, &names, &dir.join("learned")).expect("the shipped table opens")
-    })
+        let read = |file| std::fs::read(data.join(file)).unwrap();
+        (read("diacritics.timsen"), read("diacritics.names"))
+    });
+    let mut table = Buffer::with_capacity(bytes.len()).unwrap();
+    table.grow(bytes.len()).unwrap().copy_from_slice(bytes);
+    let dir = std::env::temp_dir().join(format!("ngosen-suggest-{}-{name}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    store::open(table, names, &dir.join("learned")).expect("the shipped table opens")
 }
 
 fn lists() -> &'static Lists {
@@ -386,7 +392,7 @@ fn type_bian(w: &mut Word, field: &mut String, keys: &str, starts_over: bool) {
             w.new_field();
             assert!(w.resume(), "{keys:?}");
         }
-        if ch == '!' && w.suggestions().is_empty() {
+        if ch == '!' && w.suggestions().is_empty() || ch == '~' && w.other_reading().is_none() {
             continue;
         }
         known = true;
@@ -411,6 +417,14 @@ fn type_bian(w: &mut Word, field: &mut String, keys: &str, starts_over: bool) {
                 true
             }
             '<' => w.backspace(),
+            '~' => {
+                if let Some((old, new)) = w.swap_reading() {
+                    assert!(field.ends_with(&old), "{keys:?}: {field:?} ends with {old:?}");
+                    field.truncate(field.len() - old.len());
+                    field.push_str(&new);
+                }
+                true
+            }
             _ => w.key(ch),
         };
         field.truncate(field.len() - before);
@@ -495,5 +509,144 @@ fn bian_picks_among_keys_keep_the_field_in_step() {
             field
         });
         assert_eq!(fields[0], fields[1], "{keys:?}");
+    }
+}
+
+#[test]
+fn bian_changes_a_word_to_the_other_language() {
+    for (keys, want) in [
+        ("ver~", "ver "),
+        ("ver~~", "vẻ "),
+        ("ver ~", "ver "),
+        ("ios ~", "nhó "),
+        ("ios ~,", "nhó,"),
+        ("ios ~<", "nhó"),
+        ("vvtjver~<", "việt ver"),
+        ("ios,~", "nhó,"),
+        ("ver~vvtj", "ver việt "),
+        ("vvtj~", "việt "),
+    ] {
+        for starts_over in [false, true] {
+            let mut field = String::new();
+            type_bian(&mut suggesting_bian(), &mut field, keys, starts_over);
+            assert_eq!(field, want, "{keys:?} {starts_over}");
+        }
+    }
+}
+
+#[test]
+fn bian_changes_among_keys_keep_the_field_in_step() {
+    const WORDS: &[&str] = &["ios", "ver", "ko", "test", "vvtj", "can", " ", " ", ",", "<", "<", "s", "5", "~", "~", "~", "~", "!"];
+    let mut seed = 5_u32;
+    let mut random = || {
+        seed = seed.wrapping_mul(1_103_515_245).wrapping_add(12345);
+        (seed >> 16) as usize
+    };
+    for _ in 0..300 {
+        let keys: String = (0..10).map(|_| WORDS[random() % WORDS.len()]).collect();
+        let fields = [false, true].map(|starts_over| {
+            let mut field = String::new();
+            type_bian(&mut suggesting_bian(), &mut field, &keys, starts_over);
+            field
+        });
+        assert_eq!(fields[0], fields[1], "{keys:?}");
+    }
+}
+
+/// How much more likely "mèo" is after "việt" for what was learned; 1 for nothing. Asked in Telex,
+/// which shares the store.
+fn learned_cat(store: &SharedStore) -> f64 {
+    let mut w = Word::new(Method::Telex, lists());
+    w.set_store(Some(store));
+    type_keys(&mut w, &mut String::new(), "vieejt ");
+    w.rank_words(&["mèo"], true)[0] / w.rank_words(&["mèo"], false)[0]
+}
+
+#[test]
+fn bian_learns_the_words_left_in_a_field() {
+    type Leave = fn(&mut Word);
+    let next_key: Leave = |w| {
+        w.reset();
+        w.new_field();
+        w.key('v');
+    };
+    let sent: Leave = |w| w.message_sent();
+    let sent_after_reset: Leave = |w| {
+        w.reset();
+        w.message_sent();
+    };
+    let other_method: Leave = |w| {
+        w.reset();
+        w.set_method(Method::Telex);
+    };
+    let cases = [
+        ("next key", "vvtjmeofk ", next_key, true),
+        ("sent", "vvtjmeof", sent, true),
+        ("sent after a reset", "vvtjmeof", sent_after_reset, true),
+        ("other method", "vvtjmeofk ", other_method, true),
+        // The last word may still be changed when the field is only left.
+        ("last word", "vvtjmeof", next_key, false),
+    ];
+    for (at, (name, keys, leave, learns)) in cases.into_iter().enumerate() {
+        for private in [false, true] {
+            let store = own_store(&format!("bian-learns-{at}-{private}"));
+            store.set_learning_mode(if private { LearningMode::Frozen } else { LearningMode::Learn });
+            assert!((learned_cat(&store) - 1.0).abs() < 1e-9, "{name}: nothing learned yet");
+            for _ in 0..3 {
+                let mut w = Word::new(Method::BiAn, lists());
+                w.set_store(Some(&store));
+                type_bian(&mut w, &mut String::new(), keys, false);
+                leave(&mut w);
+            }
+            let learned = learned_cat(&store) > 1.0 + 1e-9;
+            assert_eq!(learned, learns && !private, "{name}, private: {private}");
+        }
+    }
+}
+
+/// The keyboard turns learning back on as the next field starts, before the engine of the private
+/// field is let go.
+#[test]
+fn bian_learns_nothing_of_a_private_field_from_the_next_one() {
+    let leaves: [fn(&mut Word); 2] = [
+        |w| {
+            w.key('v');
+        },
+        |w| w.message_sent(),
+    ];
+    for (at, leave) in leaves.into_iter().enumerate() {
+        let store = own_store(&format!("bian-private-{at}"));
+        for _ in 0..3 {
+            let mut w = Word::new(Method::BiAn, lists());
+            w.set_store(Some(&store));
+            store.set_learning_mode(LearningMode::Frozen);
+            type_bian(&mut w, &mut String::new(), "vvtjmeofk ", false);
+            w.reset();
+            store.set_learning_mode(LearningMode::Learn);
+            leave(&mut w);
+        }
+        assert!((learned_cat(&store) - 1.0).abs() < 1e-9, "{at}");
+    }
+}
+
+/// `cargo test --release --test suggest time_bian -- --ignored --nocapture`
+#[test]
+#[ignore = "timing"]
+fn time_bian_first_letters() {
+    let time = |w: &mut Word, key: char| {
+        let start = std::time::Instant::now();
+        w.key(key);
+        w.suggestions();
+        start.elapsed().as_secs_f64() * 1000.0
+    };
+    for field in 0..3 {
+        let mut w = suggesting_bian();
+        let times: Vec<String> = "ktvcn".chars().map(|key| {
+            let first = time(&mut w, key);
+            w.reset();
+            w.new_field();
+            format!("{key} {first:.1}")
+        }).collect();
+        println!("field {field}, ms: {}", times.join(", "));
     }
 }

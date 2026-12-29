@@ -160,7 +160,7 @@ impl Word {
             self.typing.take_commit();
         }
         if std::mem::take(&mut self.bian_typed) {
-            self.set_aside = None;
+            self.drop_set_aside();
         }
         self.reset();
         self.changes_seen = changes;
@@ -417,7 +417,7 @@ impl Word {
         if method != self.method {
             self.method = method;
             self.new_field();
-            self.set_aside = None;
+            self.drop_set_aside();
         }
     }
 
@@ -578,7 +578,14 @@ impl Word {
 
     fn bian_types(&mut self) {
         self.bian_typed = true;
-        self.set_aside = None;
+        self.drop_set_aside();
+    }
+
+    /// Lets go of the engine set aside; the core learns the words left in it.
+    fn drop_set_aside(&mut self) {
+        if let Some((mut typing, _)) = self.set_aside.take() {
+            typing.reset();
+        }
     }
 
     fn settings(&self) -> Settings {
@@ -611,7 +618,7 @@ impl Word {
             self.bian_writes_y = writes_y;
             if self.bian() {
                 self.new_field();
-                self.set_aside = None;
+                self.drop_set_aside();
             }
         }
     }
@@ -676,6 +683,34 @@ impl Word {
             let p = self.typing.peek(Key::Char(' '));
             !p.commit.is_empty() && !p.preedit.is_empty()
         }
+    }
+
+    /// What the word a BiAn key just ended is in the other language (`ver` for `vẻ`), where its
+    /// keys leave a doubt. None after the next key.
+    pub fn other_reading(&self) -> Option<String> {
+        self.typing.other_reading()
+    }
+
+    /// Changes that word to the other reading, or back: what the field ends with and what to put
+    /// there. None when there is nothing to change.
+    pub fn swap_reading(&mut self) -> Option<(String, String)> {
+        let spaced = self.typing.preedit().starts_with(' ');
+        if !self.typing.swap_reading() {
+            return None;
+        }
+        self.bian_types();
+        self.bian_commit.clear();
+        self.bian_change = None;
+        self.typing.take_commit();
+        let (mut old, mut new) = self.typing.take_change()?;
+        // The field has the Space the core counts as the next word's.
+        if spaced {
+            old.push(' ');
+        }
+        if self.typing.preedit().starts_with(' ') {
+            new.push(' ');
+        }
+        Some((old, new))
     }
 
     /// Types the next word in Telex, for a name BiAn has no keys for; the word being typed ends.
@@ -775,6 +810,13 @@ impl Word {
     /// For the app's Send button, which took the text with the word being typed: the message
     /// ended, so its last word counts as typed (a plain reset would not count it).
     pub fn message_sent(&mut self) {
+        // The message was typed in the engine set aside, when the field started over since.
+        if self.bian()
+            && !self.bian_typed
+            && let Some((typing, _)) = self.set_aside.take()
+        {
+            self.typing = *typing;
+        }
         // Its text is already gone from the field, so a fix Đoán dấu makes now is never seen.
         self.typing.commit_word();
         self.typing.take_commit();

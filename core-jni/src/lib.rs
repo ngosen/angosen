@@ -1141,6 +1141,38 @@ pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_takeSlipOffer(
     }
 }
 
+/// See `Word::other_reading`; null for none.
+///
+/// # Safety
+/// As for `preedit`.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_otherReading(
+    env: *mut JNIEnv,
+    _c: jclass,
+    h: jlong,
+) -> jstring {
+    match unsafe { word(h) }.other_reading() {
+        Some(word) => unsafe { to_java(env, &word) },
+        None => std::ptr::null_mut(),
+    }
+}
+
+/// See `Word::swap_reading`; the pair as `slipOffer` gives one, or null.
+///
+/// # Safety
+/// As for `preedit`.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_swapReading(
+    env: *mut JNIEnv,
+    _c: jclass,
+    h: jlong,
+) -> jstring {
+    match unsafe { word(h) }.swap_reading() {
+        Some((old, new)) => unsafe { to_java(env, &format!("{old}\u{1f}{new}")) },
+        None => std::ptr::null_mut(),
+    }
+}
+
 /// Sets whether a word fixing leaves as typed, too close to call, offers the words it may be.
 /// See `Word::set_slip_choosing`.
 ///

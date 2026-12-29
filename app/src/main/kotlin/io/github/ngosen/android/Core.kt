@@ -101,6 +101,10 @@ internal object Core {
     @JvmStatic external fun slipOffer(handle: Long): String?
     /** The old and new text joined by U+001F, or null. */
     @JvmStatic external fun takeSlipOffer(handle: Long): String?
+
+    @JvmStatic external fun otherReading(handle: Long): String?
+
+    @JvmStatic external fun swapReading(handle: Long): String?
     @JvmStatic external fun setSlipChoosing(handle: Long, on: Boolean)
     /** Pairs of old and new text, each joined by U+001F and joined by U+001E; null for none. */
     @JvmStatic external fun slipChoices(handle: Long): String?
@@ -359,6 +363,8 @@ internal class CoreWord(method: Int) : WordEngine, AutoCloseable {
     override fun setSlipOffering(margin: Double?) = Core.setSlipOffering(handle, margin ?: Double.NaN)
     override fun slipOffer(): Pair<String, String>? = pair(Core.slipOffer(handle))
     override fun takeSlipOffer(): Pair<String, String>? = pair(Core.takeSlipOffer(handle))
+    override fun otherReading(): String? = Core.otherReading(handle)
+    override fun swapReading(): Pair<String, String>? = pair(Core.swapReading(handle))
     override fun setSlipChoosing(on: Boolean) = Core.setSlipChoosing(handle, on)
     override fun slipChoices(): List<Pair<String, String>> =
         Core.slipChoices(handle)?.split('\u001e')?.mapNotNull(::pair).orEmpty()

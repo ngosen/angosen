@@ -12,6 +12,8 @@
 - BiAn has ô on `k` and ơ on `g`, away from the side of the screen; a setting puts them on `l` and `p`, as on a
   computer.
 - BiAn offers the words likely to come next after each word, and words for its first two keys.
+- After a word whose BiAn keys are both English and Vietnamese (`ver` and `vẻ`), a button changes it to the other one.
+- Words typed in BiAn are learned as in Telex, under the same setting.
 - BiAn has no swipe typing or typo fixing yet. Telex stays the default.
 - The tool that switches the typing method goes back to the one used before.
 
