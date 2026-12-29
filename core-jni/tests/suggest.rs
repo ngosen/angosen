@@ -724,3 +724,26 @@ fn bian_goes_back_to_a_word_through_what_was_typed_after_it() {
         }
     }
 }
+
+#[test]
+fn bian_goes_on_after_a_tone_key_typed_too_early() {
+    for (keys, want) in [
+        ("mif<h", "minh"),
+        ("mif<hf", "mình "),
+        ("mif nam<<<<hf", "mình "),
+        ("mif<j", "mị "),
+        ("mif<", "mì"),
+        ("mif<,", "mì,"),
+        ("mi <hf", "mình "),
+    ] {
+        for starts_over in [false, true] {
+            let mut field = String::new();
+            type_bian(&mut suggesting_bian(), &mut field, keys, starts_over);
+            assert_eq!(field, want, "{keys:?} {starts_over}");
+        }
+    }
+    let mut w = suggesting_bian();
+    type_bian(&mut w, &mut String::new(), "mif<", false);
+    assert!(w.key_labels().unwrap().contains("h\tnh\n"));
+    assert!(w.suggestions().iter().any(|word| word == "mình"), "{:?}", w.suggestions());
+}
