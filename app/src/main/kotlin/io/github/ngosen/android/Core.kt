@@ -102,6 +102,8 @@ internal object Core {
     /** The old and new text joined by U+001F, or null. */
     @JvmStatic external fun takeSlipOffer(handle: Long): String?
 
+    @JvmStatic external fun letGo(handle: Long)
+
     @JvmStatic external fun otherReading(handle: Long): String?
 
     @JvmStatic external fun swapReading(handle: Long): String?
@@ -363,6 +365,7 @@ internal class CoreWord(method: Int) : WordEngine, AutoCloseable {
     override fun setSlipOffering(margin: Double?) = Core.setSlipOffering(handle, margin ?: Double.NaN)
     override fun slipOffer(): Pair<String, String>? = pair(Core.slipOffer(handle))
     override fun takeSlipOffer(): Pair<String, String>? = pair(Core.takeSlipOffer(handle))
+    override fun letGo() = Core.letGo(handle)
     override fun otherReading(): String? = Core.otherReading(handle)
     override fun swapReading(): Pair<String, String>? = pair(Core.swapReading(handle))
     override fun setSlipChoosing(on: Boolean) = Core.setSlipChoosing(handle, on)

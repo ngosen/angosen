@@ -1141,6 +1141,15 @@ pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_takeSlipOffer(
     }
 }
 
+/// See `Word::drop_set_aside`.
+///
+/// # Safety
+/// As for `preedit`.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_letGo(_env: *mut JNIEnv, _c: jclass, h: jlong) {
+    unsafe { word(h) }.drop_set_aside();
+}
+
 /// See `Word::other_reading`; null for none.
 ///
 /// # Safety

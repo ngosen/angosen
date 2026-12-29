@@ -148,7 +148,12 @@ private class BianEngine : WordEngine {
         open?.first == "việt" && keys.isEmpty() -> listOf("nam", "nữ")
         else -> emptyList()
     }
-    private val others = mapOf("é" to "yes", "yes" to "é")
+    private val others = mapOf("é" to "yes", "yes" to "é", "test" to "té t", "té t" to "test")
+    var letGo = 0
+    override fun letGo() {
+        letGo++
+        aside = null
+    }
     override fun otherReading() = open?.first?.let(others::get)
     override fun swapReading(): Pair<String, String>? {
         val (word, typed) = open ?: return null
@@ -169,7 +174,8 @@ private class BianEngine : WordEngine {
 
 class ComposerBianTest {
     private val field = BianField()
-    private val composer = Composer(BianEngine(), field).also { it.start(0, vietnamese = true) }
+    private val engine = BianEngine()
+    private val composer = Composer(engine, field).also { it.start(0, vietnamese = true) }
 
     private fun type(keys: String) = keys.forEach { composer.text(it.toString()) }
 
@@ -257,6 +263,7 @@ class ComposerBianTest {
 
     @Test
     fun aWordInDoubtChangesToTheOtherLanguageAndBack() {
+        composer.suggesting = true
         type("yes")
         assertEquals("é ", field.text)
         val offer = composer.offer!!
@@ -274,6 +281,7 @@ class ComposerBianTest {
 
     @Test
     fun aWordInDoubtIsStillOfferedWhereTheFieldStartsOver() {
+        composer.suggesting = true
         type("yes")
         composer.start(field.text.length, vietnamese = true, sameField = true)
         assertTrue(composer.takeOffer(composer.offer!!))
@@ -284,7 +292,34 @@ class ComposerBianTest {
     }
 
     @Test
+    fun aFieldThatWantsNoSuggestionsOffersNoOtherLanguage() {
+        type("yes")
+        assertNull(composer.offer)
+    }
+
+    @Test
+    fun theWordsLeftInAnotherFieldAreLetGo() {
+        type("yes")
+        engine.letGo = 0
+        composer.start(field.text.length, vietnamese = true, sameField = true)
+        assertEquals(0, engine.letGo)
+        field.text = ""
+        composer.start(0, vietnamese = true)
+        assertEquals(1, engine.letGo)
+    }
+
+    @Test
+    fun theOfferNamesAllItReplaces() {
+        composer.suggesting = true
+        type("test ")
+        assertTrue(composer.takeOffer(composer.offer!!))
+        assertEquals("té t ", field.text)
+        assertEquals("té t" to "test", composer.offer!!.let { it.was to it.made })
+    }
+
+    @Test
     fun aWordInDoubtStaysOnceTheCaretMoved() {
+        composer.suggesting = true
         type("yes")
         field.caret = 0
         assertFalse(composer.takeOffer(composer.offer!!))

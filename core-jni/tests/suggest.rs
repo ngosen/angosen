@@ -571,6 +571,12 @@ fn bian_learns_the_words_left_in_a_field() {
         w.key('v');
     };
     let sent: Leave = |w| w.message_sent();
+    let another_field: Leave = |w| {
+        w.reset();
+        w.drop_set_aside();
+        w.new_field();
+        w.message_sent();
+    };
     let sent_after_reset: Leave = |w| {
         w.reset();
         w.message_sent();
@@ -584,6 +590,8 @@ fn bian_learns_the_words_left_in_a_field() {
         ("sent", "vvtjmeof", sent, true),
         ("sent after a reset", "vvtjmeof", sent_after_reset, true),
         ("other method", "vvtjmeofk ", other_method, true),
+        ("another field", "vvtjmeofk ", another_field, true),
+        ("last word, then another field", "vvtjmeof", another_field, false),
         // The last word may still be changed when the field is only left.
         ("last word", "vvtjmeof", next_key, false),
     ];

@@ -59,6 +59,9 @@ interface WordEngine {
     /** Commits suggestion [i] and a Space in place of the word; [takeCommit] gives the text. */
     fun pick(i: Int): Boolean = false
 
+    /** The words [resume] could take back are done with: another field started. */
+    fun letGo() = Unit
+
     /** In BiAn, what the word just ended is in the other language ("ver" for "vẻ"); null for no doubt. */
     fun otherReading(): String? = null
 
@@ -580,6 +583,8 @@ class Composer(
         needsSync = follows
         ownReport = false
         if (resume()) offerReading()
+        // Kept while a late report may still bring the word back.
+        else if (kept == null) engine.letGo()
         refresh()
     }
 
@@ -2022,11 +2027,16 @@ class Composer(
     }
 
     /** After a BiAn key: offers the word it ended in the other language, where its keys leave a doubt. */
-    private fun offerReading() {
-        if (!vietnamese || !engine.bian || !offersWords || needsSync || shown.isNotEmpty()) return
+    private fun offerReading(was: String = lastWord()) {
+        if (!vietnamese || !engine.bian || !suggesting || !offersWords || needsSync || shown.isNotEmpty()) return
         val other = engine.otherReading() ?: return
-        val was = field.textBeforeCursor(SYNC_LENGTH)?.toString().orEmpty().trimEnd { !it.isLetter() }.takeLastWhile { it.isLetter() }
         offer = Offer(was, other, "", "")
+    }
+
+    private fun lastWord(): String {
+        if (!engine.bian || engine.otherReading() == null) return ""
+        val before = field.textBeforeCursor(SYNC_LENGTH)?.toString().orEmpty()
+        return before.trimEnd { !it.isLetter() }.takeLastWhile { it.isLetter() }
     }
 
     /** The strip's tap on what [offerReading] offers; the word it replaces is then offered. */
@@ -2044,7 +2054,7 @@ class Composer(
         last = LastKey(viaEngine = true, before = "", after = new, spaceAfterWord = false, finished = true, picked = true)
         bianEnded = new.takeIf { it.endsWith(" ") }
         keep()
-        offerReading()
+        offerReading(was = new.trim { !it.isLetter() })
         refresh()
         return true
     }

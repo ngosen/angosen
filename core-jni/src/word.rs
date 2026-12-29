@@ -582,7 +582,7 @@ impl Word {
     }
 
     /// Lets go of the engine set aside; the core learns the words left in it.
-    fn drop_set_aside(&mut self) {
+    pub fn drop_set_aside(&mut self) {
         if let Some((mut typing, _)) = self.set_aside.take() {
             typing.reset();
         }
