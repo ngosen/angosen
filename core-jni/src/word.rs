@@ -134,7 +134,8 @@ impl Word {
             changes_seen: 0,
             bian_level: BianLevel::default(),
             bian_writes_y: false,
-            bian_layout: BianLayout::Standard,
+            // As `settings` leaves it, or `set_bian` would take the other layout for no change.
+            bian_layout: BianLayout::default(),
             bian_commit: String::new(),
             bian_change: None,
             bian_typed: false,
@@ -1470,7 +1471,7 @@ mod tests {
     #[test]
     fn bian_ends_a_word_before_other_text() {
         let mut w = Word::new(Method::BiAn, lists());
-        for c in "mlt".chars() {
+        for c in "mkt".chars() {
             w.key(c);
         }
         w.commit_word();
