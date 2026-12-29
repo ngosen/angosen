@@ -89,7 +89,7 @@
     <string name="page_bian_status">%1$s · nhãn trên phím: %2$s</string>
     <string name="bian_try_hint">Gõ thử BiAn ở đây</string>
     <string name="bian_learn">Học gõ BiAn</string>
-    <string name="bian_learn_summary">Mở bài tập trong trình duyệt. Bài tập còn dạy bảng phím “Kiểu cũ”.</string>
+    <string name="bian_learn_summary">Mở bài tập trong trình duyệt.</string>
     <string name="bian_level">Cấp độ</string>
     <string name="bian_level_1">Gõ đủ</string>
     <string name="bian_level_2">Chữ tắt</string>
@@ -100,8 +100,8 @@
     <string name="bian_layout">Bảng phím</string>
     <string name="bian_layout_standard">Kiểu cũ</string>
     <string name="bian_layout_short">Ít với tay</string>
-    <string name="bian_layout_standard_summary">ô ở phím l, ơ ở phím p, như trong bài học trên web.</string>
-    <string name="bian_layout_short_summary">ô ở phím k, ơ ở phím g, ngón cái khỏi với ra mép phải. Giống bản máy tính. Vần “oe” dời sang l, “oă” dời sang p.</string>
+    <string name="bian_layout_standard_summary">ô ở phím l, ơ ở phím p. Bài tập trên web không dạy kiểu này.</string>
+    <string name="bian_layout_short_summary">ô ở phím k, ơ ở phím g, ngón cái khỏi với ra mép phải. Giống bản máy tính và bài tập trên web. Vần “oe” dời sang l, “oă” dời sang p.</string>
     <string name="bian_labels">Nhãn trên phím</string>
     <string name="bian_labels_summary">Phím hiện âm hoặc dấu nó sắp gõ, chữ gốc nằm nhỏ ở góc. Thuộc phím rồi thì tắt đi.</string>
     <string name="bian_y">Viết y thay i</string>
