@@ -14,6 +14,7 @@
 - BiAn offers the words likely to come next after each word, and words for its first two keys.
 - After a word whose BiAn keys are both English and Vietnamese (`ver` and `vẻ`), a button changes it to the other one.
 - Words typed in BiAn are learned as in Telex, under the same setting.
+- In BiAn, a touch on the edge of a key goes to the key that fits the sentence better.
 - BiAn has no swipe typing or typo fixing yet. Telex stays the default.
 - The tool that switches the typing method goes back to the one used before.
 

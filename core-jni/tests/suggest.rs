@@ -637,6 +637,19 @@ fn bian_learns_nothing_of_a_private_field_from_the_next_one() {
     }
 }
 
+#[test]
+fn bian_weighs_keys_by_the_sentence() {
+    let ranked = |keys: &str, tried: &[char]| {
+        let mut w = Word::new(Method::BiAn, lists());
+        w.set_store(Some(store()));
+        type_bian(&mut w, &mut String::new(), keys, false);
+        w.rank_keys(tried, true)
+    };
+    // "nam" goes on from "việt" more often than "nem".
+    let after = ranked("vvtjn", &['a', 'e']);
+    assert!(after[0] > after[1] && after[1] > 0.0, "{after:?}");
+}
+
 /// `cargo test --release --test suggest time_bian -- --ignored --nocapture`
 #[test]
 #[ignore = "timing"]
@@ -651,9 +664,12 @@ fn time_bian_first_letters() {
         let mut w = suggesting_bian();
         let times: Vec<String> = "ktvcn".chars().map(|key| {
             let first = time(&mut w, key);
+            let start = std::time::Instant::now();
+            w.rank_keys(&['a', 's', 'e', ' '], true);
+            let rank = start.elapsed().as_secs_f64() * 1000.0;
             w.reset();
             w.new_field();
-            format!("{key} {first:.1}")
+            format!("{key} {first:.1} rank {rank:.2}")
         }).collect();
         println!("field {field}, ms: {}", times.join(", "));
     }

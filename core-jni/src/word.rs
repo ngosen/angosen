@@ -765,6 +765,12 @@ impl Word {
     /// from; all 0 without a store.
     pub fn rank_keys(&mut self, keys: &[char], learned: bool) -> Vec<f64> {
         if self.bian() {
+            let tried: Vec<Key> = keys.iter().map(|&c| Key::Char(c)).collect();
+            let scores = self.typing.rank_keys(&tried, learned);
+            if scores.iter().any(|&score| score > 0.0) {
+                return scores;
+            }
+            // No word to weigh, as in a word reopened: the keys that lead to one count alike.
             let hints = self.typing.key_hints();
             let leads = |key: char| {
                 let key = key.to_ascii_lowercase();
