@@ -692,6 +692,12 @@ impl Word {
         self.typing.other_reading()
     }
 
+    /// A shorter way the level has for the BiAn word just ended: the word, and the keys to press,
+    /// Space included. None once the next word starts.
+    pub fn shorter_way(&self) -> Option<(String, String)> {
+        self.bian().then(|| self.typing.shorter_way())?.map(|way| (way.word, way.keys))
+    }
+
     /// Changes that word to the other reading, or back: what the field ends with and what to put
     /// there. None when there is nothing to change.
     pub fn swap_reading(&mut self) -> Option<(String, String)> {

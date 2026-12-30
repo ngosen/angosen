@@ -100,6 +100,8 @@
     <string name="bian_level_3_summary">Thêm phím gõ luôn âm cuối và dấu: daw ra “đáng”. Có cả chữ tắt.</string>
     <string name="bian_labels">Nhãn trên phím</string>
     <string name="bian_labels_summary">Phím hiện âm hoặc dấu nó sắp gõ, chữ gốc nằm nhỏ ở góc. Thuộc phím rồi thì tắt đi.</string>
+    <string name="bian_reminds">Nhắc cách ngắn hơn</string>
+    <string name="bian_reminds_summary">Gõ đủ một chữ có cách ngắn hơn thì thanh gợi ý nhắc, như “người: ef”. Mỗi chữ nhắc vài lần. Chỉ có từ cấp Chữ tắt.</string>
     <string name="bian_y">Viết y thay i</string>
     <string name="bian_y_summary">Ra “lý”, “mỹ” thay cho “lí”, “mĩ”.</string>
     <string name="bian_ctrl_note">Gõ tiếng Anh: chạm Ctrl, chữ kế tiếp giữ nguyên như gõ. Vừa gõ ra chữ sai thì chạm Ctrl để lấy lại các phím đã bấm. Giữ Ctrl ra dấu phẩy, trượt sang phải ra dấu chấm, chấm hỏi, chấm than.</string>
@@ -249,6 +251,10 @@
     <string name="tool_telex_glyph" translatable="false">Te</string>
     <string name="tool_vni_glyph" translatable="false">VNI</string>
     <string name="suggestion_take_back">Trả lại %1$s</string>
+    <string name="shorter_way">%1$s: %2$s</string>
+    <string name="shorter_way_spoken">Cách ngắn hơn cho %1$s: %2$s</string>
+    <string name="shorter_way_space">%1$s cách</string>
+    <string name="shorter_way_spaces">%1$s cách 2 lần</string>
     <string name="suggestion_offer">Sửa %1$s thành %2$s</string>
     <string name="word_changed">Đã đổi thành %1$s</string>
     <string name="word_offered">Có thể sửa %1$s thành %2$s</string>

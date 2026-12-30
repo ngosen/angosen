@@ -451,6 +451,28 @@ fn type_bian(w: &mut Word, field: &mut String, keys: &str, starts_over: bool) {
 }
 
 #[test]
+fn bian_tells_a_shorter_way_for_a_word_typed_in_full() {
+    let way = |level: i32, keys: &str| {
+        let mut w = suggesting_bian();
+        w.set_bian(level, false);
+        type_bian(&mut w, &mut String::new(), keys, false);
+        w.shorter_way().map(|(word, keys)| format!("{word}={keys}"))
+    };
+    for (level, keys, told) in [
+        (1, "kkg ", None),
+        (2, "kkg ", Some("không=k ")),
+        (2, "k ", None),
+        (2, "vvcj", None),
+        (3, "vvcj", Some("việc=vvb")),
+        (2, "kkg n", None),
+        // The word was picked, not typed.
+        (2, "kk!", None),
+    ] {
+        assert_eq!(way(level, keys).as_deref(), told, "level {level}, {keys:?}");
+    }
+}
+
+#[test]
 fn bian_keeps_a_word_as_typed_after_ctrl() {
     for starts_over in [false, true] {
         for (keys, shown) in [

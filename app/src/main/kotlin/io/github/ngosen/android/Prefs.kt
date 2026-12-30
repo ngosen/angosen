@@ -118,6 +118,11 @@ internal class Prefs(private val context: Context) {
         get() = prefs.getBoolean(BIAN_LABELS, true)
         set(value) = prefs.edit().putBoolean(BIAN_LABELS, value).apply()
 
+    /** Whether the bar tells of a shorter way to type the BiAn word just typed. */
+    var bianReminds: Boolean
+        get() = prefs.getBoolean(BIAN_REMINDS, true)
+        set(value) = prefs.edit().putBoolean(BIAN_REMINDS, value).apply()
+
     /** How tall the keys are, kept apart for upright and sideways: the hands hold it otherwise. */
     fun keyHeight(landscape: Boolean): KeyHeight = KeyHeight.fromId(prefs.getString(heightKey(landscape), null))
 
@@ -507,6 +512,7 @@ internal class Prefs(private val context: Context) {
         BIAN_LEVEL to bianLevel,
         BIAN_Y to bianWritesY,
         BIAN_LABELS to bianLabels,
+        BIAN_REMINDS to bianReminds,
         ADDS_MARKS to addsMarks,
         FIX_TYPOS to fixTypos,
         FIXING to fixing.id,
@@ -624,6 +630,7 @@ internal class Prefs(private val context: Context) {
         const val BIAN_LEVEL = "bian_level"
         const val BIAN_Y = "bian_y"
         const val BIAN_LABELS = "bian_labels"
+        const val BIAN_REMINDS = "bian_reminds"
         const val TOOLBAR = "toolbar"
         const val TOOL_GRID = "tool_grid"
         const val VIBRATE = "vibrate"
@@ -674,6 +681,7 @@ internal class Prefs(private val context: Context) {
             SettingKey(BIAN_LEVEL, Kind.NUMBER, Goes.ANYWHERE),
             SettingKey(BIAN_Y, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(BIAN_LABELS, Kind.FLAG, Goes.ANYWHERE),
+            SettingKey(BIAN_REMINDS, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(CHAT_SHORTHAND, Kind.FLAG, Goes.ANYWHERE),
             SettingKey(KEPT_AFTER, Kind.NUMBER, Goes.ANYWHERE),
             SettingKey(SUGGEST_WORDS, Kind.FLAG, Goes.ANYWHERE),

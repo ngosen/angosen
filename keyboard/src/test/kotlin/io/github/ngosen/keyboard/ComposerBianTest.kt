@@ -180,6 +180,7 @@ private class BianEngine : WordEngine {
         letGo++
         aside = null
     }
+    override fun shorterWay() = open?.takeIf { it.second == "vvtj" }?.let { ShorterWay(it.first, "vb") }
     override fun otherReading() = open?.first?.let(others::get)
     override fun swapReading(): Pair<String, String>? {
         val (word, typed) = open ?: return null
@@ -244,6 +245,42 @@ class ComposerBianTest {
             composer.start(field.text.length, vietnamese = true, sameField = true)
         }
         assertEquals("việt,", field.text)
+    }
+
+    @Test
+    fun aShorterWayIsToldUntilTheNextWordStarts() {
+        composer.remindsShorterWay = true
+        composer.suggesting = true
+        type("vvtj")
+        assertEquals(ShorterWay("việt", "vb"), composer.shorterWay)
+        type("n")
+        assertNull(composer.shorterWay)
+        type("am ")
+        assertNull(composer.shorterWay)
+    }
+
+    @Test
+    fun aShorterWayIsToldThreeTimesForEachWord() {
+        composer.remindsShorterWay = true
+        composer.suggesting = true
+        val told = List(4) {
+            type("vvtj")
+            // Asked again for the same word, as when the bar is drawn anew.
+            composer.refreshSuggestions()
+            composer.shorterWay != null
+        }
+        assertEquals(listOf(true, true, true, false), told)
+    }
+
+    @Test
+    fun noShorterWayIsToldWithTheSettingOffOrWhereNothingIsSuggested() {
+        composer.suggesting = true
+        type("vvtj")
+        assertNull(composer.shorterWay)
+        composer.remindsShorterWay = true
+        composer.suggesting = false
+        type("vvtj")
+        assertNull(composer.shorterWay)
     }
 
     @Test

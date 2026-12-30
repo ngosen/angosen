@@ -1,8 +1,9 @@
 package io.github.ngosen.android
 
 import android.content.res.AssetManager
-import io.github.ngosen.keyboard.Learning
 import io.github.ngosen.keyboard.KeyLabels
+import io.github.ngosen.keyboard.Learning
+import io.github.ngosen.keyboard.ShorterWay
 import io.github.ngosen.keyboard.WordEngine
 import io.github.ngosen.keyboard.WordStore
 import java.io.File
@@ -61,6 +62,8 @@ internal object Core {
     @JvmStatic external fun tapAsTyped(handle: Long): String?
     @JvmStatic external fun asTyped(handle: Long): Boolean
     @JvmStatic external fun keyLabels(handle: Long): String?
+    /** The word and its keys joined by U+001F, or null. */
+    @JvmStatic external fun shorterWay(handle: Long): String?
     @JvmStatic external fun resume(handle: Long): Boolean
     @JvmStatic external fun newField(handle: Long)
     @JvmStatic external fun key(handle: Long, codePoint: Int): Boolean
@@ -327,6 +330,7 @@ internal class CoreWord(method: Int) : WordEngine, AutoCloseable {
     override fun asTyped() = Core.asTyped(handle)
     override fun resume() = Core.resume(handle)
     override fun keyLabels() = Core.keyLabels(handle)?.let(KeyLabels::parse)
+    override fun shorterWay() = pair(Core.shorterWay(handle))?.let { (word, keys) -> ShorterWay(word, keys) }
 
     /** Keys such as `is` give the English word before í; a change starts the engine anew. */
     fun setPrefersEnglish(on: Boolean) = Core.setPrefersEnglish(handle, on)

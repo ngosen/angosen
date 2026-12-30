@@ -920,6 +920,22 @@ pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_tapAsTyped(
     }
 }
 
+/// See `Word::shorter_way`; the word and its keys joined by U+001F, or null.
+///
+/// # Safety
+/// As for `preedit`.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_shorterWay(
+    env: *mut JNIEnv,
+    _c: jclass,
+    h: jlong,
+) -> jstring {
+    match unsafe { word(h) }.shorter_way() {
+        Some((word, keys)) => unsafe { to_java(env, &format!("{word}\u{1f}{keys}")) },
+        None => std::ptr::null_mut(),
+    }
+}
+
 /// See `Word::as_typed`.
 ///
 /// # Safety

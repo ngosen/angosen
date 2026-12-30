@@ -224,6 +224,9 @@ interface WordEngine {
     /** What the keys mean at this place in a BiAn word; null when they are plain letters. */
     fun keyLabels(): KeyLabels? = null
 
+    /** A shorter way to type the BiAn word just ended; null once the next word starts. */
+    fun shorterWay(): ShorterWay? = null
+
     /**
      * In BiAn, goes on from before the last [reset], with the words typed before; false when
      * something was typed since.
@@ -1145,9 +1148,31 @@ class Composer(
         refresh()
     }
 
+    private val shorterWays = ShorterWays()
+
+    /** Whether to tell of shorter ways to type BiAn words. */
+    var remindsShorterWay = false
+
+    /** The shorter way the strip shows for the word just typed in BiAn. */
+    var shorterWay: ShorterWay? = null
+        private set
+
+    /** Called when [shorterWay] changes. */
+    var onShorterWay: ((ShorterWay?) -> Unit)? = null
+
+    private fun remind() {
+        if (shown.isNotEmpty()) shorterWays.next()
+        val tells = remindsShorterWay && vietnamese && engine.bian && suggesting && !needsSync && shown.isEmpty()
+        val now = if (tells) shorterWays.toShow(engine.shorterWay()) else null
+        if (now == shorterWay) return
+        shorterWay = now
+        onShorterWay?.invoke(now)
+    }
+
     /** Asks the engine for suggestions and tells the strip when they changed. */
     private fun refresh() {
         onRefreshed?.invoke()
+        remind()
         // Without a known caret a pick is refused, so nothing is offered.
         // In English mode [maybeInside] is known: a pick there would leave the rest of the word.
         // A next word is picked after the last key, once that is known.

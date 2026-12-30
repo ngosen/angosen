@@ -43,6 +43,7 @@ import io.github.ngosen.keyboard.EmojiWord
 import io.github.ngosen.keyboard.KeyLabels
 import io.github.ngosen.keyboard.KeyboardFit
 import io.github.ngosen.keyboard.Method
+import io.github.ngosen.keyboard.ShorterWay
 import io.github.ngosen.keyboard.StripFit
 import io.github.ngosen.keyboard.StripShape
 import io.github.ngosen.keyboard.TAKE_BACK
@@ -890,9 +891,10 @@ class InputFrame(
         val filling = chips.isNotEmpty() && !clipsOpen && (!toolsOpen || toolsBeside) && !emoji && !searching && !voicing
         val offering = !filling && offered != null && !clipsOpen && !toolsOpen && !emoji && !searching && !voicing
         val ending = endWords.isNotEmpty() && words.isEmpty() && !taking
+        val reminding = takeBack.way != null && !ending
         endRow.visibility = if (ending) VISIBLE else GONE
         wordRow.visibility = if (ending) GONE else VISIBLE
-        val suggesting = (words.isNotEmpty() || taking || offeredEmoji != null || ending) && !clipsOpen &&
+        val suggesting = (words.isNotEmpty() || taking || reminding || offeredEmoji != null || ending) && !clipsOpen &&
             // With the grid open the bar is the toolbar, unless its buttons are beside the keys.
             (!toolsOpen || toolsBeside) &&
             !filling && !offering && !emoji && !searching && !voicing
@@ -912,7 +914,7 @@ class InputFrame(
 
     /** Puts the words and the take-back button in the places the bar's shape has now. */
     private fun fillPlaces() {
-        val taking = takeBack.fix != null || takeBack.offer != null
+        val taking = takeBack.fix != null || takeBack.offer != null || takeBack.way != null
         val places = wordRow.shape.words(taking)
         takeBack.visibility = if (taking) VISIBLE else GONE
         wordRow.covered = places.indexOf(TAKE_BACK)
@@ -970,13 +972,21 @@ class InputFrame(
         showSuggestions(shownSuggestions)
     }
 
+    /** Shows a shorter way to type the word just typed in the take-back's place, unless that is taken. */
+    fun showShorterWay(way: ShorterWay?) {
+        if (way == takeBack.way) return
+        takeBack.way = way
+        describeTakeBack()
+        showSuggestions(shownSuggestions)
+    }
+
     private fun describeTakeBack() {
         val fix = takeBack.fix
         val offer = takeBack.offer
         takeBack.contentDescription = when {
             fix != null -> context.getString(R.string.suggestion_take_back, fix.typed)
             offer != null -> context.getString(R.string.suggestion_offer, offer.was, offer.made)
-            else -> null
+            else -> takeBack.way?.let { context.getString(R.string.shorter_way_spoken, it.word, it.presses(context)) }
         }
     }
 
@@ -2189,6 +2199,13 @@ private fun TextView.fitText(room: Int, height: Int): Boolean {
     return true
 }
 
+/** The keys to press, with the Space said. */
+private fun ShorterWay.presses(context: Context): String = when (spaces) {
+    0 -> letters
+    1 -> context.getString(R.string.shorter_way_space, letters)
+    else -> context.getString(R.string.shorter_way_spaces, letters)
+}
+
 /**
  * The take-back button: an undo arrow and the word as typed on a light enamel pill, 36 dp tall in
  * the full height of the bar so it is easy to hit. The word shrinks to fit its cell, as the
@@ -2223,6 +2240,15 @@ private class TakeBack(context: Context) : TextView(context) {
             if (!isPressed) pressedOffer = null
         }
 
+    /** A shorter way to type the last word, shown as plain text while there is nothing to tap. */
+    var way: ShorterWay? = null
+        set(value) {
+            field = value
+            shown()
+        }
+
+    private val telling get() = fix == null && offer == null
+
     // What was shown when the finger went down: a key typed with another finger may bring a
     // later one, even of the same word, and the button must not act on that.
     private var pressedFix: Composer.Fix? = null
@@ -2233,9 +2259,25 @@ private class TakeBack(context: Context) : TextView(context) {
 
     private fun shown() {
         val o = offer
-        text = fix?.typed ?: o?.let { "${it.was} → ${it.made}" } ?: ""
-        val start = if (arrow || o == null) inset + padStart + iconSize + gap else inset + padEnd
-        setPadding(start.roundToInt(), 0, paddingRight, 0)
+        text = fix?.typed ?: o?.let { "${it.was} → ${it.made}" }
+            ?: way?.let(::told) ?: ""
+        setTextColor(context.getColor(if (telling) R.color.key_text else R.color.on_take_back))
+        isClickable = !telling
+        // Without a pill the text needs no room for its ends.
+        val end = if (telling) gap else inset + padEnd
+        val start = if (arrow || o == null && !telling) inset + padStart + iconSize + gap else end
+        setPadding(start.roundToInt(), 0, end.roundToInt(), 0)
+    }
+
+    /** "không: k cách", the keys standing out from the word. */
+    private fun told(way: ShorterWay): CharSequence {
+        val keys = way.presses(context)
+        val line = android.text.SpannableString(context.getString(R.string.shorter_way, way.word, keys))
+        val from = line.length - keys.length
+        for (span in listOf(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), android.text.style.ForegroundColorSpan(context.getColor(R.color.key_mark)))) {
+            line.setSpan(span, from, line.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        return line
     }
 
     override fun setPressed(pressed: Boolean) {
@@ -2271,7 +2313,7 @@ private class TakeBack(context: Context) : TextView(context) {
         isFocusable = true
     }
 
-    override fun getAccessibilityClassName(): CharSequence = Button::class.java.name
+    override fun getAccessibilityClassName(): CharSequence = (if (telling) TextView::class else Button::class).java.name
 
     override fun drawableStateChanged() {
         super.drawableStateChanged()
@@ -2280,7 +2322,7 @@ private class TakeBack(context: Context) : TextView(context) {
 
     override fun onDraw(canvas: Canvas) {
         val l = layout
-        if (l != null && text.isNotEmpty()) {
+        if (l != null && text.isNotEmpty() && !telling) {
             val textLeft = totalPaddingLeft + l.getLineLeft(0)
             val textRight = totalPaddingLeft + l.getLineRight(0)
             val iconLeft = textLeft - gap - iconSize

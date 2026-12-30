@@ -124,6 +124,27 @@
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/row_bian_reminds"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/bian_reminds" />
+
+                        <TextView
+                            style="@style/Settings.RowSummary"
+                            android:text="@string/bian_reminds_summary" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/switch_bian_reminds"
+                        style="@style/Settings.RowControl"
+                        android:layout_marginStart="16dp" />
+                </LinearLayout>
+
+                <LinearLayout
                     android:id="@+id/row_bian_y"
                     style="@style/Settings.CardRow">
 

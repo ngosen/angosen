@@ -16,6 +16,7 @@ internal class BianSettingsActivity : SettingsPage() {
         bindLink(R.id.row_bian_learn) { learn() }
         levels()
         bindSwitch(R.id.row_bian_labels, R.id.switch_bian_labels, prefs.bianLabels) { prefs.bianLabels = it }
+        bindSwitch(R.id.row_bian_reminds, R.id.switch_bian_reminds, prefs.bianReminds) { prefs.bianReminds = it }
         bindSwitch(R.id.row_bian_y, R.id.switch_bian_y, prefs.bianWritesY) { prefs.bianWritesY = it }
     }
 

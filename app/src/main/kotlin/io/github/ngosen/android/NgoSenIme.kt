@@ -240,6 +240,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         }
         composer.onFix = { frame?.showTakeBack(it) }
         composer.onOffer = { frame?.showOffer(it) }
+        composer.onShorterWay = { frame?.showShorterWay(it) }
         composer.onTakenBack = { frame?.saidTakenBack(it) }
         loadLists()
         loadStore()
@@ -1115,6 +1116,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
             // No announcement for a change made while the frame was away.
             it.showTakeBack(composer.fix, announce = false)
             it.showOffer(composer.offer, announce = false)
+            it.showShorterWay(composer.shorterWay)
             it.showVoice(dictation.state)
         }
         return FloatHost(context, made, floatListener).also {
@@ -1225,6 +1227,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         }
         engine.setMethod(core)
         engine.setBian(prefs.bianLevel, prefs.bianWritesY)
+        composer.remindsShorterWay = prefs.bianReminds
         engine.setPrefersEnglish(prefs.prefersEnglish)
         keyboard?.method = method
         keyboard?.otherMethod = prefs.otherMethod
