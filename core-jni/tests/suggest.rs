@@ -466,6 +466,8 @@ fn bian_keeps_a_word_as_typed_after_ctrl() {
             ("nam ues^", "nam ues"),
             ("vvtjkurosaki^", "việt kurosaki"),
             ("cosvirus^ vvtj", "có virus việt "),
+            ("ldkjck^", "lệch ck"),
+            ("ldkjck^^", "lệch cô"),
             ("vvtjuesugi^", "việt uesugi"),
             ("awfuesugi^s nam ", "chừ uesugis nam "),
             ("cosmifuesugi^", "có mì uesugi"),
