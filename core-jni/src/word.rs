@@ -714,16 +714,6 @@ impl Word {
         Some((old, new))
     }
 
-    /// Types the next word in Telex, for a name BiAn has no keys for; the word being typed ends.
-    pub fn type_telex_word(&mut self) {
-        if self.bian() {
-            self.bian_types();
-            let spaced = self.typing.preedit().starts_with(' ');
-            self.typing.type_telex_word();
-            self.settle_bian(spaced);
-        }
-    }
-
     /// Ctrl: keeps a word as typed, the one before the caret if it looks foreign, or else the
     /// next. What the field ends with and what to put there, the same when only the word being
     /// typed changes and None when that does not either; a second call takes the first back.
@@ -1263,8 +1253,7 @@ mod tests {
             }
             known = true;
             let shown = w.preedit().to_owned();
-            let mut left = false;
-            match c {
+            let left = match c {
                 '<' if shown.is_empty() => {
                     let word = w.open_last();
                     let gone = field.pop();
@@ -1281,11 +1270,10 @@ mod tests {
                     }
                     continue;
                 }
-                '<' => left = !w.backspace(),
-                '^' => w.type_telex_word(),
-                '\n' => left = !w.enter(),
-                _ => left = !w.key(c),
-            }
+                '<' => !w.backspace(),
+                '\n' => !w.enter(),
+                _ => !w.key(c),
+            };
             let commit = w.take_commit();
             field.truncate(field.len() - shown.len());
             field += &commit;
@@ -1328,7 +1316,6 @@ mod tests {
             ("cafe.", "cafe."),
             ("yes\n", "yes \n"),
             ("mkt ", "một "),
-            ("vvtj^Kroong na", "việt Krông na"),
         ] {
             assert_eq!(bian_typed(1, keys), text, "{keys:?}");
         }
@@ -1422,20 +1409,15 @@ mod tests {
 
     #[test]
     fn bian_goes_on_where_it_was_set_aside() {
-        for telex in [false, true] {
-            let mut w = Word::new(Method::BiAn, lists());
-            if telex {
-                w.type_telex_word();
-            }
-            for c in if telex { "Kroo" } else { "Vvt" }.chars() {
-                w.key(c);
-                w.reset();
-                w.new_field();
-                assert_eq!(w.preedit(), "");
-                assert!(w.resume());
-            }
-            assert_eq!(w.preedit(), if telex { "Krô" } else { "Viêt" });
+        let mut w = Word::new(Method::BiAn, lists());
+        for c in "Vvt".chars() {
+            w.key(c);
+            w.reset();
+            w.new_field();
+            assert_eq!(w.preedit(), "");
+            assert!(w.resume());
         }
+        assert_eq!(w.preedit(), "Viêt");
         let mut w = Word::new(Method::BiAn, lists());
         w.key('v');
         w.reset();
@@ -1471,8 +1453,6 @@ mod tests {
         }
         assert_eq!(w.peek('j').as_deref(), Some("việt"));
         assert_eq!(w.peek(','), None);
-        w.type_telex_word();
-        assert_eq!(w.key_labels(), None);
         assert_eq!(Word::new(Method::Telex, lists()).key_labels(), None);
     }
 

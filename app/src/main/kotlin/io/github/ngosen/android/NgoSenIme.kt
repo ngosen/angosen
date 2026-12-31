@@ -649,12 +649,6 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
             updateShift()
         }
 
-        override fun onTelexWord() {
-            keyboard?.resolvePending(commit = true)
-            composer.typeTelexWord()
-            updateShift()
-        }
-
         override fun onEndWord(word: String) {
             // Written first, a character waiting for its finger may lead to other words.
             keyboard?.resolvePending(commit = true)

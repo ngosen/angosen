@@ -39,7 +39,6 @@ internal val Toolbar.Tool.icon
         Toolbar.Tool.SPLIT -> R.drawable.ic_split
         Toolbar.Tool.APPEARANCE -> R.drawable.ic_nav_keyboard
         Toolbar.Tool.METHOD -> 0
-        Toolbar.Tool.TELEX_WORD -> R.drawable.ic_telex_word
         Toolbar.Tool.SOUND -> R.drawable.ic_sound
         Toolbar.Tool.VIBRATION -> R.drawable.ic_vibration
         Toolbar.Tool.SETTINGS -> R.drawable.ic_tune

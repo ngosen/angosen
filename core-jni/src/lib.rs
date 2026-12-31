@@ -891,19 +891,6 @@ pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_spaceChangesWor
     unsafe { word(h) }.space_changes_word()
 }
 
-/// See `Word::type_telex_word`.
-///
-/// # Safety
-/// As for `preedit`.
-#[unsafe(no_mangle)]
-pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_typeTelexWord(
-    _env: *mut JNIEnv,
-    _c: jclass,
-    h: jlong,
-) {
-    unsafe { word(h) }.type_telex_word();
-}
-
 /// See `Word::tap_as_typed`; the old and new text joined by U+001F, or null.
 ///
 /// # Safety

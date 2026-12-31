@@ -208,9 +208,6 @@ interface WordEngine {
     /** Whether a Space now changes the BiAn word before the caret, rather than ends a sentence. */
     fun spaceChangesWord(): Boolean = false
 
-    /** In BiAn, types the next word in Telex; the word being typed ends. */
-    fun typeTelexWord() {}
-
     /**
      * Ctrl in BiAn: a foreign word before the caret goes back to its keys and goes on as
      * [preedit]; the pair is what the field ends with and what replaces it, the same
@@ -2170,23 +2167,6 @@ class Composer(
         } else if (before.isNotEmpty() && !movedFrom(before)) {
             edit(before, commit)
         }
-    }
-
-    /**
-     * In BiAn, types the next word in Telex, for a name its keys cannot type. A word being typed
-     * ends where it is.
-     */
-    fun typeTelexWord() {
-        if (!vietnamese || !engine.bian) return
-        if (needsSync) sync()
-        kept = null
-        val before = shown
-        engine.typeTelexWord()
-        val commit = engine.takeCommit()
-        shown = engine.preedit()
-        last = null
-        if (stands(before)) edit(before, commit + shown)
-        refresh()
     }
 
     /** The Ctrl key: see [WordEngine.tapAsTyped]. */

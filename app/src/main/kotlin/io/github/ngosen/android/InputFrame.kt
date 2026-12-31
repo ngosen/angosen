@@ -100,11 +100,8 @@ class InputFrame(
         /** The grid's tools were put in another order, or one was hidden or shown again. */
         fun onToolGrid(grid: ToolGrid)
 
-        /** Telex to VNI, or back. */
+        /** To the typing method used before this one. */
         fun onSwitchMethod()
-
-        /** In BiAn: the next word is typed in Telex. */
-        fun onTelexWord()
 
         /** In BiAn: [word], one the next key would end, was tapped. */
         fun onEndWord(word: String)
@@ -664,7 +661,6 @@ class InputFrame(
             Tool.UNDO, Tool.REDO -> it in chosen && undoAllowed
             Tool.ONE_HAND -> it in chosen && oneHandFits
             Tool.SPLIT -> it in chosen && splitFits
-            Tool.TELEX_WORD -> it in chosen && keyboard.method == Method.BIAN && !keyboard.english
             else -> it in chosen
         }
     }
@@ -1104,7 +1100,6 @@ class InputFrame(
                 Tool.UNDO, Tool.REDO -> undoAllowed
                 Tool.ONE_HAND -> oneHandFits
                 Tool.SPLIT -> splitFits
-                Tool.TELEX_WORD -> keyboard.method == Method.BIAN && !keyboard.english
                 else -> true
             }
         }
@@ -1132,7 +1127,6 @@ class InputFrame(
                 Tool.SPLIT -> actions.onSplitToggle()
                 Tool.APPEARANCE -> actions.onOpenAppearance()
                 Tool.METHOD -> actions.onSwitchMethod()
-                Tool.TELEX_WORD -> actions.onTelexWord()
                 Tool.SOUND, Tool.VIBRATION -> toggleFeel(tool)
                 Tool.SETTINGS -> actions.onOpenSettings()
                 Tool.HIDE -> actions.onHide()
@@ -1157,7 +1151,6 @@ class InputFrame(
             Tool.SPLIT -> if (keyboard.split) R.string.tool_split_off else R.string.tool_split
             Tool.APPEARANCE -> R.string.tool_appearance
             Tool.METHOD -> keyboard.otherMethod.switchTo
-            Tool.TELEX_WORD -> R.string.tool_telex_word
             Tool.SOUND -> R.string.tool_sound
             Tool.VIBRATION -> R.string.tool_vibration
             Tool.SETTINGS -> R.string.bar_settings
@@ -1861,7 +1854,7 @@ class InputFrame(
         layoutParams = LinearLayout.LayoutParams(dp(1), dp(20))
     }
 
-    /** The keys now type by another method: its button shows which, and BiAn has a button of its own. */
+    /** The keys now type by another method: its button shows which. */
     fun methodChanged() {
         methodButton.setText(keyboard.method.glyph)
         methodButton.contentDescription = context.getString(keyboard.otherMethod.switchTo)
@@ -1922,10 +1915,6 @@ class InputFrame(
             Tool.SPLIT to splitButton,
             Tool.APPEARANCE to appearance,
             Tool.METHOD to methodButton,
-            Tool.TELEX_WORD to iconButton(R.drawable.ic_telex_word, R.string.tool_telex_word) {
-                closeTools()
-                actions.onTelexWord()
-            },
             Tool.SOUND to iconButton(R.drawable.ic_sound_off, R.string.tool_sound) { toggleFeel(Tool.SOUND) },
             Tool.VIBRATION to iconButton(R.drawable.ic_vibration_off, R.string.tool_vibration) { toggleFeel(Tool.VIBRATION) },
             Tool.SETTINGS to iconButton(R.drawable.ic_tune, R.string.bar_settings) { actions.onOpenSettings() },

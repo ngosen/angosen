@@ -6,7 +6,7 @@
   consonant, then a tone key or Space (`vvtj` for `việt`). The keys show what they type at each step and the bar shows
   the words the next key can end; tap one to type it.
 - BiAn has a settings page: three levels, from full codes to one key for a last consonant and its tone, `lý` or `lí`,
-  and the labels on the keys. "Một chữ Telex" in the tool grid types the next word in Telex.
+  and the labels on the keys.
 - BiAn keeps English words and names as typed once Space or a mark ends them: `ios`, `server`, `kurosaki`. Longer ones
   show at their last letter, as `mixed`. `ver` is `vẻ`, more common, unless an English word comes before: `server ver`.
 - BiAn has a Ctrl key beside `?123` in place of the comma and the full stop. Tap it and the next word stays as
@@ -18,7 +18,8 @@
 - Words typed in BiAn are learned as in Telex, under the same setting.
 - In BiAn, a touch on the edge of a key goes to the key that fits the sentence better.
 - BiAn has no swipe typing or typo fixing yet. Telex stays the default.
-- The tool that switches the typing method goes back to the one used before.
+- The tool that switches the typing method goes back to the one used before: from BiAn to Telex and back, for names
+  BiAn has no keys for.
 
 ## 0.9.4 - 2026-12-27
 

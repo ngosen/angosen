@@ -103,7 +103,7 @@
     <string name="bian_y">Viết y thay i</string>
     <string name="bian_y_summary">Ra “lý”, “mỹ” thay cho “lí”, “mĩ”.</string>
     <string name="bian_ctrl_note">Gõ tiếng Anh: chạm Ctrl, chữ kế tiếp giữ nguyên như gõ. Vừa gõ ra chữ sai thì chạm Ctrl để lấy lại các phím đã bấm. Giữ Ctrl ra dấu phẩy, trượt sang phải ra dấu chấm, chấm hỏi, chấm than.</string>
-    <string name="bian_telex_note">Gõ tên riêng hay chữ lạ: chạm “Một chữ Telex” trong lưới công cụ, chữ kế tiếp gõ bằng Telex.</string>
+    <string name="bian_telex_note">Gõ tên riêng hay chữ lạ có dấu: chạm nút kiểu gõ trong lưới công cụ để sang kiểu gõ dùng trước đó, như Telex. Chạm lại để về BiAn. Kéo nút lên thanh công cụ để chạm nhanh hơn.</string>
     <string name="bian_off_note">BiAn chưa có gõ vuốt, tự thêm dấu và tự sửa lỗi gõ. Các cài đặt đó vẫn giữ nguyên cho Telex và VNI.</string>
     <string name="fix_bian_note">Đang gõ BiAn nên tự thêm dấu và sửa lỗi ở đây chưa chạy. Đổi lại Telex hoặc VNI thì chạy như cũ.</string>
     <string name="swipe_bian_note">BiAn chưa có gõ vuốt.</string>
@@ -194,7 +194,6 @@
     <string name="toolbar_split_sideways">Nút “Chia đôi” chỉ hiện khi xoay ngang máy.</string>
     <string name="toolbar_voice_missing">Máy chưa có dịch vụ giọng nói nên nút đó chưa hiện trên thanh.</string>
     <string name="toolbar_method">Kiểu gõ</string>
-    <string name="toolbar_telex_word_bian">Nút Một chữ Telex chỉ hiện khi đang gõ BiAn.</string>
     <string name="tools_hint">Giữ rồi kéo để sắp xếp hoặc ẩn bớt</string>
     <string name="tools_hide">Thả vào đây để ẩn</string>
     <string name="tools_hidden">Đã ẩn nút “%1$s”</string>
@@ -244,7 +243,6 @@
     <string name="tool_to_vni">Đổi sang VNI</string>
     <string name="tool_to_bian">Đổi sang BiAn</string>
     <string name="tool_bian_glyph" translatable="false">Bi</string>
-    <string name="tool_telex_word">Một chữ Telex</string>
     <string name="tool_to_telex">Đổi sang Telex</string>
     <string name="tool_telex_glyph" translatable="false">Te</string>
     <string name="tool_vni_glyph" translatable="false">VNI</string>
