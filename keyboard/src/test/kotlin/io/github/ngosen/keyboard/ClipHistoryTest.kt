@@ -546,4 +546,25 @@ class ClipHistoryTest {
         history.fieldOpened { FieldKind.keeps(0x2, it) }
         assertNull(history.offered)
     }
+
+    @Test
+    fun aCopyPinnedOrUnpinnedIsStillTheLastOne() {
+        history.pin(history.add(message, false)!!)
+        history.dismissOffer()
+        history.fieldOpened { true }
+        assertSame(history.pinned.single(), history.offered)
+        history.dismissOffer()
+        history.unpin(history.pinned.single())
+        history.fieldOpened { true }
+        assertSame(history.clips.single(), history.offered)
+    }
+
+    @Test
+    fun anOfferMadeAgainEndsWithACopyNotKept() {
+        history.add(message, false)
+        history.dismissOffer()
+        history.fieldOpened { true }
+        history.copied()
+        assertNull(history.offered)
+    }
 }

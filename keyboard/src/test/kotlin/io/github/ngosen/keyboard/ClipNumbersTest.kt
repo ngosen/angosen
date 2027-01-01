@@ -44,6 +44,9 @@ class ClipNumbersTest {
         check("sđt +84 987 654 321", "0987654321")
         check("+84987654321", "0987654321")
         check("Gọi +1 415 555 2671", "+14155552671")
+        check("Gọi +84 (0) 987 654 321", "0987654321")
+        check("(+84) 987 654 321", "0987654321")
+        check("(028) 3822 1234", "02838221234")
         check("0987654321 k gọi được thì nhắn", "0987654321")
     }
 
@@ -54,6 +57,10 @@ class ClipNumbersTest {
         check("0987 654 321 - 0912 345 678", "0987654321", "0912345678")
         check("Họp 01.01.2027 0987654321", "0987654321")
         check("0123456789, 0123456789", "0123456789")
+        check("Gọi 0987 654 321 12345678", "0987654321", "12345678")
+        check("1020 3040 0987654321", "10203040", "0987654321")
+        check("0123456789 14:30", "0123456789")
+        check("0123456789 500k", "0123456789")
     }
 
     @Test fun `leaves a count beside a number out`() {
@@ -76,6 +83,9 @@ class ClipNumbersTest {
         check("STK 0123456789 12 TCB")
         check("1903 2345 - 6789 01")
         check("8888 3338 22 12")
+        check("STK 1903 2345 6789 0123TCB")
+        check("TCB1903 2345 6789 0123")
+        check("1903 2345 6789 0123/TCB")
         check("TK 12345678****")
         check("12345678••••")
     }
@@ -115,5 +125,26 @@ class ClipNumbersTest {
         }
         assertEquals(wrong.take(10).joinToString("\n"), 0, wrong.size)
         assertTrue("$given", given > 16_000)
+    }
+
+    @Test fun `gives only whole numbers beside a phone number or letters without a space`() {
+        val random = Random(7)
+        fun digits(n: Int) = (0 until n).joinToString("") { random.nextInt(10).toString() }
+        fun written(digits: String) = listOf(digits, digits.chunked(4).joinToString(" "), digits.chunked(3).joinToString(" "))[random.nextInt(3)]
+        val wrong = mutableListOf<String>()
+        var given = 0
+        repeat(10_000) {
+            val phone = "09" + digits(8)
+            val account = digits(8 + random.nextInt(9))
+            val spoken = listOf(phone, phone.chunked(4).let { (a, b, c) -> "$a ${b.take(3)} ${b.drop(3)}$c" })[random.nextInt(2)]
+            val texts = listOf("$spoken $account", "$account $spoken", "STK $account $spoken", "${written(account)}TCB", "TCB${written(account)}", "STK ${written(account)}/a")
+            for (text in texts) {
+                val found = ClipNumbers.find(text)
+                given += found.size
+                if (found.any { it != phone && it != account }) wrong += "$text -> $found"
+            }
+        }
+        assertEquals(wrong.take(10).joinToString("\n"), 0, wrong.size)
+        assertTrue("$given", given > 40_000)
     }
 }

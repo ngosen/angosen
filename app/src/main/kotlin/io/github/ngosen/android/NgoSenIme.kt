@@ -261,6 +261,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         if (ClipHistory.before(at, Clips.since, now) || missed && ClipHistory.before(at, Clips.judged, now)) return
         val ago = if (missed) ClipHistory.age(at, now) ?: return else 0L
         Clips.judge(at)
+        frame?.refreshOffer()
         if (!prefs.clipHistory || locked()) return
         val info = currentInputEditorInfo
         if (info != null && !FieldKind.keepsClips(info.inputType, info.imeOptions)) return

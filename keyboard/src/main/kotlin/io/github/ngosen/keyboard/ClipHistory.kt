@@ -35,6 +35,12 @@ class ClipHistory(
         // One of its numbers was pasted: the field after an account number is often the amount.
         internal var spent = false
 
+        internal fun sameCopyAs(other: Clip) = apply {
+            turn = other.turn
+            copiedAt = other.copiedAt
+            spent = other.spent
+        }
+
         internal val key get() = (picture != null) to (picture?.digest ?: text)
 
         /** The numbers to paste without the rest; none when the copy is nothing else, or must not be shown. */
@@ -127,6 +133,7 @@ class ClipHistory(
     /** Something was copied, kept or not: what was copied before is no longer the last copy. */
     fun copied() {
         turns++
+        if (again) dismissOffer()
     }
 
     private fun tookTurn(clip: Clip, at: Long) {
@@ -218,7 +225,7 @@ class ClipHistory(
     fun pin(clip: Clip): Boolean {
         if (!canPin(clip) || recent.none { it === clip }) return false
         recent = recent.filter { it !== clip }
-        pins = listOf(Clip(clip.text, sensitive = false, at = clip.at, pinned = true)) + pins
+        pins = listOf(Clip(clip.text, sensitive = false, at = clip.at, pinned = true).sameCopyAs(clip)) + pins
         pinnedChanged()
         return true
     }
@@ -227,7 +234,7 @@ class ClipHistory(
     fun unpin(clip: Clip) {
         if (pins.none { it === clip }) return
         pins = pins.filter { it !== clip }
-        recent = (listOf(Clip(clip.text, sensitive = false, at = now())) + recent.filter { it.text != clip.text })
+        recent = (listOf(Clip(clip.text, sensitive = false, at = now()).sameCopyAs(clip)) + recent.filter { it.text != clip.text })
             .take(max)
         pinnedChanged()
     }

@@ -16,6 +16,7 @@ object ClipNumbers {
             if (text.length > MAX_SCAN) it.trimEnd { c -> !c.isWhitespace() }.trimEnd { c -> !c.isLetter() } else it
         }
         val plain = Normalizer.normalize(start, Normalizer.Form.NFC).replace(SPACES, " ").replace(DASHES, "-")
+            .replace("+84 (0) ", "+84 ").replace("+84 (0)", "+84 ").replace(PREFIX, "$1 ")
         for (line in LINK.replace(plain, "\n").lineSequence()) {
             val hits = CODED.findAll(line).filter { account(line.take(it.range.first)) }.map { it.range.first to listOf(it.value) } +
                 RUN.findAll(line).map { it.range.first to inRun(line, it) }
@@ -30,6 +31,15 @@ object ClipNumbers {
 
     private fun inRun(line: String, run: MatchResult): List<String> {
         if (TAX_BRANCH.matches(run.value)) return listOf(run.value)
+        val words = run.value.removePrefix("+").split(' ')
+        val start = GLUED_BEFORE.containsMatchIn(line.take(run.range.first))
+        val end = GLUED_AFTER.containsMatchIn(line.substring(run.range.last + 1))
+        if (start || end) {
+            // "0123456789 14:30" has a number beside the time; "1903 2345 6789TCB" may not lose its end.
+            val left = words.drop(if (start) 1 else 0).dropLast(if (end) 1 else 0)
+            val whole = left.size == 1 && whole(left[0]) || phone(left)
+            return if (whole && !run.value.startsWith("+")) listOfNotNull(number(left, plus = false, called = false, after = "")) else emptyList()
+        }
         val before = line.take(run.range.first)
         val after = line.substring(run.range.last + 1)
         if (DASHED_BEFORE.containsMatchIn(before) || DASHED_AFTER.containsMatchIn(after)) {
@@ -39,7 +49,7 @@ object ClipNumbers {
         val called = account(before)
         val sum = SUM.containsMatchIn(before.lowercase())
         val plus = run.value.startsWith("+")
-        val pieces = apart(run.value.removePrefix("+").split(' '))
+        val pieces = apart(words)
         return pieces.mapIndexedNotNull { n, piece ->
             val first = n == 0
             if (sum && first && !piece[0].startsWith("0")) return@mapIndexedNotNull null
@@ -57,14 +67,19 @@ object ClipNumbers {
             cut.last() += word
         }
         return cut.flatMap { piece ->
-            // Two phone numbers in groups.
-            val at = (1 until piece.size).firstOrNull { PHONE.matches(digits(piece.take(it))) && PHONE.matches(digits(piece.drop(it))) }
+            // A phone number in groups beside another number.
+            val at = (1 until piece.size).firstOrNull {
+                val (a, b) = piece.take(it) to piece.drop(it)
+                phone(a) && digits(b).length >= MIN || phone(b) && digits(a).length >= MIN
+            }
             if (at == null) listOf(piece) else listOf(piece.take(at), piece.drop(at))
         }
     }
 
     private fun number(words: List<String>, plus: Boolean, called: Boolean, after: String): String? {
         val groups = alone(words, called || plus, after) ?: return null
+        // A whole number among groups is another one beside them, where they meet unknown.
+        if (!plus && groups.size > 1 && groups.any(::whole)) return null
         val written = groups.joinToString(" ")
         val marks = written.filter { it in " .-" }.toSet()
         val parts = written.split(' ', '.', '-')
@@ -88,7 +103,7 @@ object ClipNumbers {
         val counted = (COUNTED.containsMatchIn(after) || THING.containsMatchIn(after.lowercase()))
         return when {
             !head && !tail -> words.takeIf { it.size > 2 || it.none(::whole) }
-            !starts && PHONE.matches(digits(rest)) -> rest
+            !starts && phone(rest) -> rest
             head -> null
             one -> rest.takeIf { counted }
             // Even groups and what is left of them, unless a thing counted follows.
@@ -103,6 +118,10 @@ object ClipNumbers {
             parts.size == 1 && digits.length <= 10 && digits.endsWith("0000")
     }
 
+    /** Grouped as phone numbers are: ten digits from the middle of an account in even groups are not one. */
+    private fun phone(words: List<String>) =
+        PHONE.matches(digits(words)) && (words.size == 1 || words.joinToString("") { "${it.length}" } in PHONE_GROUPS)
+
     private fun digits(words: List<String>) = words.joinToString("").filter { it in '0'..'9' }
 
     private fun whole(word: String) = word.length >= MIN && (DATE.matches(word) || digits(listOf(word)).length >= MIN)
@@ -115,7 +134,12 @@ object ClipNumbers {
 
     // Letters by \p{L}, not \w or \b: those know only ASCII on the JVM the tests run on.
     private val LINK = Regex("""\S*(?:://|www\.|@)\S*|[\p{L}0-9_-]+(?:\.\p{L}[\p{L}0-9_-]*)+/\S*""")
-    private val RUN = Regex("""(?<![\p{L}0-9_/+•]|[0-9][:,.-]|\*{3})\+?[0-9]+(?:[ .-][0-9]+)*(?![\p{L}0-9_/•]|[:,.-][0-9]|\*{3})""")
+    private val RUN = Regex("""(?<![0-9])\+?[0-9]++(?:[ .-][0-9]++)*+""")
+    private val GLUED_BEFORE = Regex("""(?:[\p{L}_/+•]|[0-9][:,.-]|\*{3})$""")
+    private val GLUED_AFTER = Regex("""^(?:[\p{L}_/•]|[:,.-][0-9]|\*{3})""")
+
+    // "(028) 3822 1234", "(+84) 987 654 321"
+    private val PREFIX = Regex("""\((\+[0-9]{1,3}|0[0-9]{1,3})\) ?""")
     private val CODED = Regex("""(?<![\p{L}0-9_])(?=[0-9]*\p{L})(?=[0-9\p{L}]*[0-9]{5})[0-9][0-9\p{L}]{7,18}(?![\p{L}0-9_])""")
     private val TAX_BRANCH = Regex("""[0-9]{10}-[0-9]{3}""")
     // Matched in lower case: ignoring case leaves out accented letters on the JVM the tests run on.
@@ -124,6 +148,7 @@ object ClipNumbers {
     private val DATE = Regex("""[0-3]?[0-9]([.-])[01]?[0-9]\1(?:19|20)[0-9]{2}|(?:19|20)[0-9]{2}([.-])[01]?[0-9]\2[0-3]?[0-9]""")
     private val YEAR = Regex("""(?:19|20)[0-9]{2}""")
     private val PHONE = Regex("""0[0-9]{9}""")
+    private val PHONE_GROUPS = setOf("433", "334", "343", "4222", "3322", "3223", "3232")
     private val CURRENCY = Regex("""^ ?(?:đ|đồng|vnd|vnđ|tr|triệu|tỷ|tỉ|usd)(?!\p{L})""")
     private val SUM = Regex("""(?<!\p{L})(?:số tiền|so tien|tổng cộng|tổng tiền|tổng|thành tiền|giá)\s*(?:là\s*)?[:.-]?\s*$""")
     private val DASHED_BEFORE = Regex("""(?<![0-9])(?:[0-9][ .]?){1,7} - ?$""")
