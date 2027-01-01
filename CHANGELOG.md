@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- After copying a message with an account, card or phone number, the bar and "Bảng nhớ tạm" have a button for each
+  number, to paste it without the rest. A field for digits is offered the numbers of the last copy again, even after
+  typing elsewhere, until one is pasted.
+
 ## 0.9.4 - 2026-12-27
 
 - The English word lists are our own now, built from Moby Words and the English Wikipedia and its sister projects

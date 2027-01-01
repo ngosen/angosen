@@ -221,4 +221,13 @@ class FieldKindTest {
         assertFalse(FieldKind.fixesMisspellings(0x81, 0)) // password
         assertFalse(FieldKind.fixesMisspellings(0x21, 0)) // email address
     }
+
+    @Test
+    fun fieldsForDigitsTakeNumbers() {
+        assertTrue(FieldKind.takesNumbers(0x2))
+        assertTrue(FieldKind.takesNumbers(0x3))
+        assertFalse(FieldKind.takesNumbers(0x12)) // numeric password
+        assertFalse(FieldKind.takesNumbers(0x4)) // date
+        assertFalse(FieldKind.takesNumbers(0x1))
+    }
 }

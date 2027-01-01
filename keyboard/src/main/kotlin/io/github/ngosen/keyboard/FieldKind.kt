@@ -35,6 +35,10 @@ object FieldKind {
         else -> null
     }
 
+    /** A field for digits alone, as an account number may have; not a PIN, nor a date. */
+    fun takesNumbers(inputType: Int): Boolean =
+        !password(inputType) && pad(inputType).let { it === Layouts.NUMBER || it === Layouts.PHONE }
+
     /**
      * Secret fields: no key preview, no learning, no suggestions. A visible password is still a
      * password. With no class bits only the text password variations count, since 0x10 alone

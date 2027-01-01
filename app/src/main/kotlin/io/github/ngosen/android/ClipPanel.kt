@@ -30,6 +30,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
 import android.widget.Button
 import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -48,6 +49,7 @@ internal class ClipPanel(context: Context, private val listener: Listener) : Fra
 
     interface Listener {
         fun onPaste(clip: ClipHistory.Clip)
+        fun onPasteNumber(clip: ClipHistory.Clip, number: String)
         fun onSelected(clip: ClipHistory.Clip?)
         fun onDelete(clip: ClipHistory.Clip)
 
@@ -138,12 +140,12 @@ internal class ClipPanel(context: Context, private val listener: Listener) : Fra
         if (recent.isNotEmpty()) {
             list.addView(header())
             val (shown, unfit) = recent.partition(fits)
-            for (row in shown.chunked(columns)) list.addView(row(row, columns))
+            addRows(shown, columns)
             if (unfit.isNotEmpty()) list.addView(mutedLine(context.getString(R.string.clips_unfit, unfit.size)))
         }
         if (pinned.isNotEmpty()) {
             list.addView(pinnedHeader(first = recent.isEmpty()))
-            for (row in pinned.chunked(columns)) list.addView(row(row, columns))
+            addRows(pinned, columns)
         }
         selected?.let { if (it !in cells) select(null) }
     }
@@ -274,6 +276,25 @@ internal class ClipPanel(context: Context, private val listener: Listener) : Fra
         return (room * 0.7f).roundToInt().coerceIn(dp(56), dp(84))
     }
 
+    /** A copy with numbers has a row to itself, for their buttons to fit beside each other. */
+    private fun addRows(clips: List<ClipHistory.Clip>, columns: Int) {
+        var beside = emptyList<ClipHistory.Clip>()
+        fun flush() {
+            if (beside.isNotEmpty()) list.addView(row(beside, columns))
+            beside = emptyList()
+        }
+        for (clip in clips) {
+            if (clip.numbers.isNotEmpty()) {
+                flush()
+                list.addView(row(listOf(clip), 1))
+                continue
+            }
+            beside = beside + clip
+            if (beside.size == columns) flush()
+        }
+        flush()
+    }
+
     private fun row(clips: List<ClipHistory.Clip>, columns: Int): View {
         val pictures = clips.any { it.picture != null }
         val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
@@ -294,7 +315,7 @@ internal class ClipPanel(context: Context, private val listener: Listener) : Fra
     }
 
     private fun cell(clip: ClipHistory.Clip, beside: Boolean): View {
-        val view = clip.picture?.let(::pictureCell) ?: textCell(clip, if (beside) 3 else 2)
+        val view = clip.picture?.let(::pictureCell) ?: if (clip.numbers.isEmpty()) textCell(clip, if (beside) 3 else 2) else numbersCell(clip)
         behave(view, clip)
         cells[clip] = view
         view.isSelected = clip === selected
@@ -305,6 +326,44 @@ internal class ClipPanel(context: Context, private val listener: Listener) : Fra
         minimumHeight = pictureHeight()
         contentDescription = context.getString(R.string.clips_picture)
         background = cellBackground()
+    }
+
+    /** The text, and under it a button for each number in it. */
+    private fun numbersCell(clip: ClipHistory.Clip): View = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        background = cellBackground()
+        addView(textCell(clip, 2).apply {
+            background = null
+            minHeight = 0
+        })
+        val chips = LinearLayout(context).apply { setPaddingRelative(dp(12), 0, dp(12), 0) }
+        for (number in clip.numbers.take(MAX_NUMBERS)) {
+            val chip = NumberChip.of(context, number)
+            // While a cell is selected a tap moves the selection, here as on the rest of the cell.
+            chip.setOnClickListener {
+                when {
+                    selected === clip -> select(null)
+                    selected != null -> select(clip)
+                    else -> {
+                        KeyFeel.tap(chip)
+                        listener.onPasteNumber(clip, number)
+                    }
+                }
+            }
+            chip.setOnLongClickListener {
+                chip.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                select(clip)
+                true
+            }
+            chips.addView(chip, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, dp(40)).apply {
+                if (chips.childCount > 0) marginStart = dp(8)
+            })
+        }
+        addView(HorizontalScrollView(context).apply {
+            isHorizontalScrollBarEnabled = false
+            isHorizontalFadingEdgeEnabled = true
+            addView(chips)
+        }, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(10) })
     }
 
     private fun textCell(clip: ClipHistory.Clip, lines: Int): TextView = TextView(context).apply {
@@ -482,6 +541,9 @@ internal class ClipPanel(context: Context, private val listener: Listener) : Fra
 
         /** Enough for two lines; a long copy is not laid out whole to show its start. */
         private const val PREVIEW_CHARS = 300
+
+        /** Buttons for the numbers of one copy. */
+        private const val MAX_NUMBERS = 3
 
         /** Line breaks and runs of spaces as single spaces, so two lines show more of the copy. */
         fun preview(text: String): String =

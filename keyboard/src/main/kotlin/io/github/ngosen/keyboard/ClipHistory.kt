@@ -29,6 +29,11 @@ class ClipHistory(
         val picture: Picture? = null,
     ) {
         internal val key get() = (picture != null) to (picture?.digest ?: text)
+
+        /** The numbers to paste without the rest; none when the copy is nothing else, or must not be shown. */
+        val numbers: List<String> by lazy(LazyThreadSafetyMode.NONE) {
+            if (sensitive || picture != null) emptyList() else ClipNumbers.find(text).filter { it != text.trim() }
+        }
     }
 
     /** What a removal took, to put back with [undo]: recent clips, and pinned ones by place. */
@@ -104,6 +109,32 @@ class ClipHistory(
     /** Ends the offer: a key was typed, or it was pasted. */
     fun dismissOffer() {
         offer = null
+        again = false
+    }
+
+    // Whether the offer is one made again for a number field.
+    private var again = false
+
+    // The copy a number was pasted from: the field after an account number is often the amount.
+    private var spent: Clip? = null
+
+    /**
+     * A field was opened. One that [takesNumbers] is offered the last copy again when it has any, even
+     * after typing elsewhere: between a message and the account field lies a bank app's password.
+     */
+    fun fieldOpened(takesNumbers: Boolean) {
+        if (again) dismissOffer()
+        if (!takesNumbers || offered != null) return
+        val last = clips.firstOrNull()?.takeIf { it !== spent && it.numbers.isNotEmpty() } ?: return
+        offer = last
+        offerAt = now()
+        again = true
+    }
+
+    /** One of [clip]'s numbers was pasted. */
+    fun numberPasted(clip: Clip) {
+        spent = clip
+        dismissOffer()
     }
 
     /**
@@ -124,6 +155,7 @@ class ClipHistory(
         }
         offer = clip
         offerAt = now() - ago
+        again = false
         return clip
     }
 
@@ -142,6 +174,7 @@ class ClipHistory(
         if (offered) {
             offer = clip
             offerAt = at
+            again = false
         }
         return clip
     }
@@ -238,6 +271,7 @@ class ClipHistory(
     fun forget() {
         taken = null
         recent = emptyList()
+        spent = null
         offer = null
         if (pins.isEmpty()) return
         pins = emptyList()

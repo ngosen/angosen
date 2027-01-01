@@ -463,4 +463,64 @@ class ClipHistoryTest {
         history.keepMillis = 600_000L
         assertEquals(600_000L, left)
     }
+
+    private val message = "Nguyễn Văn A, STK 0123456789 Vietcombank"
+
+    @Test
+    fun aCopyGivesItsNumbersUnlessItIsOneOrSecret() {
+        assertEquals(listOf("0123456789"), history.add(message, false)!!.numbers)
+        assertEquals(emptyList<String>(), history.add("0987654321", false)!!.numbers)
+        assertEquals(emptyList<String>(), history.add("$message.", sensitive = true)!!.numbers)
+        assertEquals(emptyList<String>(), history.add(picture(1), time, offered = true)!!.numbers)
+    }
+
+    @Test
+    fun aNumberFieldIsOfferedTheLastCopyAgain() {
+        val clip = history.add(message, false)
+        history.dismissOffer()
+        time += ClipHistory.OFFER_MILLIS * 5
+        history.fieldOpened(takesNumbers = false)
+        assertNull(history.offered)
+        history.fieldOpened(takesNumbers = true)
+        assertSame(clip, history.offered)
+        // Moving on, the offer made for that field goes with it.
+        history.fieldOpened(takesNumbers = false)
+        assertNull(history.offered)
+    }
+
+    @Test
+    fun aNewCopyIsStillOfferedInTheNextField() {
+        val clip = history.add(message, false)
+        history.fieldOpened(takesNumbers = true)
+        history.fieldOpened(takesNumbers = false)
+        assertSame(clip, history.offered)
+    }
+
+    @Test
+    fun aNumberPastedIsNotOfferedForTheAmount() {
+        val clip = history.add(message, false)!!
+        history.numberPasted(clip)
+        history.fieldOpened(takesNumbers = true)
+        assertNull(history.offered)
+        // Copied again, it is wanted again.
+        history.add(message, false)
+        history.dismissOffer()
+        history.fieldOpened(takesNumbers = true)
+        assertNotNull(history.offered)
+    }
+
+    @Test
+    fun onlyTheLastCopyIsOfferedAgainAndNotPastItsTime() {
+        history.add(message, false)
+        time += 1
+        history.add("chào", false)
+        history.dismissOffer()
+        history.fieldOpened(takesNumbers = true)
+        assertNull(history.offered)
+        history.add(message, false)
+        history.dismissOffer()
+        time += ClipHistory.HOUR
+        history.fieldOpened(takesNumbers = true)
+        assertNull(history.offered)
+    }
 }
