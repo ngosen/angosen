@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.9.5 - 2027-01-01
 
 - After copying a message with an account, card or phone number, the bar and "Bảng nhớ tạm" have buttons for its
   first numbers, to paste one without the rest. A field for digits is offered the numbers of the last copy again,
   even after typing elsewhere, until one is pasted.
+- "Sửa chữ gõ sai" in the settings is called "Sửa lỗi trượt phím" now: it fixes slipped keys, not spelling.
 
 ## 0.9.4 - 2026-12-27
 
