@@ -546,16 +546,17 @@ fn bian_offers_words_for_the_keys_typed_and_refuses_an_old_list() {
 #[test]
 fn bian_offers_english_after_ctrl_and_where_no_vietnamese_goes_on() {
     for (keys, want) in [
-        ("gam!", "game "),
-        ("Gam!", "Game "),
+        ("vid!", "video "),
+        ("Vid!", "Video "),
+        ("^gam!", "game "),
         ("^vers!", "version "),
         ("vvtj^vers!", "việt version "),
         ("vvtj^vers!,", "việt version,"),
-        ("vvtjgam!vvtj", "việt game việt "),
-        ("gam!<", "game"),
-        ("gam!<<", "gam"),
-        ("gam!<s ", "games "),
-        ("gam!<io ", "gameio "),
+        ("vvtjvid!vvtj", "việt video việt "),
+        ("vid!<", "video"),
+        ("vid!<<", "vide"),
+        ("vid!<s ", "videos "),
+        ("vid!<io ", "videoio "),
     ] {
         for starts_over in [false, true] {
             let mut field = String::new();
@@ -567,6 +568,10 @@ fn bian_offers_english_after_ctrl_and_where_no_vietnamese_goes_on() {
     let mut field = String::new();
     type_bian(&mut w, &mut field, "ef", false);
     assert_eq!(w.other_reading(), None);
+    // The bar shows the words the tone keys end here: gam, gám.
+    let mut w = suggesting_bian();
+    type_bian(&mut w, &mut String::new(), "gam", false);
+    assert!(w.suggestions().is_empty());
 }
 
 #[test]
