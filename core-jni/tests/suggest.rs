@@ -497,7 +497,7 @@ fn bian_says_while_a_word_is_kept_as_typed() {
     };
     assert!(!on("").0);
     assert_eq!(on("^"), (true, true, true));
-    assert_eq!(on("tes"), (true, true, true));
+    assert_eq!(on("tes"), (true, true, false));
     assert!(!on("t ").0);
     assert!(!on("^^").0);
     assert!(on("ues^").0);
@@ -544,6 +544,32 @@ fn bian_offers_words_for_the_keys_typed_and_refuses_an_old_list() {
 }
 
 #[test]
+fn bian_offers_english_after_ctrl_and_where_no_vietnamese_goes_on() {
+    for (keys, want) in [
+        ("gam!", "game "),
+        ("Gam!", "Game "),
+        ("^vers!", "version "),
+        ("vvtj^vers!", "việt version "),
+        ("vvtj^vers!,", "việt version,"),
+        ("vvtjgam!vvtj", "việt game việt "),
+        ("gam!<", "game"),
+        ("gam!<<", "gam"),
+        ("gam!<s ", "games "),
+        ("gam!<io ", "gameio "),
+    ] {
+        for starts_over in [false, true] {
+            let mut field = String::new();
+            type_bian(&mut suggesting_bian(), &mut field, keys, starts_over);
+            assert_eq!(field, want, "{keys:?} {starts_over}");
+        }
+    }
+    let mut w = suggesting_bian();
+    let mut field = String::new();
+    type_bian(&mut w, &mut field, "ef", false);
+    assert_eq!(w.other_reading(), None);
+}
+
+#[test]
 fn bian_opens_a_word_picked_with_shift() {
     let mut w = suggesting_bian();
     let mut field = String::new();
@@ -557,7 +583,7 @@ fn bian_opens_a_word_picked_with_shift() {
 
 #[test]
 fn bian_picks_among_keys_keep_the_field_in_step() {
-    const KEYS: &[u8] = b"vtkgaeionmtdwsfrxjsfrxj   ,.<<<5TE!!!!!!!!!!";
+    const KEYS: &[u8] = b"vtkgaeionmtdwsfrxjsfrxj   ,.<<<5TE^^!!!!!!!!!!";
     let mut seed = 11_u32;
     let mut random = || {
         seed = seed.wrapping_mul(1_103_515_245).wrapping_add(12345);

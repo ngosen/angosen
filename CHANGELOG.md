@@ -14,6 +14,8 @@
   stop, `?` and `!`; sliding up or right at once writes the comma or the full stop without the wait.
 - BiAn has ô on `k` and ơ on `g`, away from the side of the screen.
 - BiAn offers the words likely to come next after each word, and words for its first two keys.
+- In BiAn the bar offers English words after Ctrl, and from the third key on where no Vietnamese word fits: `gam` brings
+  `game`.
 - After a word whose BiAn keys are both English and Vietnamese (`ver` and `vẻ`), a button changes it to the other one.
 - Words typed in BiAn are learned as in Telex, under the same setting.
 - In BiAn, a touch on the edge of a key goes to the key that fits the sentence better.
