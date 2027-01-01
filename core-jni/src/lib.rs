@@ -484,7 +484,7 @@ fn backup_error(e: &learned::BackupError) -> jint {
 }
 
 /// What a backup file holds, read without a store, for the page to ask before taking it in:
-/// `[0, phrases, own words]`, or `[error]` with 1 unreadable, 2 not learned words, 3 empty,
+/// `[0, phrases and words given back in BiAn, own words]`, or `[error]` with 1 unreadable, 2 not learned words, 3 empty,
 /// 4 damaged, 7 from a newer version.
 ///
 /// # Safety
@@ -499,7 +499,8 @@ pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_inspectBackup(
     let out: Vec<jint> = match learned::Backup::parse(&text) {
         Ok(b) => vec![
             0,
-            learned::phrases(&b.dictionary) as jint,
+            (learned::phrases(&b.dictionary)
+                + learned::bian_words(&b.bian_keys).unwrap_or_default().len()) as jint,
             learned::mine_phrases(&b.my_words).len() as jint,
         ],
         Err(e) => vec![backup_error(&e)],

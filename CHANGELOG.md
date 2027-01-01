@@ -12,6 +12,9 @@
 - BiAn has a Ctrl key beside `?123` in place of the comma and the full stop. Tap it and the next word stays as
   typed; tapped right after a word, it gives that word its keys back. Hold it for a comma, sliding right for the full
   stop, `?` and `!`; sliding up or right at once writes the comma or the full stop without the wait.
+- After an everyday BiAn word, Ctrl is for the next word: `mã`, Ctrl, `qr` gives `mã qr`. A word given its keys back
+  with Ctrl is remembered and stays as typed the next time. Forgetting what was learned forgets these too, and a backup
+  with the learned words holds them.
 - BiAn has ô on `k` and ơ on `g`, away from the side of the screen.
 - BiAn offers the words likely to come next after each word, and words for its first two keys.
 - In BiAn the bar offers English words after Ctrl, and from the third key on where the keys end no Vietnamese word: `vid`

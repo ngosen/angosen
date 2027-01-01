@@ -12,6 +12,7 @@ use std::path::{Path, PathBuf};
 pub const KIND: &str = "ngosen-learned";
 const DICTIONARY_HEADER: &str = "timsen-personal 1";
 const MINE_HEADER: &str = "ngosen-my-words 1";
+const BIAN_KEYS_HEADER: &str = "ngosen-bian-keys 1";
 /// The version of the backup file written, and the newest one read.
 const VERSION: u64 = 1;
 /// The largest count the core reads.
@@ -27,6 +28,25 @@ pub const MAX_BACKUP_BYTES: usize = 32 << 20;
 /// The user's own words beside the file learned into.
 pub fn mine_path(learned: &Path) -> PathBuf {
     learned.with_file_name("my-words")
+}
+
+/// The words given back with Ctrl in BiAn beside the file learned into, as the core keeps them.
+fn bian_keys_path(learned: &Path) -> PathBuf {
+    learned.with_file_name({
+        let mut name = learned.file_name().unwrap_or_default().to_os_string();
+        name.push(".bian-keys");
+        name
+    })
+}
+
+/// The words of a file of those given back in BiAn; None when it is not one this version reads.
+pub fn bian_words(text: &str) -> Option<Vec<String>> {
+    let mut lines = text.lines();
+    match lines.next() {
+        None => Some(Vec::new()),
+        Some(BIAN_KEYS_HEADER) => Some(lines.filter(|w| !w.is_empty()).map(str::to_string).collect()),
+        Some(_) => None,
+    }
 }
 
 /// How many runs of words a saved dictionary holds that hold a typed word: a run only of starts
@@ -132,6 +152,8 @@ pub enum BackupError {
 pub struct Backup {
     pub dictionary: String,
     pub my_words: String,
+    /// The words given back in BiAn; the Linux settings neither write nor read it.
+    pub bian_keys: String,
 }
 
 impl Backup {
@@ -164,12 +186,19 @@ impl Backup {
         let backup = Backup {
             dictionary: field("dictionary")?,
             my_words: field("my_words")?,
+            bian_keys: field("bian_keys")?,
+        };
+        let Some(bian) = bian_words(&backup.bian_keys) else {
+            return Err(BackupError::Damaged);
         };
         if !(backup.dictionary.is_empty() || reads(&backup.dictionary)) || !is_mine(&backup.my_words)
         {
             return Err(BackupError::Damaged);
         }
-        if phrases(&backup.dictionary) == 0 && mine_phrases(&backup.my_words).is_empty() {
+        if phrases(&backup.dictionary) == 0
+            && mine_phrases(&backup.my_words).is_empty()
+            && bian.is_empty()
+        {
             return Err(BackupError::Empty);
         }
         Ok(backup)
@@ -177,11 +206,14 @@ impl Backup {
 
     /// The file's text, indented as the Linux settings write it.
     pub fn to_json(&self) -> String {
-        let value = json!({
+        let mut value = json!({
             "dictionary": self.dictionary,
             "my_words": self.my_words,
             "meta": {"kind": KIND, "version": VERSION},
         });
+        if !self.bian_keys.is_empty() {
+            value["bian_keys"] = json!(self.bian_keys);
+        }
         serde_json::to_string_pretty(&value).unwrap_or_default()
     }
 }
@@ -298,6 +330,11 @@ pub fn export_files(learned: &Path) -> Result<String, String> {
         } else {
             mine_text(&mine)
         },
+        // A file this version cannot read is no reason to lose the rest.
+        bian_keys: read_or_empty(&bian_keys_path(learned))
+            .ok()
+            .filter(|text| bian_words(text).is_some_and(|words| !words.is_empty()))
+            .unwrap_or_default(),
     };
     Ok(backup.to_json())
 }
@@ -322,6 +359,7 @@ pub fn take_in(store: &Store, learned: &Path, backup: &Backup) -> Result<(), Tak
     } else {
         my_words(learned).map_err(|_| TakeInError::Words)?
     };
+    take_in_bian(store, learned, backup).map_err(|_| TakeInError::Words)?;
     if phrases(&backup.dictionary) > 0 {
         store
             .take_in(&backup.dictionary)
@@ -335,6 +373,23 @@ pub fn take_in(store: &Store, learned: &Path, backup: &Backup) -> Result<(), Tak
     store.load_mine().map_err(|_| TakeInError::Mine)
 }
 
+/// Adds the words given back in BiAn to those here. The store takes them in from their file, as it
+/// does what another process saved.
+fn take_in_bian(store: &Store, learned: &Path, backup: &Backup) -> Result<(), String> {
+    let theirs = bian_words(&backup.bian_keys).unwrap_or_default();
+    if theirs.is_empty() {
+        return Ok(());
+    }
+    store.save_and_wait()?;
+    let path = bian_keys_path(learned);
+    let mut words = bian_words(&read_or_empty(&path)?).ok_or("not a file of words given back")?;
+    words.extend(theirs);
+    words.sort();
+    words.dedup();
+    write_whole(&path, &format!("{BIAN_KEYS_HEADER}\n{}\n", words.join("\n")))?;
+    store.reload()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -345,6 +400,7 @@ mod tests {
         Backup {
             dictionary: dictionary.into(),
             my_words: my_words.into(),
+            bian_keys: String::new(),
         }
         .to_json()
     }
@@ -441,6 +497,18 @@ mod tests {
         assert_eq!(listed(words, &mine), shown);
     }
 
+    #[test]
+    fn words_given_back_in_bian_are_kept_apart_and_checked() {
+        let with = |keys: &str| {
+            let backup = Backup { dictionary: String::new(), my_words: String::new(), bian_keys: keys.into() };
+            Backup::parse(&backup.to_json())
+        };
+        assert_eq!(with("ngosen-bian-keys 1\nuesugi\n").unwrap().bian_keys, "ngosen-bian-keys 1\nuesugi\n");
+        assert_eq!(with("ngosen-bian-keys 1\n"), Err(BackupError::Empty));
+        assert_eq!(with("ngosen-bian-keys 2\nuesugi\n"), Err(BackupError::Damaged));
+        assert!(!file(DICTIONARY, "").contains("bian_keys"));
+    }
+
     mod with_store {
         use super::*;
         use ngosen_bamboo::typing::Store;
@@ -508,6 +576,23 @@ mod tests {
             remove_my_word(&store, &learned, "Zorvek quazzle").unwrap();
             assert!(my_words(&learned).unwrap().is_empty());
             assert!(store.new_words().is_empty(), "forgotten, not left to fade");
+        }
+
+        #[test]
+        fn a_backup_adds_the_words_given_back_in_bian() {
+            let (from, to) = (Dir::new("bian-from"), Dir::new("bian-to"));
+            fs::write(bian_keys_path(&from.learned()), "ngosen-bian-keys 1\nkurosaki\nuesugi\n").unwrap();
+            fs::write(bian_keys_path(&to.learned()), "ngosen-bian-keys 1\nsatoshi\nuesugi\n").unwrap();
+            let text = export(&open(&from), &from.learned()).unwrap();
+            let target = open(&to);
+            take_in(&target, &to.learned(), &Backup::parse(&text).unwrap()).unwrap();
+            // What the store writes next must hold them all: it read them.
+            target.take_in(DICTIONARY).unwrap();
+            target.save_and_wait().unwrap();
+            let kept = || fs::read_to_string(bian_keys_path(&to.learned())).unwrap_or_default();
+            assert_eq!(bian_words(&kept()).unwrap(), ["kurosaki", "satoshi", "uesugi"]);
+            target.forget().unwrap();
+            assert!(bian_words(&kept()).unwrap().is_empty());
         }
 
         #[test]

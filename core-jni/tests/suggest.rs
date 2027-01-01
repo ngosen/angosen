@@ -466,6 +466,10 @@ fn bian_keeps_a_word_as_typed_after_ctrl() {
             ("nam ues^", "nam ues"),
             ("vvtjkurosaki^", "việt kurosaki"),
             ("cosvirus^ vvtj", "có virus việt "),
+            // After an everyday word, whatever its keys spell, the tap is for the next one.
+            ("max^qr nam ", "mã qr nam "),
+            ("car^ok nam ", "cả ok nam "),
+            ("max^^^", "max"),
             ("ldkjck^", "lệch ck"),
             ("ldkjck^^", "lệch cô"),
             ("vvtjuesugi^", "việt uesugi"),
