@@ -512,6 +512,28 @@ fn bian_turns_ctrl_off_in_the_middle_of_a_word() {
 }
 
 #[test]
+fn bian_keeps_two_words_whose_keys_join_into_an_english_one() {
+    for level in [2, 3] {
+        for starts_over in [false, true] {
+            for (keys, shown) in [
+                ("draws ", "để chứ "),
+                ("nam draws nam ", "nam để chứ nam "),
+                ("draws~", "draws "),
+                ("^draws nam ", "draws nam "),
+                ("server ", "server "),
+                ("virus ", "virus "),
+            ] {
+                let mut w = suggesting_bian();
+                w.set_bian(level, false);
+                let mut field = String::new();
+                type_bian(&mut w, &mut field, keys, starts_over);
+                assert_eq!(field, shown, "{level} {keys:?} {starts_over}");
+            }
+        }
+    }
+}
+
+#[test]
 fn bian_says_ctrl_is_off_after_a_tap_in_a_word() {
     let mut w = suggesting_bian();
     let mut field = String::new();
