@@ -709,6 +709,47 @@ fn bian_learns_the_words_left_in_a_field() {
     }
 }
 
+/// The last word of a message counts: most are sent with nothing typed after it.
+#[test]
+fn bian_remembers_a_word_given_back_last_in_a_field() {
+    for (at, (keys, sent)) in [("uesugi^ ", true), ("uesugi^", true), ("uesugi^ ", false)].into_iter().enumerate() {
+        for private in [false, true] {
+            let store = own_store(&format!("bian-given-back-{at}-{private}"));
+            store.set_learning_mode(if private { LearningMode::Frozen } else { LearningMode::Learn });
+            let typed = |keys: &str| {
+                let mut w = Word::new(Method::BiAn, lists());
+                w.set_store(Some(&store));
+                let mut field = String::new();
+                type_bian(&mut w, &mut field, keys, false);
+                (w, field)
+            };
+            assert_eq!(typed("uesugi ").1, "tré trơi ", "not remembered yet");
+            let (mut w, _) = typed(keys);
+            if sent { w.message_sent() } else { w.new_field() }
+            let want = if private { "tré trơi " } else { "uesugi " };
+            assert_eq!(typed("uesugi ").1, want, "{keys:?}, sent: {sent}, private: {private}");
+        }
+    }
+}
+
+#[test]
+fn bian_remembers_nothing_typed_before_a_forget() {
+    let store = own_store("bian-given-back-forgotten");
+    store.set_learning_mode(LearningMode::Learn);
+    let mut w = Word::new(Method::BiAn, lists());
+    w.set_store(Some(&store));
+    let mut field = String::new();
+    type_bian(&mut w, &mut field, "uesugi^", false);
+    store.forget().unwrap();
+    type_bian(&mut w, &mut field, "s nam ", false);
+    assert_eq!(field, "uesugis nam ");
+    let mut w = Word::new(Method::BiAn, lists());
+    w.set_store(Some(&store));
+    let mut next = String::new();
+    type_bian(&mut w, &mut next, "uesugis ", false);
+    assert_ne!(next, "uesugis ");
+}
+
 /// The keyboard turns learning back on as the next field starts, before the engine of the private
 /// field is let go.
 #[test]
