@@ -6,6 +6,9 @@ enum class Method(val id: String) {
 
     /** Marks are digits (a6 → â, 1 → sắc), so the letters page grows a digit row. */
     VNI("vni"),
+
+    /** One key each for the onset, the vowels and the final, then Space or a tone key. */
+    BIAN("bian"),
     ;
 
     /** The letters page; [digitRow] puts digits on top for Telex too, as the user may ask. */

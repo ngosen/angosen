@@ -229,6 +229,7 @@ class LicencesActivity : Activity() {
         )
 
         private val TEXT_NAMES = mapOf(
+            "DATA-CREDITS" to R.string.licences_data_credits,
             "NOTICE" to R.string.text_notice,
             "PolyForm-Noncommercial-1.0.0" to R.string.text_polyform,
             "LGPL-2.1-or-later" to R.string.text_lgpl21,

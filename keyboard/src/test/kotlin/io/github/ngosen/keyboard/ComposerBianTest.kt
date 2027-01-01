@@ -1,0 +1,265 @@
+package io.github.ngosen.keyboard
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+private class BianField(var text: String = "") : Field {
+    /** False for an editor that takes edits and tells nothing. */
+    var answers = true
+
+    override fun beforeCaret(length: Int) = if (answers) BeforeCaret(text.length, text.takeLast(length)) else null
+    override fun textBeforeCursor(length: Int): CharSequence = text.takeLast(length)
+    override fun replace(delete: Int, text: String) {
+        this.text = this.text.dropLast(delete) + text
+    }
+    override fun sendBackspace() {
+        text = text.dropLast(1)
+    }
+}
+
+/**
+ * The bridge's answers for the few words typed here, as core-jni's tests show the real engine
+ * gives them: a tone key commits the word and its Space, and a mark after it takes the Space back.
+ */
+private class BianEngine : WordEngine {
+    override val bian = true
+    private val words = mapOf("vvtj" to "việt", "nam" to "nam", "yes" to "é", "k" to "không")
+    private val shown = mapOf("v" to "v", "vv" to "via", "vvt" to "viêt", "k" to "kh", "ye" to "e")
+    private var keys = ""
+    private var commit = ""
+    private var change: Pair<String, String>? = null
+
+    /** The word just ended with a Space not settled yet, and its keys. */
+    private var open: Pair<String, String>? = null
+
+    override fun newField() = reset()
+    override fun reset() {
+        keys = ""
+        commit = ""
+        change = null
+        open = null
+    }
+
+    override fun key(codePoint: Int): Boolean {
+        val c = codePoint.toChar()
+        commit = ""
+        change = null
+        val was = open
+        when {
+            c == ' ' && keys.isEmpty() -> when {
+                was == null -> return false
+                was.first == "không" -> {
+                    commit = " "
+                    change = "không  " to "khỏi "
+                    open = "khỏi" to "k"
+                }
+                !was.second.endsWith(" ") -> open = was.first to was.second + " "
+                else -> {
+                    commit = " "
+                    open = null
+                }
+            }
+            c == ' ' -> {
+                commit = preedit() + " "
+                open = preedit().let { (words[keys] ?: it) to "$keys " }
+                commit = open!!.first + " "
+                keys = ""
+            }
+            c == ',' && keys.isEmpty() && was != null -> {
+                commit = ","
+                change = " ," to ","
+                open = null
+            }
+            c.isLetter() -> {
+                open = null
+                keys += c
+                if (c in "sj" && keys in words) {
+                    open = words.getValue(keys) to keys
+                    commit = open!!.first + " "
+                    keys = ""
+                }
+            }
+            else -> return false
+        }
+        return true
+    }
+
+    override fun backspace(): Boolean {
+        if (keys.isEmpty()) return false
+        keys = keys.dropLast(1)
+        return true
+    }
+
+    override fun enter(): Boolean {
+        // As the real engine gives a code that is no word: its keys.
+        commit = words[keys] ?: keys
+        if (open?.first == "é") change = "é " to "yes "
+        keys = ""
+        open = null
+        return false
+    }
+
+    override fun preedit() = shown[keys] ?: keys
+    override fun takeCommit() = commit.also { commit = "" }
+    override fun takeChange() = change.also { change = null }
+    override fun takeDroppedWord() = ""
+    override fun commitWord() {
+        enter()
+        change = null
+    }
+    override fun rebuild(before: String) = "".also { reset() }
+    override fun reopen(word: String) = reset()
+    override fun openLast(): String? = open?.let { (word, typed) ->
+        open = null
+        keys = typed.trim()
+        word
+    }
+    override fun spaceChangesWord() = open?.first == "không"
+}
+
+class ComposerBianTest {
+    private val field = BianField()
+    private val composer = Composer(BianEngine(), field).also { it.start(0, vietnamese = true) }
+
+    private fun type(keys: String) = keys.forEach { composer.text(it.toString()) }
+
+    @Test
+    fun aToneKeyWritesTheSpaceToo() {
+        type("vvtjnam ")
+        assertEquals("việt nam ", field.text)
+    }
+
+    @Test
+    fun aCommaTakesThePlaceOfThatSpace() {
+        type("vvtj,")
+        assertEquals("việt,", field.text)
+        assertFalse(composer.slipFixed)
+    }
+
+    @Test
+    fun aSpaceOutOfHabitIsThatSpaceAndOneMoreEndsTheSentence() {
+        type("vvtj ")
+        assertEquals("việt ", field.text)
+        type(" ")
+        assertEquals("việt. ", field.text)
+    }
+
+    @Test
+    fun twoSpacesAfterAPlainWordEndTheSentence() {
+        type("nam  ")
+        assertEquals("nam. ", field.text)
+    }
+
+    @Test
+    fun aSecondSpaceThatMeansAWordIsNoPeriod() {
+        type("k ")
+        assertEquals("không ", field.text)
+        type(" ")
+        assertEquals("khỏi ", field.text)
+    }
+
+    @Test
+    fun backspaceOpensTheLastWord() {
+        type("vvtj")
+        composer.backspace()
+        assertEquals("việt", field.text)
+    }
+
+    @Test
+    fun backspaceLeavesTextTheAppChanged() {
+        type("vvtj")
+        field.text = "xong "
+        composer.backspace()
+        assertEquals("xong", field.text)
+    }
+
+    @Test
+    fun enterDropsTheSpaceOfTheToneKey() {
+        type("vvtj")
+        assertTrue(composer.enter())
+        assertEquals("việt", field.text)
+    }
+
+    @Test
+    fun enterKeepsASpaceTyped() {
+        type("nam ")
+        composer.enter()
+        assertEquals("nam ", field.text)
+    }
+
+    @Test
+    fun enterGivesAnEnglishWordBack() {
+        type("yes")
+        assertEquals("é ", field.text)
+        composer.enter()
+        assertEquals("yes", field.text)
+    }
+
+    @Test
+    fun aPasteFollowsTheSpace() {
+        type("vvtj")
+        composer.paste("Nam")
+        assertEquals("việt Nam", field.text)
+    }
+
+    @Test
+    fun aPasteGivesAnEnglishWordBackFirst() {
+        type("yes")
+        composer.paste("!")
+        assertEquals("yes !", field.text)
+    }
+
+    @Test
+    fun aHeldMarkIsSwappedWhereItStands() {
+        type("vvtj,")
+        assertTrue(composer.swapLast("?"))
+        assertEquals("việt?", field.text)
+    }
+
+    @Test
+    fun aSpaceTypedElsewhereIsWritten() {
+        type("vvtj")
+        // The app moved the caret and has not said so yet.
+        field.text = "xong"
+        type(" ")
+        assertEquals("xong ", field.text)
+    }
+
+    @Test
+    fun enterEndsTheWordWhereTheEditorTellsNothing() {
+        field.answers = false
+        type("vvt")
+        composer.enter()
+        assertEquals("vvt", field.text)
+    }
+
+    @Test
+    fun aMarkTakesTheSpaceBackWhereTheEditorTellsNothing() {
+        field.answers = false
+        type("vvtj,")
+        assertEquals("việt,", field.text)
+    }
+
+    @Test
+    fun anAddressGetsItsKeysBack() {
+        composer.address = true
+        type("yes.")
+        assertEquals("yes.", field.text)
+    }
+
+    @Test
+    fun labelsReadTheCoresLines() {
+        val both = KeyLabels.parse("c\tc\ng\tng\n\ns\tvía\n")
+        assertEquals(mapOf('c' to "c", 'g' to "ng"), both.next)
+        assertEquals(mapOf('s' to "vía"), both.ends)
+        assertTrue(both.leads('G'))
+        assertFalse(both.leads('q'))
+        assertEquals(mapOf(' ' to "a"), KeyLabels.parse("\n \ta\n").ends)
+        // Nothing known: no key is wrong.
+        assertTrue(KeyLabels.parse("\n").leads('q'))
+        assertNull(BianEngine().keyLabels())
+    }
+}

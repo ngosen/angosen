@@ -831,6 +831,79 @@ pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_setMethod(
     unsafe { word(h) }.set_method(Method::from_id(method));
 }
 
+/// See `Word::set_bian`.
+///
+/// # Safety
+/// As for `preedit`.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_setBian(
+    _env: *mut JNIEnv,
+    _c: jclass,
+    h: jlong,
+    level: jint,
+    writes_y: jboolean,
+) {
+    unsafe { word(h) }.set_bian(level, writes_y);
+}
+
+/// See `Word::open_last`; null for none.
+///
+/// # Safety
+/// As for `preedit`.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_openLast(
+    env: *mut JNIEnv,
+    _c: jclass,
+    h: jlong,
+) -> jstring {
+    match unsafe { word(h) }.open_last() {
+        Some(text) => unsafe { to_java(env, &text) },
+        None => std::ptr::null_mut(),
+    }
+}
+
+/// See `Word::space_changes_word`.
+///
+/// # Safety
+/// As for `preedit`.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_spaceChangesWord(
+    _env: *mut JNIEnv,
+    _c: jclass,
+    h: jlong,
+) -> jboolean {
+    unsafe { word(h) }.space_changes_word()
+}
+
+/// See `Word::type_telex_word`.
+///
+/// # Safety
+/// As for `preedit`.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_typeTelexWord(
+    _env: *mut JNIEnv,
+    _c: jclass,
+    h: jlong,
+) {
+    unsafe { word(h) }.type_telex_word();
+}
+
+/// See `Word::key_labels`; null where the keys are plain letters.
+///
+/// # Safety
+/// As for `preedit`.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_keyLabels(
+    env: *mut JNIEnv,
+    _c: jclass,
+    h: jlong,
+) -> jstring {
+    match unsafe { word(h) }.key_labels() {
+        Some(text) => unsafe { to_java(env, &text) },
+        None => std::ptr::null_mut(),
+    }
+}
+
 /// See `Word::set_prefers_english`.
 ///
 /// # Safety

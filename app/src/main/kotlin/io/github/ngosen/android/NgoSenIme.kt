@@ -866,6 +866,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
 
     private fun startQuery() {
         val q = emojiQuery ?: EmojiQuery().also { emojiQuery = it }
+        // BiAn searches in Telex: a search has no key labels to go by.
         q.start(if (prefs.method == Method.VNI) Core.VNI else Core.TELEX, !prefs.english)
     }
 
@@ -1187,7 +1188,12 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
 
     private fun applyMethod() {
         val method = prefs.method
-        engine.setMethod(if (method == Method.VNI) Core.VNI else Core.TELEX)
+        val core = when (method) {
+            Method.TELEX -> Core.TELEX
+            Method.VNI -> Core.VNI
+            Method.BIAN -> Core.BIAN
+        }
+        engine.setMethod(core)
         engine.setPrefersEnglish(prefs.prefersEnglish)
         keyboard?.vni = method == Method.VNI
         frame?.methodChanged()
@@ -1353,7 +1359,8 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
      * over the floating board, whose keys are small and one thumb's.
      */
     private fun updateSwipes() {
-        val wanted = prefs.swipeTyping || prefs.floating
+        // The core writes no swiped word in BiAn, whose keys are no letters of the word.
+        val wanted = (prefs.swipeTyping || prefs.floating) && prefs.method != Method.BIAN
         keyboard?.swipes = wanted && fieldSwipes && fieldVietnamese && !prefs.english &&
             frame?.emojiSearching != true
     }

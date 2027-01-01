@@ -2,6 +2,7 @@ package io.github.ngosen.android
 
 import android.content.res.AssetManager
 import io.github.ngosen.keyboard.Learning
+import io.github.ngosen.keyboard.KeyLabels
 import io.github.ngosen.keyboard.WordEngine
 import io.github.ngosen.keyboard.WordStore
 import java.io.File
@@ -21,6 +22,7 @@ internal object Core {
 
     const val TELEX = 0
     const val VNI = 1
+    const val BIAN = 2
 
     @JvmStatic external fun lists(english: ByteArray, keep: ByteArray): Long
     @JvmStatic external fun freeLists(handle: Long)
@@ -51,6 +53,11 @@ internal object Core {
     @JvmStatic external fun destroy(handle: Long)
     @JvmStatic external fun setMethod(handle: Long, method: Int)
     @JvmStatic external fun setPrefersEnglish(handle: Long, on: Boolean)
+    @JvmStatic external fun setBian(handle: Long, level: Int, writesY: Boolean)
+    @JvmStatic external fun openLast(handle: Long): String?
+    @JvmStatic external fun spaceChangesWord(handle: Long): Boolean
+    @JvmStatic external fun typeTelexWord(handle: Long)
+    @JvmStatic external fun keyLabels(handle: Long): String?
     @JvmStatic external fun newField(handle: Long)
     @JvmStatic external fun key(handle: Long, codePoint: Int): Boolean
     @JvmStatic external fun backspace(handle: Long): Boolean
@@ -290,7 +297,21 @@ internal class CoreStore private constructor(handle: Long) : WordStore, AutoClos
 internal class CoreWord(method: Int) : WordEngine, AutoCloseable {
     private var handle = Core.create(method)
 
-    fun setMethod(method: Int) = Core.setMethod(handle, method)
+    override var bian = method == Core.BIAN
+        private set
+
+    fun setMethod(method: Int) {
+        bian = method == Core.BIAN
+        Core.setMethod(handle, method)
+    }
+
+    /** BiAn's shorter ways, [level] 1 to 3, and lý written with y; a change starts the engine anew. */
+    fun setBian(level: Int, writesY: Boolean) = Core.setBian(handle, level, writesY)
+
+    override fun openLast() = Core.openLast(handle)
+    override fun spaceChangesWord() = Core.spaceChangesWord(handle)
+    override fun typeTelexWord() = Core.typeTelexWord(handle)
+    override fun keyLabels() = Core.keyLabels(handle)?.let(KeyLabels::parse)
 
     /** Keys such as `is` give the English word before í; a change starts the engine anew. */
     fun setPrefersEnglish(on: Boolean) = Core.setPrefersEnglish(handle, on)
