@@ -25,6 +25,9 @@
 - BiAn has no swipe typing or typo fixing yet. Telex stays the default.
 - The tool that switches the typing method goes back to the one used before: from BiAn to Telex and back, for names
   BiAn has no keys for.
+- After copying a message with an account, card or phone number, the bar and "Bảng nhớ tạm" have buttons for its
+  first numbers, to paste one without the rest. A field for digits is offered the numbers of the last copy again,
+  even after typing elsewhere, until one is pasted.
 
 ## 0.9.4 - 2026-12-27
 

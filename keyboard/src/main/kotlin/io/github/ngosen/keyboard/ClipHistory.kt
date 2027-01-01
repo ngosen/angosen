@@ -28,7 +28,25 @@ class ClipHistory(
         val pinned: Boolean = false,
         val picture: Picture? = null,
     ) {
+        // Which copy this was, and when it was last made; a pin is copied again without a new clip.
+        internal var turn = 0
+        internal var copiedAt = at
+
+        // One of its numbers was pasted: the field after an account number is often the amount.
+        internal var spent = false
+
+        internal fun sameCopyAs(other: Clip) = apply {
+            turn = other.turn
+            copiedAt = other.copiedAt
+            spent = other.spent
+        }
+
         internal val key get() = (picture != null) to (picture?.digest ?: text)
+
+        /** The numbers to paste without the rest; none when the copy is nothing else, or must not be shown. */
+        val numbers: List<String> by lazy(LazyThreadSafetyMode.NONE) {
+            if (sensitive || picture != null) emptyList() else ClipNumbers.find(text).filter { it != text.trim() }
+        }
     }
 
     /** What a removal took, to put back with [undo]: recent clips, and pinned ones by place. */
@@ -104,6 +122,46 @@ class ClipHistory(
     /** Ends the offer: a key was typed, or it was pasted. */
     fun dismissOffer() {
         offer = null
+        again = false
+    }
+
+    // Whether the offer is one made again for a number field.
+    private var again = false
+
+    private var turns = 0
+
+    /** Something was copied, kept or not: what was copied before is no longer the last copy. */
+    fun copied() {
+        turns++
+        if (again) dismissOffer()
+    }
+
+    private fun tookTurn(clip: Clip, at: Long) {
+        copied()
+        clip.turn = turns
+        clip.copiedAt = at
+        clip.spent = false
+    }
+
+    /**
+     * A field was opened; [takes] says which numbers it takes, null where it is not one for numbers. It is
+     * offered the last copy again when it has any, even after typing elsewhere: between a message and the
+     * account field lies a bank app's password.
+     */
+    fun fieldOpened(takes: ((String) -> Boolean)?) {
+        if (again) dismissOffer()
+        if (takes == null || offered != null) return
+        val last = (clips + pins).firstOrNull { it.turn == turns && it.turn > 0 && !it.spent && it.copiedAt > now() - keepMillis }
+        if (last == null || last.numbers.none(takes)) return
+        offer = last
+        offerAt = now()
+        again = true
+    }
+
+    /** One of [clip]'s numbers was pasted. */
+    fun numberPasted(clip: Clip) {
+        clip.spent = true
+        dismissOffer()
     }
 
     /**
@@ -113,6 +171,7 @@ class ClipHistory(
      * marked sensitive: then it is taken off the pins, and so off the disk.
      */
     fun add(text: String, sensitive: Boolean, ago: Long = 0): Clip? {
+        copied()
         if (text.isBlank() || text.length > MAX_CHARS) return null
         if (sensitive && pins.any { it.text == text }) {
             pins = pins.filter { it.text != text }
@@ -122,8 +181,10 @@ class ClipHistory(
             recent = (listOf(new) + recent.filter { it.text != text }).take(max)
             expire()
         }
+        tookTurn(clip, now() - ago)
         offer = clip
         offerAt = now() - ago
+        again = false
         return clip
     }
 
@@ -140,8 +201,10 @@ class ClipHistory(
         recent = trimmed((listOf(clip) + recent.filter { it.key != clip.key }).sortedByDescending { it.at })
         if (recent.none { it === clip }) return null
         if (offered) {
+            tookTurn(clip, at)
             offer = clip
             offerAt = at
+            again = false
         }
         return clip
     }
@@ -162,7 +225,7 @@ class ClipHistory(
     fun pin(clip: Clip): Boolean {
         if (!canPin(clip) || recent.none { it === clip }) return false
         recent = recent.filter { it !== clip }
-        pins = listOf(Clip(clip.text, sensitive = false, at = clip.at, pinned = true)) + pins
+        pins = listOf(Clip(clip.text, sensitive = false, at = clip.at, pinned = true).sameCopyAs(clip)) + pins
         pinnedChanged()
         return true
     }
@@ -171,7 +234,7 @@ class ClipHistory(
     fun unpin(clip: Clip) {
         if (pins.none { it === clip }) return
         pins = pins.filter { it !== clip }
-        recent = (listOf(Clip(clip.text, sensitive = false, at = now())) + recent.filter { it.text != clip.text })
+        recent = (listOf(Clip(clip.text, sensitive = false, at = now()).sameCopyAs(clip)) + recent.filter { it.text != clip.text })
             .take(max)
         pinnedChanged()
     }

@@ -30,6 +30,7 @@ import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.widget.Button
 import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -374,6 +375,16 @@ class InputFrame(
             }
             // Refused, the picture stays in sight, for the user to see what was not pasted.
             if (paste(clip)) closeClips()
+        }
+
+        override fun onPasteNumber(clip: ClipHistory.Clip, number: String) {
+            val history = clips ?: return
+            if ((history.clips + history.pinned).none { it === clip }) {
+                showClips()
+                return
+            }
+            pasteNumber(clip, number)
+            closeClips()
         }
 
         override fun onSelected(clip: ClipHistory.Clip?) {
@@ -1493,10 +1504,16 @@ class InputFrame(
         return true
     }
 
+    private fun pasteNumber(clip: ClipHistory.Clip, number: String) {
+        actions.onPaste(number)
+        clips?.numberPasted(clip)
+        say(context.getString(R.string.clips_pasted))
+    }
+
     private fun showClips() {
         val history = clips ?: return
         val note = if (pictureTooBig()) context.getString(R.string.clips_picture_too_big) else null
-        clipPanel.show(history.clips, history.pinned, history::canPin, ::fits, askPictures(), note)
+        clipPanel.show(history.clips, history.pinned, history::canPin, ::fits, keepsNumber, askPictures(), note)
     }
 
     private fun togglePin(clip: ClipHistory.Clip) {
@@ -1529,6 +1546,37 @@ class InputFrame(
     private var pressedOffer: ClipHistory.Clip? = null
     private val offerTimeout = Runnable { refreshOffer() }
 
+    /** Whether the field takes digits alone: only the numbers of a copy are offered there. Set by the service. */
+    var takesNumbers = false
+
+    /** Whether the field keeps a number as it is; set by the service. */
+    var keepsNumber: (String) -> Boolean = { true }
+
+    // The numbers of the copy offered, and the copy and numbers they show now.
+    private lateinit var offerNumbers: LinearLayout
+    private var shownNumbers: Pair<ClipHistory.Clip, List<String>>? = null
+
+    /** New buttons for a new copy only: a finger down on one pastes what that one shows, or nothing. */
+    private fun showOfferNumbers(clip: ClipHistory.Clip?) {
+        val numbers = clip?.numbers.orEmpty().filter(keepsNumber).take(if (takesNumbers) 2 else 1)
+        val now = clip?.takeIf { numbers.isNotEmpty() }?.let { it to numbers }
+        offerChip.visibility = if (now != null && takesNumbers) GONE else VISIBLE
+        (offerNumbers.parent as View).visibility = if (now != null) VISIBLE else GONE
+        if (now?.first === shownNumbers?.first && now?.second == shownNumbers?.second) return
+        shownNumbers = now
+        offerNumbers.removeAllViews()
+        for (number in numbers) {
+            val chip = NumberChip.of(context, number)
+            chip.setOnClickListener {
+                if (clip == null || offered !== clip) return@setOnClickListener
+                if (haptics) KeyFeel.tap(chip)
+                pasteNumber(clip, number)
+                refreshOffer()
+            }
+            offerNumbers.addView(chip, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, dp(36)).apply { marginStart = dp(6) })
+        }
+    }
+
     /** Shows or hides the paste offer from the history's current one. */
     fun refreshOffer() {
         removeCallbacks(offerTimeout)
@@ -1538,6 +1586,7 @@ class InputFrame(
         // pasted when it lifts.
         if (clip !== offered && ::offerChip.isInitialized) cancelTouch(offerChip)
         offered = clip
+        if (::offerNumbers.isInitialized) showOfferNumbers(clip)
         if (clip != null) {
             val label = when {
                 clip.picture != null -> context.getString(R.string.clips_offer_picture)
@@ -2037,6 +2086,14 @@ class InputFrame(
             }
         }
         row.addView(offerChip, LinearLayout.LayoutParams(0, dp(36), 1f))
+        offerNumbers = LinearLayout(context)
+        // A little wider than the copy's own button, for ten digits to show whole beside it on a small phone.
+        row.addView(HorizontalScrollView(context).apply {
+            isHorizontalScrollBarEnabled = false
+            isHorizontalFadingEdgeEnabled = true
+            visibility = GONE
+            addView(offerNumbers)
+        }, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.3f))
         row.addView(emojiButton(), LinearLayout.LayoutParams(dp(48), barHeight).apply { marginStart = dp(4) })
         return row
     }
