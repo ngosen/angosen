@@ -15,7 +15,7 @@ object ClipNumbers {
             // The scan may have stopped inside a number.
             if (text.length > MAX_SCAN) it.trimEnd { c -> !c.isWhitespace() }.trimEnd { c -> !c.isLetter() } else it
         }
-        val plain = Normalizer.normalize(start, Normalizer.Form.NFC).replace(HIDDEN, "").replace(SPACES, " ").replace(DASHES, "-")
+        val plain = Normalizer.normalize(start, Normalizer.Form.NFC).replace(HIDDEN_BREAK, " ").replace(HIDDEN, "").replace(SPACES, " ").replace(DASHES, "-")
             .replace("+84 (0) ", "+84 ").replace("+84 (0)", "+84 ").replace(PREFIX, "$1 ")
         for (line in LINK.replace(plain, "\n").lineSequence()) {
             val hits = CODED.findAll(line).filter { coded(line, it) }.map { it.range.first to listOf(it.value) } +
@@ -184,6 +184,8 @@ object ClipNumbers {
 
     // Spaces that do not break and doubled ones still hold a number together.
     private val SPACES = Regex("""[ \t\u00A0\u2000-\u200B\u202F]+""")
+    // A zero-width space parts words; the other unseen characters only shape them.
+    private val HIDDEN_BREAK = Regex("""[\u200B\u2063]""")
     private val HIDDEN = Regex("""\p{Cf}""")
     private val HALF = Regex("""[0-9]{8}""")
     private val DASHES = Regex("""[\u2010-\u2015\u2212]""")
