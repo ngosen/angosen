@@ -259,8 +259,15 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         if (at != 0L && at == Clips.judged) return
         val now = System.currentTimeMillis()
         if (ClipHistory.before(at, Clips.since, now) || missed && ClipHistory.before(at, Clips.judged, now)) return
-        val ago = if (missed) ClipHistory.age(at, now) ?: return else 0L
+        val age = if (missed) ClipHistory.age(at, now) else 0L
+        if (age == null && at != 0L) {
+            // Too old to keep, yet newer than what is kept.
+            Clips.history.copied()
+            frame?.refreshOffer()
+        }
+        val ago = age ?: return
         Clips.judge(at)
+        frame?.refreshOffer()
         if (!prefs.clipHistory || locked()) return
         val info = currentInputEditorInfo
         if (info != null && !FieldKind.keepsClips(info.inputType, info.imeOptions)) return
@@ -1325,8 +1332,16 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         if (!prefs.clipHistory) Clips.forget(this)
         ClipPictures.tidy()
         frame?.pictureTypes = info.contentMimeTypes?.toList().orEmpty()
+        // Before what refreshes the offer: its buttons depend on the field.
+        frame?.takesNumbers = FieldKind.takesNumbers(info.inputType)
+        frame?.keepsNumber = { FieldKind.keeps(info.inputType, it) }
         frame?.clipsAllowed = prefs.clipHistory && !locked() && !FieldKind.password(info.inputType)
-        if (!restarting) keepMissedClip(info)
+        if (!restarting) {
+            keepMissedClip(info)
+            val numbers = frame?.clipsAllowed == true && FieldKind.takesNumbers(info.inputType)
+            Clips.history.fieldOpened(if (numbers) ({ FieldKind.keeps(info.inputType, it) }) else null)
+        }
+        frame?.refreshOffer()
         frame?.voiceAllowed = voiceFits(info) && voiceWorks()
         frame?.undoAllowed = undoes(info)
         // "Kiểu iPhone" is the way keys press: a character writes as its finger lifts. Chuẩn stays
