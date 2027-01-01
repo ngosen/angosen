@@ -18,7 +18,7 @@ object ClipNumbers {
         val plain = Normalizer.normalize(start, Normalizer.Form.NFC).replace(SPACES, " ").replace(DASHES, "-")
             .replace("+84 (0) ", "+84 ").replace("+84 (0)", "+84 ").replace(PREFIX, "$1 ")
         for (line in LINK.replace(plain, "\n").lineSequence()) {
-            val hits = CODED.findAll(line).filter { account(line.take(it.range.first)) }.map { it.range.first to listOf(it.value) } +
+            val hits = CODED.findAll(line).filter { coded(line, it) }.map { it.range.first to listOf(it.value) } +
                 RUN.findAll(line).map { it.range.first to inRun(line, it) }
             for ((_, numbers) in hits.sortedBy { it.first }) found += numbers
         }
@@ -29,10 +29,18 @@ object ClipNumbers {
     private fun account(before: String) =
         ACCOUNT.containsMatchIn(before.lowercase()) || ACCOUNT.containsMatchIn(before.replace(BANK, "").lowercase())
 
+    private fun coded(line: String, hit: MatchResult) =
+        account(before(line, hit)) && !CODE_GOES_ON.containsMatchIn(after(line, hit))
+
+    // No more than a label or a unit: a long line has many numbers, each looking around itself.
+    private fun before(line: String, hit: MatchResult) = line.substring(maxOf(0, hit.range.first - AROUND), hit.range.first)
+
+    private fun after(line: String, hit: MatchResult) = line.substring(hit.range.last + 1).take(AROUND)
+
     private fun inRun(line: String, run: MatchResult): List<String> {
         val words = run.value.removePrefix("+").split(' ')
-        val before = line.take(run.range.first)
-        val after = line.substring(run.range.last + 1)
+        val before = before(line, run)
+        val after = after(line, run)
         val start = GLUED_BEFORE.containsMatchIn(before)
         val end = GLUED_AFTER.containsMatchIn(after)
         if (!start && !end && TAX_BRANCH.matches(run.value)) return listOf(run.value)
@@ -85,14 +93,14 @@ object ClipNumbers {
     }
 
     private fun number(words: List<String>, plus: Boolean, called: Boolean, after: String): String? {
-        val groups = alone(words, called || plus, after) ?: return null
+        val groups = (if (plus && words.size == 2 && words[0].length <= 3) words else alone(words, called || plus, after)) ?: return null
         // A whole number among groups is another one beside them, where they meet unknown.
         if (!plus && groups.size > 1 && groups.any(::whole)) return null
         val written = groups.joinToString(" ")
         val marks = written.filter { it in " .-" }.toSet()
         val parts = written.split(' ', '.', '-')
         var digits = digits(groups)
-        if (plus) digits = if (digits.startsWith("84")) "0" + digits.drop(2) else "+$digits"
+        if (plus) digits = if (digits.startsWith("84")) "0" + digits.drop(2).removePrefix("0") else "+$digits"
         if (plus && !ABROAD.matches(digits) && !(digits[0] == '0' && digits.length in 10..11)) return null
         val fits = digits.count { it != '+' } in (if (called) MIN_CALLED else MIN)..MAX && marks.size <= 1 && !DATE.matches(written)
         val other = !called && !plus && (amount(digits, parts, '.' in marks, after) || '.' in marks && parts.any { it.length > 4 } || parts.all(YEAR::matches))
@@ -109,14 +117,15 @@ object ClipNumbers {
         val tail = words.last().length <= 2
         val rest = words.drop(if (head) 1 else 0).dropLast(if (tail) 1 else 0)
         val one = rest.size == 1 && whole(rest[0])
-        val counted = (COUNTED.containsMatchIn(after) || THING.containsMatchIn(after.lowercase()))
+        val thing = THING.containsMatchIn(after.lowercase())
         return when {
             !head && !tail -> words.takeIf { it.size > 2 || it.none(::whole) }
             !starts && phone(rest) -> rest
             head -> null
-            one -> rest.takeIf { counted }
+            // "0123456789 01 nguyen van a": the end of the account, or not.
+            one -> rest.takeIf { thing }
             // Even groups and what is left of them, unless a thing counted follows.
-            else -> words.takeIf { !counted && rest.all { it.length == rest[0].length } }
+            else -> words.takeIf { !thing && !COUNTED.containsMatchIn(after) && rest.all { it.length == rest[0].length } }
         }
     }
 
@@ -140,9 +149,10 @@ object ClipNumbers {
     private const val MIN_CALLED = 6
     private const val MAX = 19
     private const val MAX_SCAN = 2_000
+    private const val AROUND = 40
 
     // Letters by \p{L}, not \w or \b: those know only ASCII on the JVM the tests run on.
-    private val LINK = Regex("""\S*(?:://|www\.|@)\S*|[\p{L}0-9_-]+(?:\.\p{L}[\p{L}0-9_-]*)+/\S*""")
+    private val LINK = Regex("""(?<!\S)\S*(?:://|www\.|@)\S*|(?<![\p{L}0-9_.-])[\p{L}0-9_-]++(?:\.\p{L}[\p{L}0-9_-]*)+/\S*""")
     private val RUN = Regex("""(?<![0-9])\+?[0-9]++(?:[ .-][0-9]++)*+""")
     private val GLUED_BEFORE = Regex("""(?:[\p{L}_/+•]|[0-9][:,.-]|\*{3})$""")
     private val GLUED_AFTER = Regex("""^(?:[\p{L}_/•]|[:,.-][0-9]|\*{3})""")
@@ -156,6 +166,7 @@ object ClipNumbers {
     // "(028) 3822 1234", "(+84) 987 654 321"
     private val PREFIX = Regex("""\((\+[0-9]{1,3}|0[0-9]{1,3})\) ?""")
     private val CODED = Regex("""(?<![\p{L}0-9_])(?=[0-9]*\p{L})(?=[0-9\p{L}]*[0-9]{5})[0-9][0-9\p{L}]{7,18}(?![\p{L}0-9_])""")
+    private val CODE_GOES_ON = Regex("""^(?:[ ]?[*•]|[./-][\p{L}0-9])""")
     private val TAX_BRANCH = Regex("""[0-9]{10}-[0-9]{3}""")
     // Matched in lower case: ignoring case leaves out accented letters on the JVM the tests run on.
     private val ACCOUNT = Regex("""(?<!\p{L})(?:stk|tk|(?:số |so )?(?:tài khoản|tai khoan))\s*[:.-]?\s*$""")

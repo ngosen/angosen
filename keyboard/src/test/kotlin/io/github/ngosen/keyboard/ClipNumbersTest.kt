@@ -46,6 +46,8 @@ class ClipNumbersTest {
         check("Gọi +1 415 555 2671", "+14155552671")
         check("Gọi +84 (0) 987 654 321", "0987654321")
         check("(+84) 987 654 321", "0987654321")
+        check("Gọi +84 0987 654 321", "0987654321")
+        check("Gọi +84 987654321", "0987654321")
         check("(028) 3822 1234", "02838221234")
         check("0987654321 k gọi được thì nhắn", "0987654321")
     }
@@ -87,6 +89,9 @@ class ClipNumbersTest {
         check("8888 3338 22 12")
         check("STK 1903 2345 6789 0123TCB")
         check("STK 0123456789 1234TCB")
+        check("STK 0123456789 01 nguyen van a")
+        check("STK 711A12345678****")
+        check("STK 711A12345678-01")
         check("TCB1234 0123456789")
         check("STK 0123 456 789 1234 5678")
         check("Gọi +1 415 555 2671 1234")
@@ -113,7 +118,12 @@ class ClipNumbersTest {
         check("x ".repeat(3000) + "0123456789")
         check("x".repeat(1994) + " 0123456789")
         check("x".repeat(1_980) + "\nSTK 9704 1234 5678 9012")
-        ClipNumbers.find("1 ".repeat(50_000))
+        // A full history is read when its panel opens.
+        val start = System.nanoTime()
+        for (part in listOf("x", "a.", "1 ", "1,", "1a", "stk ", "- ", "a1.", "0123 ")) repeat(80) { ClipNumbers.find("$it" + part.repeat(2_000)) }
+        val millis = (System.nanoTime() - start) / 1_000_000
+        println("full histories: $millis ms")
+        assertTrue("$millis ms", millis < 5_000)
     }
 
     // Money may go where the number says: a part of it, or more than it, must not be offered.
