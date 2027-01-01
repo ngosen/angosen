@@ -30,18 +30,21 @@ object ClipNumbers {
         ACCOUNT.containsMatchIn(before.lowercase()) || ACCOUNT.containsMatchIn(before.replace(BANK, "").lowercase())
 
     private fun inRun(line: String, run: MatchResult): List<String> {
-        if (TAX_BRANCH.matches(run.value)) return listOf(run.value)
         val words = run.value.removePrefix("+").split(' ')
-        val start = GLUED_BEFORE.containsMatchIn(line.take(run.range.first))
-        val end = GLUED_AFTER.containsMatchIn(line.substring(run.range.last + 1))
+        val before = line.take(run.range.first)
+        val after = line.substring(run.range.last + 1)
+        val start = GLUED_BEFORE.containsMatchIn(before)
+        val end = GLUED_AFTER.containsMatchIn(after)
+        if (!start && !end && TAX_BRANCH.matches(run.value)) return listOf(run.value)
         if (start || end) {
+            // Only a time, a date or a sum is surely not its first or last group.
+            if (start && !(TIME_BEFORE.containsMatchIn(before) && words.first().length in listOf(2, 4))) return emptyList()
+            if (end && !(TIME_AFTER.containsMatchIn(after.lowercase()) && words.last().length <= 3)) return emptyList()
             // "0123456789 14:30" has a number beside the time; "1903 2345 6789TCB" may not lose its end.
             val left = words.drop(if (start) 1 else 0).dropLast(if (end) 1 else 0)
             val whole = left.size == 1 && whole(left[0]) || phone(left)
             return if (whole && !run.value.startsWith("+")) listOfNotNull(number(left, plus = false, called = false, after = "")) else emptyList()
         }
-        val before = line.take(run.range.first)
-        val after = line.substring(run.range.last + 1)
         if (DASHED_BEFORE.containsMatchIn(before) || DASHED_AFTER.containsMatchIn(after)) {
             // "1903 2345 - 6789 01": one number or two.
             if (!PHONE.matches(digits(listOf(run.value))) && run.value.any { it in " .-" }) return emptyList()
@@ -49,7 +52,7 @@ object ClipNumbers {
         val called = account(before)
         val sum = SUM.containsMatchIn(before.lowercase())
         val plus = run.value.startsWith("+")
-        val pieces = apart(words)
+        val pieces = apart(words, called)
         return pieces.mapIndexedNotNull { n, piece ->
             val first = n == 0
             if (sum && first && !piece[0].startsWith("0")) return@mapIndexedNotNull null
@@ -58,7 +61,7 @@ object ClipNumbers {
     }
 
     /** Cuts words of digits where the numbers on both sides are whole by themselves. */
-    private fun apart(words: List<String>): List<List<String>> {
+    private fun apart(words: List<String>, called: Boolean): List<List<String>> {
         val cut = mutableListOf(mutableListOf<String>())
         for (word in words) {
             val last = cut.last().lastOrNull()
@@ -66,13 +69,18 @@ object ClipNumbers {
             if (last != null && (DATE.matches(last) || whole(word) && (whole(last) || marked))) cut += mutableListOf<String>()
             cut.last() += word
         }
-        return cut.flatMap { piece ->
+        return cut.flatMapIndexed { n, piece ->
             // A phone number in groups beside another number.
             val at = (1 until piece.size).firstOrNull {
                 val (a, b) = piece.take(it) to piece.drop(it)
                 phone(a) && digits(b).length >= MIN || phone(b) && digits(a).length >= MIN
             }
-            if (at == null) listOf(piece) else listOf(piece.take(at), piece.drop(at))
+            when {
+                at == null -> listOf(piece)
+                // An account in groups may begin as a phone number does, or end as one.
+                called && n == 0 && at > 1 -> emptyList()
+                else -> listOf(piece.take(at), piece.drop(at))
+            }
         }
     }
 
@@ -85,6 +93,7 @@ object ClipNumbers {
         val parts = written.split(' ', '.', '-')
         var digits = digits(groups)
         if (plus) digits = if (digits.startsWith("84")) "0" + digits.drop(2) else "+$digits"
+        if (plus && !ABROAD.matches(digits) && !(digits[0] == '0' && digits.length in 10..11)) return null
         val fits = digits.count { it != '+' } in (if (called) MIN_CALLED else MIN)..MAX && marks.size <= 1 && !DATE.matches(written)
         val other = !called && !plus && (amount(digits, parts, '.' in marks, after) || '.' in marks && parts.any { it.length > 4 } || parts.all(YEAR::matches))
         return digits.takeIf { fits && !other }
@@ -138,6 +147,12 @@ object ClipNumbers {
     private val GLUED_BEFORE = Regex("""(?:[\p{L}_/+•]|[0-9][:,.-]|\*{3})$""")
     private val GLUED_AFTER = Regex("""^(?:[\p{L}_/•]|[:,.-][0-9]|\*{3})""")
 
+    private val TIME_BEFORE = Regex("""[0-9][:/h]$""")
+    private val TIME_AFTER = Regex("""^(?:[:/][0-9]|(?:h|g|k|tr|đ)(?![\p{L}]))""")
+
+    // One country code is known to take ten digits after it; the rest take up to fifteen in all.
+    private val ABROAD = Regex("""\+(?:1[0-9]{10}|[2-9][0-9]{7,14})""")
+
     // "(028) 3822 1234", "(+84) 987 654 321"
     private val PREFIX = Regex("""\((\+[0-9]{1,3}|0[0-9]{1,3})\) ?""")
     private val CODED = Regex("""(?<![\p{L}0-9_])(?=[0-9]*\p{L})(?=[0-9\p{L}]*[0-9]{5})[0-9][0-9\p{L}]{7,18}(?![\p{L}0-9_])""")
@@ -149,7 +164,7 @@ object ClipNumbers {
     private val YEAR = Regex("""(?:19|20)[0-9]{2}""")
     private val PHONE = Regex("""0[0-9]{9}""")
     private val PHONE_GROUPS = setOf("433", "334", "343", "4222", "3322", "3223", "3232")
-    private val CURRENCY = Regex("""^ ?(?:đ|đồng|vnd|vnđ|tr|triệu|tỷ|tỉ|usd)(?!\p{L})""")
+    private val CURRENCY = Regex("""^ ?(?:đ|₫|đồng|vnd|vnđ|tr|triệu|tỷ|tỉ|usd)(?!\p{L})""")
     private val SUM = Regex("""(?<!\p{L})(?:số tiền|so tien|tổng cộng|tổng tiền|tổng|thành tiền|giá)\s*(?:là\s*)?[:.-]?\s*$""")
     private val DASHED_BEFORE = Regex("""(?<![0-9])(?:[0-9][ .]?){1,7} - ?$""")
     private val DASHED_AFTER = Regex("""^ - ?(?:[0-9][ .]?){1,7}(?![0-9])""")

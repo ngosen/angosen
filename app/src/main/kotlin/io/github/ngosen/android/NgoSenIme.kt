@@ -259,7 +259,13 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         if (at != 0L && at == Clips.judged) return
         val now = System.currentTimeMillis()
         if (ClipHistory.before(at, Clips.since, now) || missed && ClipHistory.before(at, Clips.judged, now)) return
-        val ago = if (missed) ClipHistory.age(at, now) ?: return else 0L
+        val age = if (missed) ClipHistory.age(at, now) else 0L
+        if (age == null && at != 0L) {
+            // Too old to keep, yet newer than what is kept.
+            Clips.history.copied()
+            frame?.refreshOffer()
+        }
+        val ago = age ?: return
         Clips.judge(at)
         frame?.refreshOffer()
         if (!prefs.clipHistory || locked()) return
