@@ -323,6 +323,9 @@ pub fn export_files(learned: &Path) -> Result<String, String> {
         return Err("not a file of learned words".into());
     }
     let mine = my_words(learned)?;
+    // An error too: an automatic backup without them would replace a good one.
+    let bian_keys = read_or_empty(&bian_keys_path(learned))?;
+    let bian = bian_words(&bian_keys).ok_or("not a file of words given back")?;
     let backup = Backup {
         dictionary,
         my_words: if mine.is_empty() {
@@ -330,11 +333,7 @@ pub fn export_files(learned: &Path) -> Result<String, String> {
         } else {
             mine_text(&mine)
         },
-        // A file this version cannot read is no reason to lose the rest.
-        bian_keys: read_or_empty(&bian_keys_path(learned))
-            .ok()
-            .filter(|text| bian_words(text).is_some_and(|words| !words.is_empty()))
-            .unwrap_or_default(),
+        bian_keys: if bian.is_empty() { String::new() } else { bian_keys },
     };
     Ok(backup.to_json())
 }
@@ -346,7 +345,7 @@ pub enum TakeInError {
     File(BackupError),
     /// The store could not take the words in; nothing changed.
     Words,
-    /// The words were taken in, the user's own words not.
+    /// The words were taken in, the user's own words or those given back in BiAn not.
     Mine,
 }
 
@@ -359,12 +358,15 @@ pub fn take_in(store: &Store, learned: &Path, backup: &Backup) -> Result<(), Tak
     } else {
         my_words(learned).map_err(|_| TakeInError::Words)?
     };
-    take_in_bian(store, learned, backup).map_err(|_| TakeInError::Words)?;
+    let mut changed = false;
     if phrases(&backup.dictionary) > 0 {
         store
             .take_in(&backup.dictionary)
             .map_err(|_| TakeInError::Words)?;
+        changed = true;
     }
+    take_in_bian(store, learned, backup)
+        .map_err(|_| if changed { TakeInError::Mine } else { TakeInError::Words })?;
     let all = merged(&mine, &theirs);
     if all.len() == mine.len() {
         return Ok(());
@@ -593,6 +595,8 @@ mod tests {
             assert_eq!(bian_words(&kept()).unwrap(), ["kurosaki", "satoshi", "uesugi"]);
             target.forget().unwrap();
             assert!(bian_words(&kept()).unwrap().is_empty());
+            fs::write(bian_keys_path(&from.learned()), "something else\n").unwrap();
+            assert!(export_files(&from.learned()).is_err(), "a backup without them is no backup");
         }
 
         #[test]
