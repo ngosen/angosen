@@ -32,6 +32,7 @@ class ClipNumbersTest {
         check("Số thẻ 9704\u00a01234\u00a05678\u00a09012", "9704123456789012")
         check("STK 1020\u20133040\u201350", "1020304050")
         check("*0123456789*", "0123456789")
+        check("STK: 12345678\u20609012", "123456789012")
         check("MST 0101234567-001", "0101234567-001")
         check(Normalizer.normalize("số tài khoản 123456", Normalizer.Form.NFD), "123456")
     }
@@ -89,6 +90,7 @@ class ClipNumbersTest {
         check("8888 3338 22 12")
         check("STK 1903 2345 6789 0123TCB")
         check("STK 0123456789 1234TCB")
+        check("Số thẻ: 97041234 56789012")
         check("STK 0123456789 01 nguyen van a")
         check("STK 711A12345678****")
         check("STK 711A12345678-01")
