@@ -10,7 +10,8 @@
 - BiAn keeps English words and names as typed once Space or a mark ends them: `ios`, `server`, `kurosaki`. Longer ones
   show at their last letter, as `mixed`. `ver` is `vẻ`, more common, unless an English word comes before: `server ver`.
 - BiAn has a Ctrl key beside `?123` in place of the comma and the full stop. Tap it and the next word stays as
-  typed; tapped right after a word, it gives that word its keys back. Hold it for a comma, sliding right for the full
+  typed; tapped right after a word, it gives that word its keys back. Another tap turns it off, in the
+  middle of a word too, and leaves what was typed. Hold it for a comma, sliding right for the full
   stop, `?` and `!`; sliding up or right at once writes the comma or the full stop without the wait.
 - After an everyday BiAn word, Ctrl is for the next word: `mã`, Ctrl, `qr` gives `mã qr`. A word given its keys back
   with Ctrl is remembered and stays as typed the next time. Forgetting what was learned forgets these too, and a backup

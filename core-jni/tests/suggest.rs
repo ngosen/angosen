@@ -492,6 +492,41 @@ fn bian_keeps_a_word_as_typed_after_ctrl() {
 }
 
 #[test]
+fn bian_turns_ctrl_off_in_the_middle_of_a_word() {
+    for starts_over in [false, true] {
+        for (keys, shown) in [
+            ("^bian^", "bian"),
+            ("^bian^ vvtj", "bian việt "),
+            ("^bian^vvtj", "bianviệt "),
+            ("vvtj^bian^ vvtj", "việt bian việt "),
+            ("^bian^^ca nam ", "bianca nam "),
+            ("^bian^^^ vvtj", "bian việt "),
+            ("^bian^, vvtj", "bian, việt "),
+        ] {
+            let mut w = suggesting_bian();
+            let mut field = String::new();
+            type_bian(&mut w, &mut field, keys, starts_over);
+            assert_eq!(field, shown, "{keys:?} {starts_over}");
+        }
+    }
+}
+
+#[test]
+fn bian_says_ctrl_is_off_after_a_tap_in_a_word() {
+    let mut w = suggesting_bian();
+    let mut field = String::new();
+    let mut on = |keys: &str| {
+        type_bian(&mut w, &mut field, keys, false);
+        w.as_typed()
+    };
+    assert!(on("^bian"));
+    assert!(!on("^"));
+    assert!(on("^"));
+    assert!(!on("^"));
+    assert!(!on(" vv"));
+}
+
+#[test]
 fn bian_says_while_a_word_is_kept_as_typed() {
     let mut w = suggesting_bian();
     let mut field = String::new();

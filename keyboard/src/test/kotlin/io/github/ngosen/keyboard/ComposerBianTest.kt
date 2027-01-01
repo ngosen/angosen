@@ -141,6 +141,12 @@ private class BianEngine : WordEngine {
     private var raw = false
     override fun asTyped() = raw
     override fun tapAsTyped(): Pair<String, String>? {
+        if (raw && keys.isNotEmpty()) {
+            val word = keys
+            raw = false
+            keys = ""
+            return word to word
+        }
         val (word, typed) = open ?: (preedit() to keys)
         val spaced = open != null
         // A Space typed after the word leaves nothing to give back.
@@ -263,6 +269,17 @@ class ComposerBianTest {
         assertFalse(composer.asTyped)
         type("vvtj")
         assertEquals("việt ", field.text)
+    }
+
+    @Test
+    fun ctrlAgainInAWordTurnsItOffAndLeavesTheWord() {
+        composer.tapAsTyped()
+        type("vvt")
+        composer.tapAsTyped()
+        assertFalse(composer.asTyped)
+        assertEquals("vvt", field.text)
+        type(" vvtj")
+        assertEquals("vvt việt ", field.text)
     }
 
     @Test
