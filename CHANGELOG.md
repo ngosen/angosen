@@ -16,6 +16,7 @@
 - After an everyday BiAn word, Ctrl is for the next word: `mã`, Ctrl, `qr` gives `mã qr`. A word given its keys back
   with Ctrl is remembered and stays as typed the next time. Forgetting what was learned forgets these too, and a backup
   with the learned words holds them.
+- In BiAn a lone letter beside a sign stays a letter: `C++`, `C#`, `R&D`, `km/h`.
 - BiAn has ô on `k` and ơ on `g`, away from the side of the screen.
 - BiAn offers the words likely to come next after each word, and words for its first two keys.
 - In BiAn the bar offers English words after Ctrl, and from the third key on where the keys end no Vietnamese word: `vid`

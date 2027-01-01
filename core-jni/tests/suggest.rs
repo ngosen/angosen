@@ -534,6 +534,25 @@ fn bian_keeps_two_words_whose_keys_join_into_an_english_one() {
 }
 
 #[test]
+fn bian_keeps_a_lone_letter_beside_a_sign() {
+    for starts_over in [false, true] {
+        for (keys, shown) in [
+            ("C++ nam ", "C++ nam "),
+            ("C# nam ", "C# nam "),
+            ("R&D nam ", "R&D nam "),
+            ("km/h nam ", "km/h nam "),
+            ("c nam ", "con nam "),
+        ] {
+            let mut w = suggesting_bian();
+            w.set_bian(2, false);
+            let mut field = String::new();
+            type_bian(&mut w, &mut field, keys, starts_over);
+            assert_eq!(field, shown, "{keys:?} {starts_over}");
+        }
+    }
+}
+
+#[test]
 fn bian_says_ctrl_is_off_after_a_tap_in_a_word() {
     let mut w = suggesting_bian();
     let mut field = String::new();
