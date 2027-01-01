@@ -1493,7 +1493,7 @@ class InputFrame(
     private fun showClips() {
         val history = clips ?: return
         val note = if (pictureTooBig()) context.getString(R.string.clips_picture_too_big) else null
-        clipPanel.show(history.clips, history.pinned, history::canPin, ::fits, askPictures(), note)
+        clipPanel.show(history.clips, history.pinned, history::canPin, ::fits, keepsNumber, askPictures(), note)
     }
 
     private fun togglePin(clip: ClipHistory.Clip) {
@@ -1529,13 +1529,16 @@ class InputFrame(
     /** Whether the field takes digits alone: only the numbers of a copy are offered there. Set by the service. */
     var takesNumbers = false
 
+    /** Whether the field keeps a number as it is; set by the service. */
+    var keepsNumber: (String) -> Boolean = { true }
+
     // The numbers of the copy offered, and the copy and numbers they show now.
     private lateinit var offerNumbers: LinearLayout
     private var shownNumbers: Pair<ClipHistory.Clip, List<String>>? = null
 
     /** New buttons for a new copy only: a finger down on one pastes what that one shows, or nothing. */
     private fun showOfferNumbers(clip: ClipHistory.Clip?) {
-        val numbers = clip?.numbers.orEmpty().take(if (takesNumbers) 2 else 1)
+        val numbers = clip?.numbers.orEmpty().filter(keepsNumber).take(if (takesNumbers) 2 else 1)
         val now = clip?.takeIf { numbers.isNotEmpty() }?.let { it to numbers }
         offerChip.visibility = if (now != null && takesNumbers) GONE else VISIBLE
         (offerNumbers.parent as View).visibility = if (now != null) VISIBLE else GONE

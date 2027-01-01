@@ -11,26 +11,38 @@ object ClipNumbers {
     /** The numbers of [text] as they are to be pasted, in order, each once. */
     fun find(text: String): List<String> {
         val found = LinkedHashSet<String>()
-        val plain = Normalizer.normalize(text.take(MAX_SCAN), Normalizer.Form.NFC).let {
+        val start = text.take(MAX_SCAN).let {
             // The scan may have stopped inside a number.
-            if (text.length > MAX_SCAN) it.trimEnd { c -> !c.isWhitespace() } else it
+            if (text.length > MAX_SCAN) it.trimEnd { c -> !c.isWhitespace() }.trimEnd { c -> !c.isLetter() } else it
         }
+        val plain = Normalizer.normalize(start, Normalizer.Form.NFC).replace(SPACES, " ").replace(DASHES, "-")
         for (line in LINK.replace(plain, "\n").lineSequence()) {
-            val hits = CODED.findAll(line).filter { ACCOUNT.containsMatchIn(line.take(it.range.first)) }.map { it.range.first to listOf(it.value) } +
+            val hits = CODED.findAll(line).filter { account(line.take(it.range.first)) }.map { it.range.first to listOf(it.value) } +
                 RUN.findAll(line).map { it.range.first to inRun(line, it) }
             for ((_, numbers) in hits.sortedBy { it.first }) found += numbers
         }
         return found.toList()
     }
 
+    /** Whether [before] ends by calling what follows an account, the bank's name between or not. */
+    private fun account(before: String) =
+        ACCOUNT.containsMatchIn(before.lowercase()) || ACCOUNT.containsMatchIn(before.replace(BANK, "").lowercase())
+
     private fun inRun(line: String, run: MatchResult): List<String> {
         if (TAX_BRANCH.matches(run.value)) return listOf(run.value)
-        val called = ACCOUNT.containsMatchIn(line.take(run.range.first))
+        val before = line.take(run.range.first)
         val after = line.substring(run.range.last + 1)
+        if (DASHED_BEFORE.containsMatchIn(before) || DASHED_AFTER.containsMatchIn(after)) {
+            // "1903 2345 - 6789 01": one number or two.
+            if (!PHONE.matches(digits(listOf(run.value))) && run.value.any { it in " .-" }) return emptyList()
+        }
+        val called = account(before)
+        val sum = SUM.containsMatchIn(before.lowercase())
         val plus = run.value.startsWith("+")
         val pieces = apart(run.value.removePrefix("+").split(' '))
         return pieces.mapIndexedNotNull { n, piece ->
             val first = n == 0
+            if (sum && first && !piece[0].startsWith("0")) return@mapIndexedNotNull null
             number(piece, plus && first, called && first, if (n == pieces.lastIndex) after else "")
         }
     }
@@ -57,9 +69,9 @@ object ClipNumbers {
         val marks = written.filter { it in " .-" }.toSet()
         val parts = written.split(' ', '.', '-')
         var digits = digits(groups)
-        if (plus && digits.startsWith("84")) digits = "0" + digits.drop(2)
-        val fits = digits.length in (if (called) MIN_CALLED else MIN)..MAX && marks.size <= 1 && !DATE.matches(written)
-        val other = !called && !plus && (amount(digits, parts, after) || '.' in marks && parts.any { it.length > 4 } || parts.all(YEAR::matches))
+        if (plus) digits = if (digits.startsWith("84")) "0" + digits.drop(2) else "+$digits"
+        val fits = digits.count { it != '+' } in (if (called) MIN_CALLED else MIN)..MAX && marks.size <= 1 && !DATE.matches(written)
+        val other = !called && !plus && (amount(digits, parts, '.' in marks, after) || '.' in marks && parts.any { it.length > 4 } || parts.all(YEAR::matches))
         return digits.takeIf { fits && !other }
     }
 
@@ -72,20 +84,22 @@ object ClipNumbers {
         val head = !starts && words.first().length <= 2
         val tail = words.last().length <= 2
         val rest = words.drop(if (head) 1 else 0).dropLast(if (tail) 1 else 0)
+        val one = rest.size == 1 && whole(rest[0])
+        val counted = (COUNTED.containsMatchIn(after) || THING.containsMatchIn(after.lowercase()))
         return when {
-            !head && !tail -> words.takeIf { starts || it.size > 2 || it.none(::whole) }
-            starts && !COUNTED.containsMatchIn(after) -> words
-            PHONE.matches(digits(rest)) || rest.size == 1 && whole(rest[0]) -> rest
-            // Groups of four and what is left of them, unless a thing counted follows.
-            !head && !COUNTED.containsMatchIn(after) -> words
-            else -> null
+            !head && !tail -> words.takeIf { it.size > 2 || it.none(::whole) }
+            !starts && PHONE.matches(digits(rest)) -> rest
+            head -> null
+            one -> rest.takeIf { counted }
+            // Even groups and what is left of them, unless a thing counted follows.
+            else -> words.takeIf { !counted && rest.all { it.length == rest[0].length } }
         }
     }
 
-    private fun amount(digits: String, parts: List<String>, after: String): Boolean {
+    private fun amount(digits: String, parts: List<String>, dotted: Boolean, after: String): Boolean {
         if (digits[0] == '0') return false
         val thousands = parts.size > 1 && parts[0].length <= 3 && parts.drop(1).all { it.length == 3 }
-        return CURRENCY.containsMatchIn(after) || thousands && parts.last() == "000" ||
+        return CURRENCY.containsMatchIn(after.lowercase()) || thousands && (dotted || parts.last() == "000") ||
             parts.size == 1 && digits.length <= 10 && digits.endsWith("0000")
     }
 
@@ -101,13 +115,23 @@ object ClipNumbers {
 
     // Letters by \p{L}, not \w or \b: those know only ASCII on the JVM the tests run on.
     private val LINK = Regex("""\S*(?:://|www\.|@)\S*|[\p{L}0-9_-]+(?:\.\p{L}[\p{L}0-9_-]*)+/\S*""")
-    private val RUN = Regex("""(?<![\p{L}0-9_/+]|[0-9][:,.-])\+?[0-9]+(?:[ .-][0-9]+)*(?![\p{L}0-9_/]|[:,.-][0-9])""")
+    private val RUN = Regex("""(?<![\p{L}0-9_/+•]|[0-9][:,.-]|\*{3})\+?[0-9]+(?:[ .-][0-9]+)*(?![\p{L}0-9_/•]|[:,.-][0-9]|\*{3})""")
     private val CODED = Regex("""(?<![\p{L}0-9_])(?=[0-9]*\p{L})(?=[0-9\p{L}]*[0-9]{5})[0-9][0-9\p{L}]{7,18}(?![\p{L}0-9_])""")
     private val TAX_BRANCH = Regex("""[0-9]{10}-[0-9]{3}""")
-    private val ACCOUNT = Regex("""(?<!\p{L})(?i:stk|tk|(?:số|so) tk|(?:số |so )?(?:tài khoản|tai khoan))\s*[:.-]?\s*(?:\p{Lu}\p{L}{1,11}\s*[:.-]?\s*)?$""")
+    // Matched in lower case: ignoring case leaves out accented letters on the JVM the tests run on.
+    private val ACCOUNT = Regex("""(?<!\p{L})(?:stk|tk|(?:số |so )?(?:tài khoản|tai khoan))\s*[:.-]?\s*$""")
+    private val BANK = Regex("""\p{Lu}\p{L}{1,11}\s*[:.-]?\s*$""")
     private val DATE = Regex("""[0-3]?[0-9]([.-])[01]?[0-9]\1(?:19|20)[0-9]{2}|(?:19|20)[0-9]{2}([.-])[01]?[0-9]\2[0-3]?[0-9]""")
     private val YEAR = Regex("""(?:19|20)[0-9]{2}""")
     private val PHONE = Regex("""0[0-9]{9}""")
-    private val CURRENCY = Regex("""^ ?(?i:đ|đồng|vnd|vnđ|tr|triệu|tỷ|tỉ|usd)(?!\p{L})""")
+    private val CURRENCY = Regex("""^ ?(?:đ|đồng|vnd|vnđ|tr|triệu|tỷ|tỉ|usd)(?!\p{L})""")
+    private val SUM = Regex("""(?<!\p{L})(?:số tiền|so tien|tổng cộng|tổng tiền|tổng|thành tiền|giá)\s*(?:là\s*)?[:.-]?\s*$""")
+    private val DASHED_BEFORE = Regex("""(?<![0-9])(?:[0-9][ .]?){1,7} - ?$""")
+    private val DASHED_AFTER = Regex("""^ - ?(?:[0-9][ .]?){1,7}(?![0-9])""")
+
+    // Spaces that do not break and doubled ones still hold a number together.
+    private val SPACES = Regex("""[ \t\u00A0\u2000-\u200B\u202F]+""")
+    private val DASHES = Regex("""[\u2010-\u2015\u2212]""")
+    private val THING = Regex("""^ (?:cái|chiếc|người|con|hộp|thùng|bàn|lần|ngày|tháng|kg)(?!\p{L})""")
     private val COUNTED = Regex("""^ (?!(?:vcb|tcb|mb|acb|bidv|vib|vpb|tpb|stb|shb|ctg|agribank)(?!\p{L}))\p{Ll}""")
 }

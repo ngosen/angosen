@@ -30,6 +30,7 @@ internal object Clips {
      */
     fun judge(at: Long) {
         judged = at
+        history.copied()
         store?.edit()?.putLong(JUDGED, at)?.apply()
     }
 

@@ -105,10 +105,14 @@ internal class ClipPanel(context: Context, private val listener: Listener) : Fra
     // Which clips may be pinned, for the cells' TalkBack actions.
     private var canPin: (ClipHistory.Clip) -> Boolean = { false }
 
+    // The numbers of a copy that the field takes.
+    private var numbersOf: (ClipHistory.Clip) -> List<String> = { emptyList() }
+
     /**
      * Shows [recent] copies, newest first, then [pinned] ones; a selection whose clip is gone is
      * dropped. [canPin] says which may be pinned, [fits] which the field takes: a picture it does
-     * not is only counted. With [asking], the question whether to keep pictures comes first;
+     * not is only counted. [keeps] says which numbers it takes.
+     * With [asking], the question whether to keep pictures comes first;
      * [note] says what became of the copy just made, when it is not here.
      */
     fun show(
@@ -116,10 +120,12 @@ internal class ClipPanel(context: Context, private val listener: Listener) : Fra
         pinned: List<ClipHistory.Clip> = emptyList(),
         canPin: (ClipHistory.Clip) -> Boolean = { false },
         fits: (ClipHistory.Clip) -> Boolean = { true },
+        keeps: (String) -> Boolean = { true },
         asking: Boolean = false,
         note: String? = null,
     ) {
         this.canPin = canPin
+        numbersOf = { it.numbers.filter(keeps).take(MAX_NUMBERS) }
         list.removeAllViews()
         cells.clear()
         val none = recent.isEmpty() && pinned.isEmpty() && !asking && note == null
@@ -284,7 +290,7 @@ internal class ClipPanel(context: Context, private val listener: Listener) : Fra
             beside = emptyList()
         }
         for (clip in clips) {
-            if (clip.numbers.isNotEmpty()) {
+            if (numbersOf(clip).isNotEmpty()) {
                 flush()
                 list.addView(row(listOf(clip), 1))
                 continue
@@ -315,7 +321,7 @@ internal class ClipPanel(context: Context, private val listener: Listener) : Fra
     }
 
     private fun cell(clip: ClipHistory.Clip, beside: Boolean): View {
-        val view = clip.picture?.let(::pictureCell) ?: if (clip.numbers.isEmpty()) textCell(clip, if (beside) 3 else 2) else numbersCell(clip)
+        val view = clip.picture?.let(::pictureCell) ?: if (numbersOf(clip).isEmpty()) textCell(clip, if (beside) 3 else 2) else numbersCell(clip)
         behave(view, clip)
         cells[clip] = view
         view.isSelected = clip === selected
@@ -337,7 +343,7 @@ internal class ClipPanel(context: Context, private val listener: Listener) : Fra
             minHeight = 0
         })
         val chips = LinearLayout(context).apply { setPaddingRelative(dp(12), 0, dp(12), 0) }
-        for (number in clip.numbers.take(MAX_NUMBERS)) {
+        for (number in numbersOf(clip)) {
             val chip = NumberChip.of(context, number)
             // While a cell is selected a tap moves the selection, here as on the rest of the cell.
             chip.setOnClickListener {

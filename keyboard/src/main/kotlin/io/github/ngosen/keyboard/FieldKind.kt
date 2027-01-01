@@ -35,9 +35,19 @@ object FieldKind {
         else -> null
     }
 
-    /** A field for digits alone, as an account number may have; not a PIN, nor a date. */
+    /** A field for digits, as an account number may have; not a PIN, nor a date. */
     fun takesNumbers(inputType: Int): Boolean =
         !password(inputType) && pad(inputType).let { it === Layouts.NUMBER || it === Layouts.PHONE }
+
+    /**
+     * Whether the field keeps all of [number]: an editor for digits drops the letter of `711A12345678`,
+     * which leaves another account.
+     */
+    fun keeps(inputType: Int, number: String): Boolean = when (pad(inputType)) {
+        null -> true
+        Layouts.PHONE -> number.all { it in '0'..'9' || it in "+-" }
+        else -> number.all { it in '0'..'9' }
+    }
 
     /**
      * Secret fields: no key preview, no learning, no suggestions. A visible password is still a

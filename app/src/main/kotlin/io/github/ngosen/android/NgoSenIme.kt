@@ -1325,13 +1325,16 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         if (!prefs.clipHistory) Clips.forget(this)
         ClipPictures.tidy()
         frame?.pictureTypes = info.contentMimeTypes?.toList().orEmpty()
-        frame?.clipsAllowed = prefs.clipHistory && !locked() && !FieldKind.password(info.inputType)
+        // Before what refreshes the offer: its buttons depend on the field.
         frame?.takesNumbers = FieldKind.takesNumbers(info.inputType)
+        frame?.keepsNumber = { FieldKind.keeps(info.inputType, it) }
+        frame?.clipsAllowed = prefs.clipHistory && !locked() && !FieldKind.password(info.inputType)
         if (!restarting) {
             keepMissedClip(info)
-            Clips.history.fieldOpened(frame?.clipsAllowed == true && FieldKind.takesNumbers(info.inputType))
-            frame?.refreshOffer()
+            val numbers = frame?.clipsAllowed == true && FieldKind.takesNumbers(info.inputType)
+            Clips.history.fieldOpened(if (numbers) ({ FieldKind.keeps(info.inputType, it) }) else null)
         }
+        frame?.refreshOffer()
         frame?.voiceAllowed = voiceFits(info) && voiceWorks()
         frame?.undoAllowed = undoes(info)
         // "Kiểu iPhone" is the way keys press: a character writes as its finger lifts. Chuẩn stays

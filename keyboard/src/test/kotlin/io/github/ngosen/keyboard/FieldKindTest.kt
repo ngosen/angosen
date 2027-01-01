@@ -230,4 +230,13 @@ class FieldKindTest {
         assertFalse(FieldKind.takesNumbers(0x4)) // date
         assertFalse(FieldKind.takesNumbers(0x1))
     }
+
+    @Test
+    fun aNumberMustFitTheFieldWhole() {
+        assertTrue(FieldKind.keeps(0x1, "711A12345678"))
+        assertFalse(FieldKind.keeps(0x2, "711A12345678"))
+        assertTrue(FieldKind.keeps(0x2, "0123456789"))
+        assertFalse(FieldKind.keeps(0x2, "+14155552671"))
+        assertTrue(FieldKind.keeps(0x3, "+14155552671"))
+    }
 }
