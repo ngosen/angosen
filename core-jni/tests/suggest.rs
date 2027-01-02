@@ -887,7 +887,7 @@ fn bian_labels_every_key_that_leads_to_a_word() {
     }
     let mut field = String::new();
     type_bian(&mut Word::new(Method::BiAn, lists()), &mut field, "hbgs", false);
-    assert_eq!(field, "huống");
+    assert_eq!(field, "huống ");
 }
 
 /// `cargo test --release --test suggest time_bian -- --ignored --nocapture`
