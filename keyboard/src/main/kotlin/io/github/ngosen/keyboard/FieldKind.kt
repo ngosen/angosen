@@ -113,6 +113,7 @@ object FieldKind {
     fun search(imeOptions: Int): Boolean = imeOptions and IME_MASK_ACTION == IME_ACTION_SEARCH
 
     private const val IME_MASK_ACTION = 0xff
+    private const val NO_ENTER_ACTION = 0x40000000
     private const val IME_ACTION_GO = 2
     private const val IME_ACTION_SEARCH = 3
 
@@ -159,7 +160,7 @@ object FieldKind {
      */
     private fun goesPlain(inputType: Int, imeOptions: Int): Boolean =
         inputType and (MASK_CLASS or MASK_VARIATION) == CLASS_TEXT && !asksForSuggestions(inputType) &&
-            imeOptions and IME_MASK_ACTION == IME_ACTION_GO
+            imeOptions and (IME_MASK_ACTION or NO_ENTER_ACTION) == IME_ACTION_GO
 
     /**
      * Whether keys go through the Vietnamese engine. Off only where the field says so:

@@ -55,7 +55,8 @@ class FieldKindTest {
             assertFalse(FieldKind.learns(via, go))
             assertFalse(FieldKind.countsTypedWords(via, go))
         }
-        // A field of a web page that goes, one that asks for help, a password.
+        // A field whose Enter key does not go, one of a web page, one that asks for help, a password.
+        assertFalse(FieldKind.address(0xa0001, go or 0x40000000))
         assertFalse(FieldKind.swipes(0x800a1, go))
         assertFalse(FieldKind.address(0x1, go))
         assertTrue(FieldKind.learns(0x1, go))
