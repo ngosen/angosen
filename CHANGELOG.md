@@ -28,6 +28,12 @@
 - BiAn has no swipe typing or typo fixing yet. Telex stays the default.
 - The tool that switches the typing method goes back to the one used before: from BiAn to Telex and back, for names
   BiAn has no keys for.
+- In BiAn chat abbreviations give way to Vietnamese words: `ko` and a Space is `kho`. `ok`, `kkk` and `ddk` stay.
+
+## 0.9.6 - 2027-01-02
+
+- Swipe typing and suggestions work in the address bar of Via and of other browsers that declare it as plain text with a
+  Go key. Nothing typed there is learned.
 - On a tablet held sideways the digits and marks in the corners of the keys are larger.
 
 ## 0.9.5 - 2027-01-01

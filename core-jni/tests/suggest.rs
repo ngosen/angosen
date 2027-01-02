@@ -875,6 +875,21 @@ fn bian_weighs_keys_by_the_sentence() {
     assert!(after[0] > after[1] && after[1] > 0.0, "{after:?}");
 }
 
+#[test]
+fn bian_labels_every_key_that_leads_to_a_word() {
+    // "huống", "huế", "thủy", "xoong": vowels few words have after that first key.
+    for (keys, next, word) in [("h", 'b', "hbgs"), ("h", 'm', "hms"), ("o", 'y', "oyr"), ("xoo", 'g', "xoog ")] {
+        let mut w = Word::new(Method::BiAn, lists());
+        type_bian(&mut w, &mut String::new(), keys, false);
+        let labels = w.key_labels().unwrap();
+        let listed = labels.split("\n\n").next().unwrap().lines().any(|line| line.starts_with(next));
+        assert!(listed, "{next} after {keys}, for {word}: {labels}");
+    }
+    let mut field = String::new();
+    type_bian(&mut Word::new(Method::BiAn, lists()), &mut field, "hbgs", false);
+    assert_eq!(field, "huống");
+}
+
 /// `cargo test --release --test suggest time_bian -- --ignored --nocapture`
 #[test]
 #[ignore = "timing"]

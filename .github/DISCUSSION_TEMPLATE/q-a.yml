@@ -1,0 +1,26 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Hỏi về cách cài hoặc dùng Ngó Sen trên Android ở đây.
+        Nếu Ngó Sen gõ sai chữ, sập hoặc đứng, mở issue bằng form [Báo lỗi](https://github.com/ngosen/angosen/issues/new/choose).
+
+  - type: textarea
+    id: question
+    attributes:
+      label: Bạn muốn làm gì?
+      description: Ghi việc bạn muốn làm và những cách đã thử.
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version Ngó Sen
+      placeholder: 0.9.5
+
+  - type: input
+    id: device
+    attributes:
+      label: Máy và version Android
+      placeholder: Samsung Galaxy A55, Android 15
