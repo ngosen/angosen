@@ -28,6 +28,7 @@
 - BiAn has no swipe typing or typo fixing yet. Telex stays the default.
 - The tool that switches the typing method goes back to the one used before: from BiAn to Telex and back, for names
   BiAn has no keys for.
+- On a tablet held sideways the digits and marks in the corners of the keys are larger.
 
 ## 0.9.5 - 2027-01-01
 

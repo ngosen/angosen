@@ -6,6 +6,9 @@ object KeyHint {
     const val SHARE = 0.43f
     const val MAX_DP = 11f
 
+    /** On a tablet's large keys, read from further away: the same on every key. */
+    const val TABLET_DP = 16f
+
     /** Smaller than this it cannot be read: with no room for it, there is no digit. */
     const val MIN_DP = 6.5f
 
@@ -29,8 +32,9 @@ object KeyHint {
         digitShare: Float,
         inset: Float,
         density: Float,
+        tablet: Boolean = false,
     ): Float? {
-        val wanted = minOf(letterSize * SHARE, MAX_DP * density)
+        val wanted = if (tablet) TABLET_DP * density else minOf(letterSize * SHARE, MAX_DP * density)
         val gap = GAP_DP * density
         val beside = (faceWidth - inset - letterRight - gap) / digitShare
         val above = (letterTop - inset - gap) / FIGURE_SHARE
