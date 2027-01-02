@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- On a tablet held sideways the digits and marks in the corners of the keys are larger.
+
 ## 0.9.5 - 2027-01-01
 
 - After copying a message with an account, card or phone number, the bar and "Bảng nhớ tạm" have buttons for its
