@@ -1270,8 +1270,9 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         }
         textPaint.color = ink
         if (tone) Alternates.hint(k.key, layout, holdSymbols)?.let { drawHint(canvas, it, "ˊ", cx, high) }
-        val inset = (if (glaze != null) GLAZED_LETTER_INSET_DP else HINT_INSET_DP) * density
-        hintPaint.textSize = textPaint.textSize * LETTER_SHARE
+        val tablet = onTablet()
+        val inset = ((if (glaze != null) GLAZED_LETTER_INSET_DP else HINT_INSET_DP) + if (tablet) TABLET_INSET_DP else 0f) * density
+        hintPaint.textSize = if (tablet) KeyHint.TABLET_DP * density else textPaint.textSize * LETTER_SHARE
         canvas.drawText(letter, rect.left + inset + hintPaint.measureText(letter), rect.bottom - inset - hintPaint.descent() / 2, hintPaint)
         return true
     }
@@ -1345,8 +1346,10 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
 
     /** What holding Ctrl gives. Marks are mostly air: at a digit's size they are specks. */
     private fun drawMarks(canvas: Canvas) {
-        hintPaint.textSize = minOf(MARKS_DP * density, rect.height() * 0.4f)
-        canvas.drawText(", .", rect.right - HINT_INSET_DP * density, rect.top + hintPaint.textSize * 0.6f, hintPaint)
+        val tablet = onTablet()
+        hintPaint.textSize = minOf((if (tablet) TABLET_MARKS_DP else MARKS_DP) * density, rect.height() * 0.4f)
+        val inset = (HINT_INSET_DP + if (tablet) TABLET_INSET_DP else 0f) * density
+        canvas.drawText(", .", rect.right - inset, rect.top + hintPaint.textSize * 0.6f, hintPaint)
     }
 
     private fun drawSpace(canvas: Canvas, cx: Float, cy: Float, resting: Boolean) {
@@ -1570,6 +1573,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         const val TRACK_FADE_MS = 150L
 
         const val MARKS_DP = 17f
+        const val TABLET_MARKS_DP = 24f
         const val HINT_INSET_DP = 3f
 
         /** How much further in from the edges a corner label stands on a tablet's large keys. */
