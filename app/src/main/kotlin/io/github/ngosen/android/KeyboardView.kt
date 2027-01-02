@@ -1171,7 +1171,8 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
      * over the letter: it is sized from the letter, not the font setting, and shrinks clear of it.
      */
     private fun drawHint(canvas: Canvas, digit: String, letter: String, cx: Float, cy: Float) {
-        val inset = (if (glaze != null) GLAZED_HINT_INSET_DP else HINT_INSET_DP) * density
+        val tablet = onTablet()
+        val inset = ((if (glaze != null) GLAZED_HINT_INSET_DP else HINT_INSET_DP) + if (tablet) TABLET_INSET_DP else 0f) * density
         // The letter's ink at the size and place drawText gives it, after fitting it to the face.
         val size = textPaint.textSize
         textPaint.textSize = LabelSize.fitWidth(size, textPaint.measureText(letter), rect.width() - 6 * density)
@@ -1184,7 +1185,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         hintPaint.textSize = 100f
         val share = hintPaint.measureText(digit) / 100f
         // No room even small: the letter matters more than the reminder of its alternate.
-        hintPaint.textSize = KeyHint.size(letterSize, letterRight, letterTop, rect.width(), share, inset, density) ?: return
+        hintPaint.textSize = KeyHint.size(letterSize, letterRight, letterTop, rect.width(), share, inset, density, tablet) ?: return
         canvas.drawText(digit, rect.right - inset, rect.top + inset + lettering.figures(hintPaint), hintPaint)
     }
 
@@ -1412,6 +1413,9 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         const val TRACK_FADE_MS = 150L
 
         const val HINT_INSET_DP = 3f
+
+        /** How much further in from the edges a corner label stands on a tablet's large keys. */
+        const val TABLET_INSET_DP = 3f
 
         // The chevrons beside the name on the space bar, and a little air.
         const val CHEVRON_REACH_DP = 16f

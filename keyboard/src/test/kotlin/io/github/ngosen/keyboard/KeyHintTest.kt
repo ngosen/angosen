@@ -27,6 +27,14 @@ class KeyHintTest {
     }
 
     @Test
+    fun aTabletsKeysHaveALargerDigitWhereThereIsRoom() {
+        fun tablet(faceWidth: Float) =
+            KeyHint.size(letter, (faceWidth + 19f * d) / 2, 8f * d, faceWidth, 0.56f, inset, d, tablet = true)!!
+        assertEquals(KeyHint.TABLET_DP * d, tablet(90f * d), 0.01f)
+        assertTrue(tablet(40f * d) < KeyHint.TABLET_DP * d)
+    }
+
+    @Test
     fun aDigitFitsAboveACapitalOnATallEnoughKey() {
         assertEquals(letter * KeyHint.SHARE, size(faceWidth = 30f * d, letterWidth = 19f * d)!!, 0.01f)
     }
