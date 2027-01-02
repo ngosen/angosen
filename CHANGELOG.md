@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.6 - 2027-01-02
 
 - Swipe typing and suggestions work in the address bar of Via and of other browsers that declare it as plain text with a
   Go key. Nothing typed there is learned.
