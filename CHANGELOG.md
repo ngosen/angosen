@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Swipe typing and suggestions work in the address bar of Via and of other browsers that declare it as plain text with a
+  Go key. Nothing typed there is learned.
 - On a tablet held sideways the digits and marks in the corners of the keys are larger.
 
 ## 0.9.5 - 2027-01-01
