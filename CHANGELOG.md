@@ -17,7 +17,7 @@
   with Ctrl is remembered and stays as typed the next time. Forgetting what was learned forgets these too, and a backup
   with the learned words holds them.
 - In BiAn a lone letter beside a sign stays a letter: `C++`, `C#`, `R&D`, `km/h`.
-- On a tablet held sideways BiAn's Ctrl is in the left corner, as on a computer, and `?123` beside the space bar.
+- On a tablet held sideways BiAn's Ctrl is in the left corner, as on a computer, and `?123` on the right only.
 - BiAn has ô on `k` and ơ on `g`, away from the side of the screen.
 - BiAn offers the words likely to come next after each word, and words for its first two keys.
 - In BiAn the bar offers English words after Ctrl, and from the third key on where the keys end no Vietnamese word: `vid`

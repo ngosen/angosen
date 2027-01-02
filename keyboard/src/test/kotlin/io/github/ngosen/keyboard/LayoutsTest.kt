@@ -79,7 +79,7 @@ class LayoutsTest {
             assertEquals(12.4f, tablet.units, 1e-3f)
             val keys = tablet.rows.flatMap { it.keys }
             assertEquals(
-                listOf(KeyKind.CTRL, KeyKind.EMOJI, KeyKind.SYMBOLS, KeyKind.SPACE, KeyKind.SYMBOLS),
+                listOf(KeyKind.CTRL, KeyKind.EMOJI, KeyKind.SPACE, KeyKind.SYMBOLS),
                 tablet.rows.last().keys.map { it.kind },
             )
             assertEquals(1, keys.count { it.kind == KeyKind.CTRL })
