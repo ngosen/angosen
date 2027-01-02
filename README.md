@@ -156,7 +156,7 @@ tools/check.sh
 
 ## 🔍 Báo lỗi
 
-Bạn có thể báo lỗi tại [GitHub Issues](https://github.com/ngosen/angosen/issues).
+Bạn có thể [báo lỗi hoặc đề xuất tính năng](https://github.com/ngosen/angosen/issues/new/choose) trên GitHub. Muốn hỏi cách dùng thì vào phần [Thảo luận](https://github.com/ngosen/angosen/discussions).
 
 Nếu bàn phím bị sập hoặc đứng, mở cài đặt Ngó Sen → **Trợ giúp và giới thiệu** → **Sao chép báo lỗi** rồi dán vào issue. Báo cáo có thông tin phiên bản, loại máy và chỗ hỏng trong mã, không chứa chữ bạn đã gõ.
 

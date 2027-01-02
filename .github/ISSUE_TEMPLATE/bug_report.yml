@@ -1,0 +1,94 @@
+name: Báo lỗi
+description: Báo lỗi khi dùng Ngó Sen trên Android.
+labels: ['lỗi']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Nếu bàn phím bị sập hoặc đứng: mở cài đặt Ngó Sen → "Trợ giúp và giới thiệu" → "Sao chép báo lỗi", rồi dán vào ô "Báo lỗi từ Ngó Sen" bên dưới.
+        Đừng ghi mật khẩu hay nội dung riêng tư vào đây.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Bạn gặp lỗi gì?
+      description: Ghi đúng các phím đã gõ, kết quả thực tế và kết quả mong đợi. Nếu lỗi không liên quan đến gõ chữ, ghi cách làm xuất hiện lỗi.
+      placeholder: |
+        Phím đã gõ: tieengs vieetj
+        Kết quả thực tế:
+        Kết quả mong đợi: tiếng việt
+    validations:
+      required: true
+
+  - type: input
+    id: app
+    attributes:
+      label: App gặp lỗi
+      description: Ghi tên app và ô đang gõ. Nếu là trang web, ghi trình duyệt và trang web.
+      placeholder: Chrome, thanh địa chỉ
+    validations:
+      required: true
+
+  - type: dropdown
+    id: input_type
+    attributes:
+      label: Kiểu gõ
+      options:
+        - Telex
+        - VNI
+        - Tiếng Anh
+        - Không rõ
+    validations:
+      required: true
+
+  - type: dropdown
+    id: action
+    attributes:
+      label: Lỗi xảy ra khi
+      options:
+        - Chạm từng phím
+        - Gõ vuốt
+        - Chọn gợi ý hoặc tự sửa lỗi
+        - Dùng bảng nhớ tạm, emoji hoặc giọng nói
+        - Mở hoặc đổi cài đặt, giao diện
+        - Khác
+
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: Lỗi xảy ra bao lâu một lần?
+      options:
+        - Lần nào cũng bị
+        - Thỉnh thoảng
+        - Mới bị một lần
+
+  - type: input
+    id: version
+    attributes:
+      label: Version Ngó Sen
+      description: Xem ở cài đặt Ngó Sen → "Trợ giúp và giới thiệu" → "Phiên bản".
+      placeholder: 0.9.5
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Máy và version Android
+      description: Ghi tên máy và version Android. Nếu là máy tính bảng, ghi thêm đang cầm dọc hay ngang.
+      placeholder: Samsung Galaxy A55, Android 15
+    validations:
+      required: true
+
+  - type: textarea
+    id: report
+    attributes:
+      label: Báo lỗi từ Ngó Sen
+      description: Dán nội dung "Sao chép báo lỗi" khi bàn phím bị sập hoặc đứng. Báo cáo có version, loại máy và chỗ hỏng trong mã, không có chữ đã gõ.
+      render: text
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Thông tin thêm
+      description: Ảnh chụp màn hình, video, hoặc version cũ từng dùng không gặp lỗi. Che nội dung riêng tư trước khi gửi.
