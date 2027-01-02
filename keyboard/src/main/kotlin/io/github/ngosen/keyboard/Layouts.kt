@@ -150,15 +150,17 @@ object Layouts {
         return if (l === BIAN || l === BIAN_WITH_DIGITS) withCtrl(page) else page
     }
 
-    // The marks have keys of their own there: only the space bar gives way.
+    // Ctrl is in the corner, as on a computer, and the page key beside the space bar, which gives
+    // way for it; the marks have keys of their own there.
     private fun withCtrl(l: Layout) = tabletCtrl.getOrPut(l) {
-        val last = l.rows.last().keys.flatMap {
-            if (it.kind == KeyKind.SPACE) listOf(Key(KeyKind.CTRL, width = CTRL), it.copy(width = it.width - CTRL)) else listOf(it)
-        }
+        val (corner, emoji, space, right) = l.rows.last().keys
+        val last = listOf(
+            corner.copy(kind = KeyKind.CTRL), emoji, corner.copy(width = INNER), space.copy(width = space.width - INNER), right,
+        )
         Layout(l.rows.dropLast(1) + Row(last), l.page)
     }
 
-    private const val CTRL = 1.6f
+    private const val INNER = 1.6f
     private val tabletCtrl = HashMap<Layout, Layout>()
 
     /** Whether [l] is one of the pads for number fields. */
