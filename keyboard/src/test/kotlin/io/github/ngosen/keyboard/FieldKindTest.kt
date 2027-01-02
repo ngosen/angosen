@@ -43,6 +43,28 @@ class FieldKindTest {
     }
 
     @Test
+    fun aPlainFieldThatGoesIsAnAddressBarButTeachesNothing() {
+        // Via 7.7's address bar: text + no suggestions, multi-line in one layout, with the Go action.
+        val go = 0x10000002
+        for (via in listOf(0x80001, 0xa0001)) {
+            assertTrue(FieldKind.address(via, go))
+            assertTrue(FieldKind.swipes(via, go))
+            assertTrue(FieldKind.suggestions(via, go))
+            assertFalse(FieldKind.changes(via, go))
+            // An app's user name field may look the same.
+            assertFalse(FieldKind.learns(via, go))
+            assertFalse(FieldKind.countsTypedWords(via, go))
+        }
+        // A field of a web page that goes, one that asks for help, a password.
+        assertFalse(FieldKind.swipes(0x800a1, go))
+        assertFalse(FieldKind.address(0x1, go))
+        assertTrue(FieldKind.learns(0x1, go))
+        assertFalse(FieldKind.swipes(0x80081, go))
+        // A bar that says it takes addresses still teaches, as before.
+        assertTrue(FieldKind.learns(0x280011, go))
+    }
+
+    @Test
     fun searchBoxesGetSuggestionsEvenWhenTheyAskForNone() {
         // Seen on the API 30 emulator: the Google app's search box is text + multi-line + no
         // suggestions (0xa0001) with the Search action (0x10000003).
@@ -51,7 +73,7 @@ class FieldKindTest {
         assertTrue(FieldKind.suggestions(google, search))
         assertTrue(FieldKind.learns(google, search))
         // Without the Search action the field's request stands.
-        assertFalse(FieldKind.suggestions(google, 0x10000002))
+        assertFalse(FieldKind.suggestions(google, 0x10000004)) // Send
         assertFalse(FieldKind.suggestions(0x80001))
         // A private search asks for no learning.
         assertFalse(FieldKind.learns(google, search or 0x1000000))
@@ -114,9 +136,9 @@ class FieldKindTest {
         assertTrue(FieldKind.learns(0x280011, 0))
         // A private tab asks for no learning.
         assertFalse(FieldKind.learns(0x280011, 0x1000000))
-        assertTrue(FieldKind.address(0x280011))
-        assertFalse(FieldKind.address(0x1))
-        assertFalse(FieldKind.address(0x12)) // numeric password
+        assertTrue(FieldKind.address(0x280011, 0))
+        assertFalse(FieldKind.address(0x1, 0))
+        assertFalse(FieldKind.address(0x12, 0)) // numeric password
     }
 
     @Test

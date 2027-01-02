@@ -1424,7 +1424,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         // A field that may not learn keeps what others counted: only the user's switch drops it.
         learned.learnHere(Learning.of(prefs.learnWords, learnsHere))
         composer.learnedHere = learnsHere
-        composer.address = FieldKind.address(info.inputType)
+        composer.address = FieldKind.address(info.inputType, info.imeOptions)
         fieldVietnamese = FieldKind.vietnamese(info.inputType)
         composer.plainChosen = fieldVietnamese && prefs.english
         if (composer.plainChosen) loadEnglish()
