@@ -56,12 +56,15 @@ object Alternates {
     /**
      * [typed] is what the press produced, so a capital D offers Đ. With [before], the letter
      * before the caret, a hat already there gets its tones: "â" and a held a offer "ầ". Without
-     * [symbols] the letters offer no digit or symbol.
+     * [symbols] the letters offer no digit or symbol, and without [marks] no marked letter.
      */
-    fun of(key: Key, layout: Layout, typed: String, before: Char? = null, symbols: Boolean = true): List<String> {
+    fun of(
+        key: Key, layout: Layout, typed: String, before: Char? = null, symbols: Boolean = true, marks: Boolean = true,
+    ): List<String> {
         if (key.kind != KeyKind.CHAR) return emptyList()
         // Pads offer only the phone's +: sentence marks have no place in a number.
         if (Layouts.isPad(layout)) return listOfNotNull(hint(key, layout))
+        if (!marks && key.text in MARKED) return listOfNotNull(hint(key, layout, symbols))
         val capital = typed != key.text && typed == key.text.uppercase()
         val shape = before?.let(::shaped)?.takeIf { KEYS[it] == key.text }
         val marked = if (shape != null) {

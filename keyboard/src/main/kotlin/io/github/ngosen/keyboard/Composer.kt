@@ -59,6 +59,18 @@ interface WordEngine {
     /** Commits suggestion [i] and a Space in place of the word; [takeCommit] gives the text. */
     fun pick(i: Int): Boolean = false
 
+    /** The words [resume] could take back are done with: another field started. */
+    fun letGo() = Unit
+
+    /** In BiAn, what the word just ended is in the other language ("ver" for "vẻ"); null for no doubt. */
+    fun otherReading(): String? = null
+
+    /** Changes that word to [otherReading], or back: what the field ends with, and what replaces it. */
+    fun swapReading(): Pair<String, String>? = null
+
+    /** [pick] in BiAn: the engine keeps the word as [text], what the field shows with Shift on. */
+    fun pickAs(i: Int, text: String): Boolean = false
+
     /**
      * A closing mark right after a pick, in place of the Space it added; [takeCommit] then gives
      * the replacement, or nothing for the mark as typed. False on any other key.
@@ -188,19 +200,32 @@ interface WordEngine {
     val bian: Boolean get() = false
 
     /**
-     * Right after a BiAn word and its Space: opens the word to type on and returns it, for the
-     * caller to take the Space out of the field; null when no word is there.
+     * Right after a BiAn word and its Space or a mark: opens the word to type on and returns it,
+     * for the caller to take that character out of the field; null when no word is there.
      */
     fun openLast(): String? = null
 
     /** Whether a Space now changes the BiAn word before the caret, rather than ends a sentence. */
     fun spaceChangesWord(): Boolean = false
 
-    /** In BiAn, types the next word in Telex; the word being typed ends. */
-    fun typeTelexWord() {}
+    /**
+     * Ctrl in BiAn: a foreign word before the caret goes back to its keys and goes on as
+     * [preedit]; the pair is what the field ends with and what replaces it, the same
+     * where the field shows its keys already. With no such word, null, and the next one is typed as its keys. A second call takes the first back.
+     */
+    fun tapAsTyped(): Pair<String, String>? = null
+
+    /** Whether keys now stay as typed, until the word ends. */
+    fun asTyped(): Boolean = false
 
     /** What the keys mean at this place in a BiAn word; null when they are plain letters. */
     fun keyLabels(): KeyLabels? = null
+
+    /**
+     * In BiAn, goes on from before the last [reset], with the words typed before; false when
+     * something was typed since.
+     */
+    fun resume(): Boolean = false
 }
 
 /**
@@ -500,6 +525,8 @@ class Composer(
          * alternate that is no address mark gives back.
          */
         val restored: Restored? = null,
+        /** A word picked, which no key held since before may replace. */
+        val picked: Boolean = false,
     )
 
     private class Restored(val text: String, val keys: String, val mixed: Boolean)
@@ -541,8 +568,12 @@ class Composer(
      */
     var sendsMessages = true
 
-    fun start(initialCaret: Int, vietnamese: Boolean) {
+    fun start(initialCaret: Int, vietnamese: Boolean, sameField: Boolean = false) {
         this.vietnamese = vietnamese
+        if (!sameField || !vietnamese || !engine.bian) kept = null
+        // The word goes on: half of it must not count as a word typed, and [resume] takes it back.
+        if (keptHere() != null) marking.reset()
+        bianEnded = null
         swapped = null
         swiped = null
         forgetAddress()
@@ -558,7 +589,63 @@ class Composer(
         caret = if (initialCaret >= 0) initialCaret else UNKNOWN
         needsSync = follows
         ownReport = false
+        if (resume()) offerReading()
+        // Kept while a late report may still bring the word back.
+        else if (kept == null) engine.letGo()
         refresh()
+    }
+
+    /**
+     * What a BiAn key left: the text before the caret does not tell the keys behind it, and a
+     * search field may start over after each letter, which would end the word there. [text] is
+     * what the field ends with, [shown] the word being typed, empty after one a Space ended.
+     */
+    private class Kept(val text: String, val shown: String, val last: LastKey?, val caret: Int)
+
+    private var kept: Kept? = null
+
+    /** The word or words the last BiAn key ended, with their Space, as the field shows them. */
+    private var bianEnded: String? = null
+
+    /** After a key: keeps the word being typed, or the one just ended with its Space. */
+    private fun keep() {
+        val at = expected.lastOrNull() ?: caret
+        val ended = bianEnded
+        kept = when {
+            !vietnamese || !engine.bian || needsSync -> null
+            shown.isNotEmpty() -> Kept(shown, shown, last, at)
+            ended != null -> Kept(ended, "", last, at)
+            else -> null
+        }
+    }
+
+    /** What is before the caret, where the editor still has the text kept as whole words there. */
+    private fun keptHere(): BeforeCaret? {
+        val k = kept ?: return null
+        val here = beforeCaret(k.text.length + 1) ?: return null
+        val whole = here.text.endsWith(k.text) && here.text.dropLast(k.text.length).none { it.isLetterOrDigit() }
+        // The same word may stand elsewhere in the field, typed with other keys.
+        val there = here.caret < 0 || k.caret == UNKNOWN || here.caret == k.caret
+        return here.takeIf { !it.selected && whole && there }
+    }
+
+    /** Goes on with the word kept, the engine knowing the words before it too. */
+    private fun resume(reported: Int? = null): Boolean {
+        val k = kept ?: return false
+        val here = keptHere() ?: return false
+        // An old report: a newer one, or the next key, looks again.
+        if (reported != null && here.caret >= 0 && here.caret != reported) return false
+        if (!engine.resume()) return false
+        if (engine.preedit() != k.shown) {
+            engine.reset()
+            kept = null
+            return false
+        }
+        shown = k.shown
+        last = k.last
+        if (here.caret >= 0) caret = here.caret
+        needsSync = false
+        return true
     }
 
     /**
@@ -567,6 +654,8 @@ class Composer(
      * first reads the word back from the field.
      */
     fun leave() {
+        // Some search fields finish and start again as their results change; [start] takes it back.
+        if (kept != null) marking.reset()
         // The caret may move while the keyboard is hidden: the keys followed were typed before.
         forgetAddress()
         swiped = null
@@ -608,6 +697,7 @@ class Composer(
     fun methodChanged() = dropWord()
 
     private fun dropWord() {
+        kept = null
         // The keys since the last space stay known: the text does not change here, and keys typed
         // in English are followed too, so an address mark after switching back still restores them.
         inAddress = null
@@ -816,7 +906,7 @@ class Composer(
             else -> last?.after ?: return false
         }
         if (!caretAfter(before)) return false
-        if (!engine.pick(i)) {
+        if (!(if (engine.bian) engine.pickAs(i, word) else engine.pick(i))) {
             refresh()
             return false
         }
@@ -835,6 +925,14 @@ class Composer(
             edit(change!!.first.removeSuffix(raw) + word, change.second.removeSuffix(raw) + commit + shown)
         } else {
             edit(word, commit + shown)
+        }
+        if (engine.bian) {
+            // As a tone key leaves a word: Backspace, a mark or a Space after it is the engine's.
+            last = LastKey(viaEngine = true, before = word, after = commit, spaceAfterWord = false, finished = true, picked = true)
+            bianEnded = commit
+            keep()
+            refresh()
+            return true
         }
         pickWrote = commit + shown
         pickedFrom = word
@@ -856,7 +954,8 @@ class Composer(
         if (!vietnamese || needsSync || caret == UNKNOWN) return null
         // An emoji in place of a word would break a web address or an email.
         if (address || inAddress == true) return null
-        if (shown.isNotEmpty()) return EmojiWord(shown, typing = true)
+        // Half a BiAn code shows letters that are no word yet ("m" found Ⓜ️).
+        if (shown.isNotEmpty()) return if (engine.bian) null else EmojiWord(shown, typing = true)
         val ended = when {
             picked -> pickWrote
             last?.let { it.viaEngine && (it.key == " " || engine.bian) } == true -> last!!.after
@@ -1015,6 +1114,7 @@ class Composer(
      * own, or a check pass on other text. Nothing is read back, since a selection may follow.
      */
     private fun lost() {
+        kept = null
         forgetAddress()
         engine.reset()
         shown = ""
@@ -1098,8 +1198,12 @@ class Composer(
         onSuggestions?.invoke(now)
     }
 
-    /** The capitals Shift gives a word not yet begun; a word begun keeps its own. */
-    private fun casing(): Shift.Mode = if (shown.isEmpty()) shift else Shift.Mode.OFF
+    /**
+     * The capitals Shift gives a word not yet begun; a word begun keeps its own. BiAn's first key
+     * may be all there is of a word, which does not tell caps lock from a capital.
+     */
+    private fun casing(): Shift.Mode =
+        if (shown.isEmpty() || engine.bian && shift == Shift.Mode.LOCKED) shift else Shift.Mode.OFF
 
     private fun cased(text: String, casing: Shift.Mode): String = when (casing) {
         Shift.Mode.OFF -> text
@@ -1109,11 +1213,25 @@ class Composer(
                 text.substring(text.offsetByCodePoints(0, 1))
     }
 
+    /** What the keys mean now in BiAn; null where they are plain letters, as in a word typed in Telex. */
+    fun keyLabels(): KeyLabels? {
+        if (!vietnamese || !engine.bian) return null
+        // The caret moved: the next key starts a word, since BiAn reads none back from the field.
+        if (needsSync) engine.reset()
+        return engine.keyLabels()?.copy(open = shown.isNotEmpty() && !needsSync)
+    }
+
     /**
      * What [s], a key held but not yet typed, would change in the word being typed: null when
      * it would only add itself, or would not reach the engine.
      */
     fun preview(s: String): MarkChange? {
+        if (engine.bian) {
+            val key = s.singleOrNull()?.lowercaseChar() ?: return null
+            val labels = keyLabels() ?: return null
+            return (labels.ends[key] ?: labels.sound(key, shift.takeIf { s[0].isUpperCase() } ?: Shift.Mode.OFF))
+                ?.let { MarkChange("", it) }
+        }
         // After a caret move the engine learns the word only as the key lands.
         if (!vietnamese || needsSync || address || s.length != 1 || !s[0].isLetterOrDigit()) return null
         // Its mark may land after the caret, which is known only once the key lands.
@@ -1143,12 +1261,16 @@ class Composer(
     /** Text from one key: a letter, digit, symbol or space, with the letters its touch was [near]. */
     fun text(s: String, near: Touch = Touch.NONE) {
         if (s.isEmpty()) return
+        if (needsSync) resume()
         textKey(s, near)
+        keep()
+        offerReading()
         refresh()
     }
 
     private fun textKey(s: String, near: Touch) {
         slipFixed = false
+        bianEnded = null
         swapped = null
         // A key typed into the swiped word makes it a typed word; Backspace then takes a letter.
         swiped = null
@@ -1242,6 +1364,10 @@ class Composer(
             dropped?.caret = beforeCaret(0)?.caret
             // In English mode a mark leaves the rest of the word just after the caret.
             if (shown.isEmpty() && (vietnamese || s.isBlank())) maybeInside = false
+            if (engine.bian && shown.isEmpty()) {
+                // A Space that wrote nothing stands for the one there already.
+                bianEnded = if (s == " " && after.isEmpty()) kept?.text else after.takeIf { it.length > 1 && it.endsWith(" ") }
+            }
             val afterWord = s == " " && prev != null && prev.after.lastOrNull()?.isLetterOrDigit() == true
             val finished = shown.isEmpty() && !Character.isLetterOrDigit(cp)
             last = when {
@@ -1550,7 +1676,7 @@ class Composer(
         swapped = null
         val l = last ?: return false
         // A popup held since before a pick: its key is no longer the last thing typed.
-        if (picked) return false
+        if (picked || l.picked) return false
         forgetAddress()
         last = null
         dropped = null
@@ -1658,7 +1784,9 @@ class Composer(
     }
 
     fun backspace() {
+        bianEnded = null
         backspaceKey()
+        keep()
         refresh()
     }
 
@@ -1715,7 +1843,8 @@ class Composer(
         }
         if (vietnamese && engine.bian && !needsSync && shown.isEmpty()) {
             val word = engine.openLast()
-            if (word != null && stands("$word ")) {
+            val after = word?.let { field.textBeforeCursor(1)?.firstOrNull() ?: ' ' }
+            if (word != null && after != null && !after.isLetterOrDigit() && stands("$word$after")) {
                 moved(-1)
                 field.replace(1, "")
                 shown = word
@@ -1737,7 +1866,13 @@ class Composer(
             return
         }
         if (vietnamese && shown.isNotEmpty()) {
-            if (applied(engine.backspace())) return
+            if (applied(engine.backspace())) {
+                // The words after the one before are offered again, to pick after its Space.
+                if (engine.bian && shown.isEmpty() && caretAfter(" ")) {
+                    last = LastKey(viaEngine = false, before = "", after = " ", spaceAfterWord = false)
+                }
+                return
+            }
         }
         engine.reset()
         shown = ""
@@ -1884,6 +2019,7 @@ class Composer(
     fun takeOffer(made: Offer): Boolean {
         val o = offer ?: return false
         if (o !== made || !vietnamese) return false
+        if (engine.bian) return swapReading()
         last = null
         dropped = null
         picked = false
@@ -1894,6 +2030,39 @@ class Composer(
         }
         edit(o.old, o.new)
         endedBySpace(o.new)
+        refresh()
+        return true
+    }
+
+    /** After a BiAn key: offers the word it ended in the other language, where its keys leave a doubt. */
+    private fun offerReading(was: String = lastWord()) {
+        if (!vietnamese || !engine.bian || !suggesting || !offersWords || needsSync || shown.isNotEmpty()) return
+        val other = engine.otherReading() ?: return
+        offer = Offer(was, other, "", "")
+    }
+
+    private fun lastWord(): String {
+        if (!engine.bian || engine.otherReading() == null) return ""
+        val before = field.textBeforeCursor(SYNC_LENGTH)?.toString().orEmpty()
+        return before.trimEnd { !it.isLetter() }.takeLastWhile { it.isLetter() }
+    }
+
+    /** The strip's tap on what [offerReading] offers; the word it replaces is then offered. */
+    private fun swapReading(): Boolean {
+        fixed = false
+        val (old, new) = engine.swapReading() ?: return false
+        if (!caretAfter(old)) {
+            // Back as the field has it.
+            engine.swapReading()
+            refresh()
+            return false
+        }
+        edit(old, new)
+        // As a key that ended the word: Backspace, a mark or a Space after it is the engine's.
+        last = LastKey(viaEngine = true, before = "", after = new, spaceAfterWord = false, finished = true, picked = true)
+        bianEnded = new.takeIf { it.endsWith(" ") }
+        keep()
+        offerReading(was = new.trim { !it.isLetter() })
         refresh()
         return true
     }
@@ -1985,6 +2154,7 @@ class Composer(
 
     /** Ends the BiAn word being typed, with the words before it when they were one in English. */
     private fun endBian() {
+        kept = null
         val before = shown
         engine.enter()
         val commit = engine.takeCommit()
@@ -1999,21 +2169,35 @@ class Composer(
         }
     }
 
-    /**
-     * In BiAn, types the next word in Telex, for a name its keys cannot type. A word being typed
-     * ends where it is.
-     */
-    fun typeTelexWord() {
+    /** The Ctrl key: see [WordEngine.tapAsTyped]. */
+    fun tapAsTyped() {
         if (!vietnamese || !engine.bian) return
         if (needsSync) sync()
-        val before = shown
-        engine.typeTelexWord()
-        val commit = engine.takeCommit()
-        shown = engine.preedit()
-        last = null
-        if (stands(before)) edit(before, commit + shown)
+        slipFixed = false
+        swapped = null
+        dropped = null
+        fixed = false
+        val change = engine.tapAsTyped()
+        if (change != null) {
+            val (old, new) = change
+            picked = false
+            if (stands(old)) {
+                shown = engine.preedit()
+                edit(old, new)
+                // Taken back, the word is ended again, and Backspace or a Space after it is the engine's.
+                val ended = shown.isEmpty()
+                last = if (ended) LastKey(viaEngine = true, before = "", after = new, spaceAfterWord = false, finished = true, picked = true) else null
+                bianEnded = new.takeIf { ended && it.endsWith(" ") }
+                keep()
+            } else {
+                lost()
+            }
+        }
         refresh()
     }
+
+    /** Whether Ctrl is on: the word is typed as its keys. */
+    val asTyped: Boolean get() = vietnamese && engine.bian && !needsSync && engine.asTyped()
 
     /** Ends the word being typed, before a key the app handles itself, such as Tab. */
     fun endWord() {
@@ -2028,6 +2212,7 @@ class Composer(
         if (vietnamese && !needsSync && (shown.isNotEmpty() || engine.bian) && caretAfter(shown)) finishWord() else engine.reset()
         shown = ""
         // The key may put text here or move to another field: read before the next letter.
+        kept = null
         needsSync = true
         refresh()
     }
@@ -2101,6 +2286,8 @@ class Composer(
         shown = ""
         // With text selected the next key replaces it, so there is no word to continue.
         needsSync = if (vietnamese) start == end else followsEnglish
+        if (sent) kept = null
+        if (needsSync) resume(caret)
         refresh()
     }
 
@@ -2214,7 +2401,7 @@ class Composer(
         // word read before it would have the engine delete outside the selection.
         val selected = beforeCaret(0)?.selected == true
         if (!vietnamese) maybeInside = insideWord(selected)
-        if (selected) return
+        if (selected || resume()) return
         if (inFilled()) {
             engine.reset()
             shown = ""

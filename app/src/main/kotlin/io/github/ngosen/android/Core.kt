@@ -56,8 +56,11 @@ internal object Core {
     @JvmStatic external fun setBian(handle: Long, level: Int, writesY: Boolean)
     @JvmStatic external fun openLast(handle: Long): String?
     @JvmStatic external fun spaceChangesWord(handle: Long): Boolean
-    @JvmStatic external fun typeTelexWord(handle: Long)
+    /** The old and new text joined by U+001F, or null. */
+    @JvmStatic external fun tapAsTyped(handle: Long): String?
+    @JvmStatic external fun asTyped(handle: Long): Boolean
     @JvmStatic external fun keyLabels(handle: Long): String?
+    @JvmStatic external fun resume(handle: Long): Boolean
     @JvmStatic external fun newField(handle: Long)
     @JvmStatic external fun key(handle: Long, codePoint: Int): Boolean
     @JvmStatic external fun backspace(handle: Long): Boolean
@@ -85,6 +88,7 @@ internal object Core {
     @JvmStatic external fun messageSent(handle: Long)
     @JvmStatic external fun suggestions(handle: Long): String
     @JvmStatic external fun pick(handle: Long, i: Int): Boolean
+    @JvmStatic external fun pickAs(handle: Long, i: Int, text: String): Boolean
     @JvmStatic external fun closePick(handle: Long, codePoint: Int): Boolean
     @JvmStatic external fun takeBackPick(handle: Long): String?
     @JvmStatic external fun keyTapped(handle: Long, codePoint: Int, near: String, odds: DoubleArray): Boolean
@@ -99,6 +103,12 @@ internal object Core {
     @JvmStatic external fun slipOffer(handle: Long): String?
     /** The old and new text joined by U+001F, or null. */
     @JvmStatic external fun takeSlipOffer(handle: Long): String?
+
+    @JvmStatic external fun letGo(handle: Long)
+
+    @JvmStatic external fun otherReading(handle: Long): String?
+
+    @JvmStatic external fun swapReading(handle: Long): String?
     @JvmStatic external fun setSlipChoosing(handle: Long, on: Boolean)
     /** Pairs of old and new text, each joined by U+001F and joined by U+001E; null for none. */
     @JvmStatic external fun slipChoices(handle: Long): String?
@@ -306,11 +316,14 @@ internal class CoreWord(method: Int) : WordEngine, AutoCloseable {
     }
 
     /** BiAn's shorter ways, [level] 1 to 3, and lý written with y; a change starts the engine anew. */
-    fun setBian(level: Int, writesY: Boolean) = Core.setBian(handle, level, writesY)
+    fun setBian(level: Int, writesY: Boolean) =
+        Core.setBian(handle, level, writesY)
 
     override fun openLast() = Core.openLast(handle)
     override fun spaceChangesWord() = Core.spaceChangesWord(handle)
-    override fun typeTelexWord() = Core.typeTelexWord(handle)
+    override fun tapAsTyped(): Pair<String, String>? = pair(Core.tapAsTyped(handle))
+    override fun asTyped() = Core.asTyped(handle)
+    override fun resume() = Core.resume(handle)
     override fun keyLabels() = Core.keyLabels(handle)?.let(KeyLabels::parse)
 
     /** Keys such as `is` give the English word before í; a change starts the engine anew. */
@@ -338,6 +351,7 @@ internal class CoreWord(method: Int) : WordEngine, AutoCloseable {
         Core.suggestions(handle).let { if (it.isEmpty()) emptyList() else it.split('\n') }
 
     override fun pick(i: Int) = Core.pick(handle, i)
+    override fun pickAs(i: Int, text: String) = Core.pickAs(handle, i, text)
     override fun closePick(codePoint: Int) = Core.closePick(handle, codePoint)
     override fun takeBackPick() = Core.takeBackPick(handle)
 
@@ -354,6 +368,9 @@ internal class CoreWord(method: Int) : WordEngine, AutoCloseable {
     override fun setSlipOffering(margin: Double?) = Core.setSlipOffering(handle, margin ?: Double.NaN)
     override fun slipOffer(): Pair<String, String>? = pair(Core.slipOffer(handle))
     override fun takeSlipOffer(): Pair<String, String>? = pair(Core.takeSlipOffer(handle))
+    override fun letGo() = Core.letGo(handle)
+    override fun otherReading(): String? = Core.otherReading(handle)
+    override fun swapReading(): Pair<String, String>? = pair(Core.swapReading(handle))
     override fun setSlipChoosing(on: Boolean) = Core.setSlipChoosing(handle, on)
     override fun slipChoices(): List<Pair<String, String>> =
         Core.slipChoices(handle)?.split('\u001e')?.mapNotNull(::pair).orEmpty()

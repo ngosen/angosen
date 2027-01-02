@@ -484,7 +484,7 @@ fn backup_error(e: &learned::BackupError) -> jint {
 }
 
 /// What a backup file holds, read without a store, for the page to ask before taking it in:
-/// `[0, phrases, own words]`, or `[error]` with 1 unreadable, 2 not learned words, 3 empty,
+/// `[0, phrases and words given back in BiAn, own words]`, or `[error]` with 1 unreadable, 2 not learned words, 3 empty,
 /// 4 damaged, 7 from a newer version.
 ///
 /// # Safety
@@ -499,7 +499,8 @@ pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_inspectBackup(
     let out: Vec<jint> = match learned::Backup::parse(&text) {
         Ok(b) => vec![
             0,
-            learned::phrases(&b.dictionary) as jint,
+            (learned::phrases(&b.dictionary)
+                + learned::bian_words(&b.bian_keys).unwrap_or_default().len()) as jint,
             learned::mine_phrases(&b.my_words).len() as jint,
         ],
         Err(e) => vec![backup_error(&e)],
@@ -739,6 +740,22 @@ pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_pick(
     i >= 0 && unsafe { word(h) }.pick(i as usize)
 }
 
+/// See `Word::pick_as`.
+///
+/// # Safety
+/// See [`word`]; `text` is a string of `env`.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_pickAs(
+    env: *mut JNIEnv,
+    _c: jclass,
+    h: jlong,
+    i: jint,
+    text: jstring,
+) -> jboolean {
+    let text = unsafe { from_java(env, text) };
+    i >= 0 && unsafe { word(h) }.pick_as(i as usize, &text)
+}
+
 /// # Safety
 /// See [`word`].
 #[unsafe(no_mangle)]
@@ -875,17 +892,46 @@ pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_spaceChangesWor
     unsafe { word(h) }.space_changes_word()
 }
 
-/// See `Word::type_telex_word`.
+/// See `Word::tap_as_typed`; the old and new text joined by U+001F, or null.
 ///
 /// # Safety
 /// As for `preedit`.
 #[unsafe(no_mangle)]
-pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_typeTelexWord(
+pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_tapAsTyped(
+    env: *mut JNIEnv,
+    _c: jclass,
+    h: jlong,
+) -> jstring {
+    match unsafe { word(h) }.tap_as_typed() {
+        Some((old, new)) => unsafe { to_java(env, &format!("{old}\u{1f}{new}")) },
+        None => std::ptr::null_mut(),
+    }
+}
+
+/// See `Word::as_typed`.
+///
+/// # Safety
+/// As for `preedit`.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_asTyped(
     _env: *mut JNIEnv,
     _c: jclass,
     h: jlong,
-) {
-    unsafe { word(h) }.type_telex_word();
+) -> jboolean {
+    unsafe { word(h) }.as_typed().into()
+}
+
+/// See `Word::resume`.
+///
+/// # Safety
+/// As for `preedit`.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_resume(
+    _env: *mut JNIEnv,
+    _c: jclass,
+    h: jlong,
+) -> jboolean {
+    unsafe { word(h) }.resume().into()
 }
 
 /// See `Word::key_labels`; null where the keys are plain letters.
@@ -1106,6 +1152,47 @@ pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_takeSlipOffer(
     h: jlong,
 ) -> jstring {
     match unsafe { word(h) }.take_slip_offer() {
+        Some((old, new)) => unsafe { to_java(env, &format!("{old}\u{1f}{new}")) },
+        None => std::ptr::null_mut(),
+    }
+}
+
+/// See `Word::drop_set_aside`.
+///
+/// # Safety
+/// As for `preedit`.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_letGo(_env: *mut JNIEnv, _c: jclass, h: jlong) {
+    unsafe { word(h) }.drop_set_aside();
+}
+
+/// See `Word::other_reading`; null for none.
+///
+/// # Safety
+/// As for `preedit`.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_otherReading(
+    env: *mut JNIEnv,
+    _c: jclass,
+    h: jlong,
+) -> jstring {
+    match unsafe { word(h) }.other_reading() {
+        Some(word) => unsafe { to_java(env, &word) },
+        None => std::ptr::null_mut(),
+    }
+}
+
+/// See `Word::swap_reading`; the pair as `slipOffer` gives one, or null.
+///
+/// # Safety
+/// As for `preedit`.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_io_github_ngosen_android_Core_swapReading(
+    env: *mut JNIEnv,
+    _c: jclass,
+    h: jlong,
+) -> jstring {
+    match unsafe { word(h) }.swap_reading() {
         Some((old, new)) => unsafe { to_java(env, &format!("{old}\u{1f}{new}")) },
         None => std::ptr::null_mut(),
     }

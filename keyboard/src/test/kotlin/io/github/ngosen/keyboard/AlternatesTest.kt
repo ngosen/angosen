@@ -116,4 +116,13 @@ class AlternatesTest {
         assertEquals(listOf("+"), plain("0", Layouts.PHONE))
         assertEquals(null, Alternates.hint(Key(KeyKind.CHAR, "q"), Layouts.LETTERS, symbols = false))
     }
+
+    @Test
+    fun withoutMarksAHeldLetterGivesOnlyItsCorner() {
+        fun held(text: String, symbols: Boolean = true) =
+            Alternates.of(Key(KeyKind.CHAR, text), Layouts.LETTERS, text, symbols = symbols, marks = false)
+        assertEquals(listOf("@"), held("a"))
+        assertEquals(emptyList<String>(), held("a", symbols = false))
+        assertEquals(alts(".", Layouts.LETTERS), held("."))
+    }
 }

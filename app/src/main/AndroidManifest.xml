@@ -75,6 +75,13 @@
             android:windowSoftInputMode="stateHidden|adjustResize" />
 
         <activity
+            android:name=".BianSettingsActivity"
+            android:exported="false"
+            android:label="@string/page_bian"
+            android:theme="@style/Theme.NgoSen"
+            android:windowSoftInputMode="stateAlwaysHidden|adjustResize" />
+
+        <activity
             android:name=".ClipSettingsActivity"
             android:exported="false"
             android:label="@string/page_clips"

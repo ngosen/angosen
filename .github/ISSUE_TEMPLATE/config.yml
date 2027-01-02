@@ -1,0 +1,17 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Hỏi đáp
+    url: https://github.com/ngosen/angosen/discussions/categories/q-a
+    about: Hỏi cách dùng hay cách cài Ngó Sen, không phải báo lỗi.
+  - name: Hướng dẫn cài
+    url: https://github.com/ngosen/angosen#tai-va-cai-dat
+    about: Cách tải, cài và bật Ngó Sen trên Android.
+  - name: Ngó Sen cho Linux
+    url: https://github.com/ngosen/ngosen/issues/new/choose
+    about: Báo lỗi bản Linux ở repo ngosen/ngosen.
+  - name: Ngó Sen cho Windows
+    url: https://github.com/ngosen/wingosen/issues/new/choose
+    about: Báo lỗi bản Windows ở repo ngosen/wingosen.
+  - name: Website Ngó Sen
+    url: https://ngosen.github.io
+    about: Giới thiệu Ngó Sen và các tính năng.

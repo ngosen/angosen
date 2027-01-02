@@ -463,4 +463,108 @@ class ClipHistoryTest {
         history.keepMillis = 600_000L
         assertEquals(600_000L, left)
     }
+
+    private val message = "Nguyễn Văn A, STK 0123456789 Vietcombank"
+
+    @Test
+    fun aCopyGivesItsNumbersUnlessItIsOneOrSecret() {
+        assertEquals(listOf("0123456789"), history.add(message, false)!!.numbers)
+        assertEquals(emptyList<String>(), history.add("0987654321", false)!!.numbers)
+        assertEquals(emptyList<String>(), history.add("$message.", sensitive = true)!!.numbers)
+        assertEquals(emptyList<String>(), history.add(picture(1), time, offered = true)!!.numbers)
+    }
+
+    @Test
+    fun aNumberFieldIsOfferedTheLastCopyAgain() {
+        val clip = history.add(message, false)
+        history.dismissOffer()
+        time += ClipHistory.OFFER_MILLIS * 5
+        history.fieldOpened(null)
+        assertNull(history.offered)
+        history.fieldOpened { true }
+        assertSame(clip, history.offered)
+        // Moving on, the offer made for that field goes with it.
+        history.fieldOpened(null)
+        assertNull(history.offered)
+    }
+
+    @Test
+    fun aNewCopyIsStillOfferedInTheNextField() {
+        val clip = history.add(message, false)
+        history.fieldOpened { true }
+        history.fieldOpened(null)
+        assertSame(clip, history.offered)
+    }
+
+    @Test
+    fun aNumberPastedIsNotOfferedForTheAmount() {
+        val clip = history.add(message, false)!!
+        history.numberPasted(clip)
+        history.fieldOpened { true }
+        assertNull(history.offered)
+        // Copied again, it is wanted again.
+        history.add(message, false)
+        history.dismissOffer()
+        history.fieldOpened { true }
+        assertNotNull(history.offered)
+    }
+
+    @Test
+    fun onlyTheLastCopyIsOfferedAgainAndNotPastItsTime() {
+        history.add(message, false)
+        time += 1
+        history.add("chào", false)
+        history.dismissOffer()
+        history.fieldOpened { true }
+        assertNull(history.offered)
+        history.add(message, false)
+        history.dismissOffer()
+        time += ClipHistory.HOUR
+        history.fieldOpened { true }
+        assertNull(history.offered)
+    }
+
+    @Test
+    fun aPinOrSomethingNotKeptCopiedLastIsTheLastCopy() {
+        val mine = history.add("STK 0987654321 Lan", false)!!
+        history.pin(mine)
+        history.add(message, false)
+        val pin = history.add("STK 0987654321 Lan", false)
+        history.dismissOffer()
+        history.fieldOpened { true }
+        assertSame(pin, history.offered)
+        history.dismissOffer()
+        history.copied()
+        history.fieldOpened { true }
+        assertNull(history.offered)
+    }
+
+    @Test
+    fun aFieldThatKeepsNoneOfTheNumbersIsOfferedNone() {
+        history.add("STK VietinBank 711A12345678", false)
+        history.dismissOffer()
+        history.fieldOpened { FieldKind.keeps(0x2, it) }
+        assertNull(history.offered)
+    }
+
+    @Test
+    fun aCopyPinnedOrUnpinnedIsStillTheLastOne() {
+        history.pin(history.add(message, false)!!)
+        history.dismissOffer()
+        history.fieldOpened { true }
+        assertSame(history.pinned.single(), history.offered)
+        history.dismissOffer()
+        history.unpin(history.pinned.single())
+        history.fieldOpened { true }
+        assertSame(history.clips.single(), history.offered)
+    }
+
+    @Test
+    fun anOfferMadeAgainEndsWithACopyNotKept() {
+        history.add(message, false)
+        history.dismissOffer()
+        history.fieldOpened { true }
+        history.copied()
+        assertNull(history.offered)
+    }
 }

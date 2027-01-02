@@ -33,4 +33,12 @@ class MethodTest {
         // VNI types marks with digits: its row stays either way.
         assertSame(Layouts.LETTERS_WITH_DIGITS, Method.VNI.letters(digitRow = false))
     }
+
+    @Test
+    fun bianHasItsOwnBottomRowOnlyWhereItTypesVietnamese() {
+        assertSame(Layouts.BIAN, Method.BIAN.letters())
+        assertSame(Layouts.BIAN_WITH_DIGITS, Method.BIAN.letters(digitRow = true))
+        assertSame(Layouts.LETTERS, Method.BIAN.letters(vietnamese = false))
+        assertSame(Layouts.LETTERS_WITH_DIGITS, Method.BIAN.letters(digitRow = true, vietnamese = false))
+    }
 }

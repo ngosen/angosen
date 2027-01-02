@@ -247,7 +247,7 @@ internal class AutoBackup(private val app: Context) {
     }
 
     /** [learned] with only the words the user added by hand, which are not forgotten with the others. */
-    private fun ownWords(learned: String) = JSONObject(learned).put("dictionary", "").toString()
+    private fun ownWords(learned: String) = JSONObject(learned).put("dictionary", "").apply { remove("bian_keys") }.toString()
 
     /** Some learned words are gone: a copy that still holds them is not sent again, but written over. */
     fun dropSentWords() = synchronized(dropped) {

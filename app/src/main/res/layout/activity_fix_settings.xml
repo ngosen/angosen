@@ -41,6 +41,11 @@
             android:paddingBottom="32dp">
 
             <TextView
+                android:id="@+id/bian_note"
+                style="@style/Settings.PageNote"
+                android:visibility="gone" />
+
+            <TextView
                 android:id="@+id/bar_heading"
                 style="@style/Settings.Section"
                 android:text="@string/section_suggestions" />

@@ -61,8 +61,9 @@ internal class FixSettingsActivity : SettingsPage() {
 
     override fun onResume() {
         super.onResume()
-        // VNI types marks with digits, so no English word shares its keys.
-        setRowEnabled(findViewById(R.id.row_prefers_english), prefs.method != Method.VNI)
+        // VNI types marks with digits, so no English word shares its keys; BiAn gives them back itself.
+        setRowEnabled(findViewById(R.id.row_prefers_english), prefs.method == Method.TELEX)
+        showNote(findViewById(R.id.bian_note), if (prefs.method == Method.BIAN) R.string.fix_bian_note else null)
         // Counting needs learning, which has its own page and may have changed there.
         val learning = prefs.learnWords
         val kept = findViewById<ViewGroup>(R.id.group_kept)

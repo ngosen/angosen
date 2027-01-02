@@ -38,7 +38,9 @@ internal class SettingsActivity : SettingsPage() {
         stackWhenLarge(R.id.group_method)
         cellText(R.id.radio_telex, R.string.method_telex, R.string.method_telex_summary)
         cellText(R.id.radio_vni, R.string.method_vni, R.string.method_vni_summary)
-        val methods = mapOf(Method.TELEX to R.id.radio_telex, Method.VNI to R.id.radio_vni)
+        cellText(R.id.radio_bian, R.string.method_bian, R.string.method_bian_summary)
+        val methods = mapOf(Method.TELEX to R.id.radio_telex, Method.VNI to R.id.radio_vni, Method.BIAN to R.id.radio_bian)
+        bindLink(R.id.row_page_bian) { open(BianSettingsActivity::class.java) }
         val showMethod = radioRows(methods.mapValues { (_, id) -> id to id }, prefs.method) { prefs.method = it }
         // The keyboard's own bar changes settings too while this page is open.
         listen { showMethod(prefs.method); showStatus() }
@@ -51,6 +53,11 @@ internal class SettingsActivity : SettingsPage() {
     /** What each page's row says it holds now, in the words that page uses. */
     private fun showStatus() {
         val vi = Locale.forLanguageTag("vi")
+        val bian = prefs.method == Method.BIAN
+        findViewById<View>(R.id.row_page_bian).visibility = if (bian) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.swipe_bian_note).visibility = if (bian) View.VISIBLE else View.GONE
+        findViewById<TextView>(R.id.page_bian_status).text =
+            getString(R.string.page_bian_status, getString(BianSettingsActivity.levelName(prefs.bianLevel)), said(prefs.bianLabels))
         val height = getString(
             when (prefs.keyHeight(resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE)) {
                 KeyHeight.LOWEST -> R.string.height_lowest

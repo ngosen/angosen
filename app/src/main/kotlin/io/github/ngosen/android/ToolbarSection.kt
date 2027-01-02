@@ -88,7 +88,7 @@ internal class ToolbarSection(
         dock.onWidth = ::fitBar
     }
 
-    private fun glyph() = page.getString(if (prefs.method == Method.VNI) R.string.tool_vni_glyph else R.string.tool_telex_glyph)
+    private fun glyph() = page.getString(prefs.method.glyph)
 
     @SuppressLint("ClickableViewAccessibility") // only a picture of the bar to TalkBack, which has the tiles
     private fun button(tool: Tool): View {

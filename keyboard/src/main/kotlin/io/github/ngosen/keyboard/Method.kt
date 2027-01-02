@@ -11,9 +11,15 @@ enum class Method(val id: String) {
     BIAN("bian"),
     ;
 
-    /** The letters page; [digitRow] puts digits on top for Telex too, as the user may ask. */
-    fun letters(digitRow: Boolean = false): Layout =
-        if (this == VNI || digitRow) Layouts.LETTERS_WITH_DIGITS else Layouts.LETTERS
+    /**
+     * The letters page; [digitRow] puts digits on top for Telex too, as the user may ask. BiAn's
+     * own bottom row is only for [vietnamese]: plain letters need no Ctrl.
+     */
+    fun letters(digitRow: Boolean = false, vietnamese: Boolean = true): Layout = when {
+        this == BIAN && vietnamese -> if (digitRow) Layouts.BIAN_WITH_DIGITS else Layouts.BIAN
+        this == VNI || digitRow -> Layouts.LETTERS_WITH_DIGITS
+        else -> Layouts.LETTERS
+    }
 
     companion object {
         /** Unknown or missing values fall back to Telex, so a bad setting never stops typing. */

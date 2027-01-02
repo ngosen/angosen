@@ -60,6 +60,7 @@ import io.github.ngosen.keyboard.LearnedWords
 import io.github.ngosen.keyboard.Learning
 import io.github.ngosen.keyboard.Method
 import io.github.ngosen.keyboard.Pinch
+import io.github.ngosen.keyboard.Shift
 import io.github.ngosen.keyboard.Swipe
 import io.github.ngosen.keyboard.Touch
 import io.github.ngosen.keyboard.ToolGrid
@@ -233,7 +234,10 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
             currentInputEditorInfo?.let { it.inputType != InputType.TYPE_NULL && autoCaps(it.inputType) } == true
         }
         composer.onSuggestions = { frame?.showSuggestions(it) }
-        composer.onRefreshed = { frame?.emojiFor(composer.emojiWord()) }
+        composer.onRefreshed = {
+            frame?.emojiFor(composer.emojiWord())
+            showLabels()
+        }
         composer.onFix = { frame?.showTakeBack(it) }
         composer.onOffer = { frame?.showOffer(it) }
         composer.onTakenBack = { frame?.saidTakenBack(it) }
@@ -259,8 +263,15 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         if (at != 0L && at == Clips.judged) return
         val now = System.currentTimeMillis()
         if (ClipHistory.before(at, Clips.since, now) || missed && ClipHistory.before(at, Clips.judged, now)) return
-        val ago = if (missed) ClipHistory.age(at, now) ?: return else 0L
+        val age = if (missed) ClipHistory.age(at, now) else 0L
+        if (age == null && at != 0L) {
+            // Too old to keep, yet newer than what is kept.
+            Clips.history.copied()
+            frame?.refreshOffer()
+        }
+        val ago = age ?: return
         Clips.judge(at)
+        frame?.refreshOffer()
         if (!prefs.clipHistory || locked()) return
         val info = currentInputEditorInfo
         if (info != null && !FieldKind.keepsClips(info.inputType, info.imeOptions)) return
@@ -638,9 +649,21 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
             keyboard?.resolvePending(commit = true)
             keyboard?.cancelTouches()
             learner.reset()
-            prefs.method = if (prefs.method == Method.VNI) Method.TELEX else Method.VNI
+            prefs.method = prefs.otherMethod
             applyMethod()
             composer.methodChanged()
+            updateSwipes()
+            updateShift()
+        }
+
+        override fun onEndWord(word: String) {
+            // Written first, a character waiting for its finger may lead to other words.
+            keyboard?.resolvePending(commit = true)
+            composer.keyLabels()?.words?.firstOrNull { it.second == word }?.let { (key, _) ->
+                // As the key itself would come: a capital keeps a word in capitals.
+                val locked = keyboard?.shift?.mode == Shift.Mode.LOCKED
+                onText(if (locked) key.uppercase() else key.toString(), Touch.NONE)
+            }
             updateShift()
         }
 
@@ -829,9 +852,11 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
             startQuery()
             val kb = keyboard ?: return
             pageBeforeSearch = kb.page
+            updateLetters()
             kb.showLetters()
             // The search takes taps only: a swipe there would swallow the letter keys it crossed.
             kb.swipes = false
+            showLabels()
             // Words to search are not a sentence: no capital to start them.
             kb.shift.autoCapitalize(false)
             kb.invalidate()
@@ -1182,6 +1207,12 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         keyboard?.learner = learner
     }
 
+    private fun updateLetters() {
+        // The emoji search types Telex.
+        val vietnamese = fieldVietnamese && !prefs.english && searching() == null
+        keyboard?.letters = prefs.method.letters(prefs.digitRow, vietnamese)
+    }
+
     private fun wide() = KeyboardFit.splitAtFirst(resources.configuration.smallestScreenWidthDp)
 
     private fun landscape() = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -1194,10 +1225,12 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
             Method.BIAN -> Core.BIAN
         }
         engine.setMethod(core)
+        engine.setBian(prefs.bianLevel, prefs.bianWritesY)
         engine.setPrefersEnglish(prefs.prefersEnglish)
-        keyboard?.vni = method == Method.VNI
+        keyboard?.method = method
+        keyboard?.otherMethod = prefs.otherMethod
         frame?.methodChanged()
-        keyboard?.letters = method.letters(prefs.digitRow)
+        updateLetters()
     }
 
     // Sideways, the default is a full-screen editor that hides the app; keep the app in view and
@@ -1264,6 +1297,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         if (!restarting) chips?.drop()
         // A new or restarted field is set up again before a physical key types into it.
         startedFor = null
+        restarted = restarting
         placesText = true
         // The EditorInfo's caret is current only when input starts in a new field: a reshow gets
         // the old EditorInfo, and so may a restart (a rotation), where the caret is then unknown
@@ -1286,12 +1320,12 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         // A trackpad still held knew the text of the field before; dropped first, so ending it
         // settles nothing in this one.
         pad = null
-        keyboard?.fieldChanged()
+        keyboard?.fieldChanged(same = restarting)
         // A new field opens on the keys. Before its page is chosen: leaving the emoji search
         // puts back the page it started on, which must not replace this field's.
         frame?.closeEmoji()
         val kb = keyboard ?: return
-        startField(info, minOf(info.initialSelStart, info.initialSelEnd))
+        startField(info, minOf(info.initialSelStart, info.initialSelEnd), restarting)
         // An app that restarts input as the text changes reports the caret only here.
         if (restarting) followFill(info.initialSelStart, info.initialSelEnd)
         showFeel(info)
@@ -1331,8 +1365,16 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         if (!prefs.clipHistory) Clips.forget(this)
         ClipPictures.tidy()
         frame?.pictureTypes = info.contentMimeTypes?.toList().orEmpty()
+        // Before what refreshes the offer: its buttons depend on the field.
+        frame?.takesNumbers = FieldKind.takesNumbers(info.inputType)
+        frame?.keepsNumber = { FieldKind.keeps(info.inputType, it) }
         frame?.clipsAllowed = prefs.clipHistory && !locked() && !FieldKind.password(info.inputType)
-        if (!restarting) keepMissedClip(info)
+        if (!restarting) {
+            keepMissedClip(info)
+            val numbers = frame?.clipsAllowed == true && FieldKind.takesNumbers(info.inputType)
+            Clips.history.fieldOpened(if (numbers) ({ FieldKind.keeps(info.inputType, it) }) else null)
+        }
+        frame?.refreshOffer()
         frame?.voiceAllowed = voiceFits(info) && voiceWorks()
         frame?.undoAllowed = undoes(info)
         // "Kiểu iPhone" is the way keys press: a character writes as its finger lifts. Chuẩn stays
@@ -1363,6 +1405,19 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         val wanted = (prefs.swipeTyping || prefs.floating) && prefs.method != Method.BIAN
         keyboard?.swipes = wanted && fieldSwipes && fieldVietnamese && !prefs.english &&
             frame?.emojiSearching != true
+        updateLetters()
+        showLabels()
+    }
+
+    /** In BiAn, shows on the keys what they mean at this place in a word, and the words a key would end. */
+    private fun showLabels() {
+        val kb = keyboard ?: return
+        // The emoji search types Telex.
+        val now = if (searching() == null) composer.keyLabels() else null
+        kb.asTyped = searching() == null && composer.asTyped
+        kb.holdMarks = now == null
+        kb.labels = now?.takeIf { prefs.bianLabels }
+        frame?.showEnds(if (now != null && prefs.suggestWords && fieldSuggests) now.words.map { it.second } else emptyList())
     }
 
     override fun onSwiped(swipe: Swipe) {
@@ -1377,6 +1432,12 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
     // physical keyboard typing with no keys shown; null once it was left.
     private var startedFor: EditorInfo? = null
     private var fieldSuggests = false
+
+    // Whether the field now open is the one before, started over.
+    private var restarted = false
+
+    // The app and field typed in last.
+    private var lastPlace: Pair<String?, Int>? = null
     private var fieldLearns = false
 
     /** What a key does when touched in the field of [info], as the settings have it now. */
@@ -1399,8 +1460,12 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
      * Sets the composer and engine up for the field [info], with the caret at [caret]: what
      * typing needs whether the keys are on screen or a physical keyboard types.
      */
-    private fun startField(info: EditorInfo, caret: Int) {
+    private fun startField(info: EditorInfo, caret: Int, restarting: Boolean = false) {
         startedFor = info
+        // Some search fields finish and start again as their results change.
+        val place = info.packageName to info.fieldId
+        val sameField = restarting || info.fieldId > 0 && place == lastPlace
+        lastPlace = place
         // Settings are read each time a field opens, so changes apply without a restart.
         applyMethod()
         if (learned.store == null && !learned.opening) loadStore()
@@ -1416,12 +1481,12 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         // A field that may not learn keeps what others counted: only the user's switch drops it.
         learned.learnHere(Learning.of(prefs.learnWords, learnsHere))
         composer.learnedHere = learnsHere
-        composer.address = FieldKind.address(info.inputType)
+        composer.address = FieldKind.address(info.inputType, info.imeOptions)
         fieldVietnamese = FieldKind.vietnamese(info.inputType)
         composer.plainChosen = fieldVietnamese && prefs.english
         if (composer.plainChosen) loadEnglish()
         // A selection may run backwards; a key replaces it from its first end.
-        composer.start(caret, fieldVietnamese && !prefs.english)
+        composer.start(caret, fieldVietnamese && !prefs.english, sameField)
         composer.sendsMessages = !FieldKind.search(info.imeOptions)
         // After start, which ends the last field's sentence under that field's setting. Only where
         // keys reach the engine: off forgets the words seen once, and every switch of apps passes
@@ -1545,7 +1610,7 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         val key = HardKey.of(event.keyCode, event.unicodeChar, shortcut)
         if (key == HardKey.Pass) return false
         // With a physical keyboard Android may never show the keys, so no field was set up.
-        if (startedFor !== info) startField(info, selStart)
+        if (startedFor !== info) startField(info, selStart, restarted)
         when (key) {
             is HardKey.Text -> onText(key.text, Touch.NONE)
             HardKey.Backspace -> onBackspace()
@@ -1640,6 +1705,13 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         if (multiLine()) return composer.paste("\t")
         composer.endWord()
         sendDownUpKeyEvents(KeyEvent.KEYCODE_TAB)
+    }
+
+    override fun onCtrl() {
+        if (searching() != null) return
+        userTyped()
+        composer.tapAsTyped()
+        updateShift()
     }
 
     override fun onEnterHeld(): Boolean {
@@ -1891,6 +1963,8 @@ class NgoSenIme : InputMethodService(), KeyboardView.Listener {
         val english = !prefs.english
         prefs.english = english
         keyboard?.english = english
+        // Its tools differ: English has no Telex word to type.
+        frame?.methodChanged()
         // A field that never takes marks (a password, an address) stays plain either way.
         composer.switchTo(fieldVietnamese && !english)
         if (fieldVietnamese && english) loadEnglish()

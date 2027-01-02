@@ -1,5 +1,48 @@
 # Changelog
 
+## Unreleased
+
+- BiAn, a third typing method beside Telex and VNI: one key each for the first consonant, the vowels and the last
+  consonant, then a tone key or Space (`vvtj` for `việt`). The keys show what they type at each step and the bar shows
+  the words the next key can end; tap one to type it.
+- BiAn has a settings page: three levels, from full codes to one key for a last consonant and its tone, `lý` or `lí`,
+  and the labels on the keys.
+- BiAn keeps English words and names as typed once Space or a mark ends them: `ios`, `server`, `kurosaki`. Longer ones
+  show at their last letter, as `mixed`. `ver` is `vẻ`, more common, unless an English word comes before: `server ver`.
+- BiAn has a Ctrl key beside `?123` in place of the comma and the full stop. Tap it and the next word stays as
+  typed; tapped right after a word, it gives that word its keys back. Another tap turns it off, in the
+  middle of a word too, and leaves what was typed. Hold it for a comma, sliding right for the full
+  stop, `?` and `!`; sliding up or right at once writes the comma or the full stop without the wait.
+- After an everyday BiAn word, Ctrl is for the next word: `mã`, Ctrl, `qr` gives `mã qr`. A word given its keys back
+  with Ctrl is remembered and stays as typed the next time. Forgetting what was learned forgets these too, and a backup
+  with the learned words holds them.
+- In BiAn a lone letter beside a sign stays a letter: `C++`, `C#`, `R&D`, `km/h`.
+- On a tablet held sideways BiAn's Ctrl is in the left corner, as on a computer, and `?123` on the right only.
+- BiAn has ô on `k` and ơ on `g`, away from the side of the screen.
+- BiAn offers the words likely to come next after each word, and words for its first two keys.
+- In BiAn the bar offers English words after Ctrl, and from the third key on where the keys end no Vietnamese word: `vid`
+  brings `video`.
+- After a word whose BiAn keys are both English and Vietnamese (`ver` and `vẻ`), a button changes it to the other one.
+- Words typed in BiAn are learned as in Telex, under the same setting.
+- In BiAn, a touch on the edge of a key goes to the key that fits the sentence better.
+- BiAn has no swipe typing or typo fixing yet. Telex stays the default.
+- The tool that switches the typing method goes back to the one used before: from BiAn to Telex and back, for names
+  BiAn has no keys for.
+- In BiAn chat abbreviations give way to Vietnamese words: `ko` and a Space is `kho`. `ok`, `kkk` and `ddk` stay.
+
+## 0.9.6 - 2027-01-02
+
+- Swipe typing and suggestions work in the address bar of Via and of other browsers that declare it as plain text with a
+  Go key. Nothing typed there is learned.
+- On a tablet held sideways the digits and marks in the corners of the keys are larger.
+
+## 0.9.5 - 2027-01-01
+
+- After copying a message with an account, card or phone number, the bar and "Bảng nhớ tạm" have buttons for its
+  first numbers, to paste one without the rest. A field for digits is offered the numbers of the last copy again,
+  even after typing elsewhere, until one is pasted.
+- "Sửa chữ gõ sai" in the settings is called "Sửa lỗi trượt phím" now: it fixes slipped keys, not spelling.
+
 ## 0.9.4 - 2026-12-27
 
 - The English word lists are our own now, built from Moby Words and the English Wikipedia and its sister projects

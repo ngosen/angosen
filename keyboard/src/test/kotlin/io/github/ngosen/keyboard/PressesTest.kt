@@ -97,6 +97,10 @@ private class Recorder : Presses.Output {
         done += "emoji"
     }
 
+    override fun ctrl() {
+        done += "ctrl"
+    }
+
     override fun trackpad(on: Boolean) {
         done += if (on) "trackpad" else "keys"
     }
@@ -1796,5 +1800,101 @@ class PressesTest {
         apart(s, l, 60f)
         presses.lift(1, l.centerX + 60f, l.centerY)
         assertEquals(emptyList<String>(), out.done)
+    }
+
+    private val ctrl get() = key(KeyKind.CTRL)
+
+    private fun bian() {
+        presses.letters = Layouts.BIAN
+        presses.geometry = Geometry(Layouts.BIAN, 1000f, 400f)
+    }
+
+    /** What the view does with a finger over open alternates. */
+    private fun slideTo(x: Float, y: Float) {
+        presses.move(0, x, y)
+        if (!presses.altsShown) return
+        val grid = AltGrid(ctrl.centerX, presses.alts.size, 1000f, 1f, oneRow = presses.onCtrl)
+        presses.select(grid.indexAt(x - presses.altX!!, y - presses.altY!!, presses.altX!!))
+    }
+
+    @Test
+    fun ctrlActsWhenItLiftsOrTheNextKeyLands() {
+        bian()
+        tap(ctrl)
+        assertEquals(listOf("ctrl"), out.done)
+        down(0, ctrl)
+        assertEquals(listOf("ctrl"), out.done)
+        down(1, a)
+        up(0, ctrl)
+        assertEquals(listOf("ctrl", "ctrl", "text a"), out.done)
+    }
+
+    @Test
+    fun ctrlHeldStillWritesACommaAndFurtherRightTheOthers() {
+        for (lifting in listOf(false, true)) for ((right, mark) in listOf(0f to ",", 32f to ".", 64f to "?", 96f to "!")) {
+            out.done.clear()
+            presses.onLift = lifting
+            bian()
+            down(0, ctrl)
+            clock.advance(presses.holdMs)
+            slideTo(ctrl.centerX + right, ctrl.centerY)
+            assertEquals(listOf("alternates"), out.done)
+            presses.lift(0, ctrl.centerX + right, ctrl.centerY)
+            assertEquals(listOf("alternates", "text $mark"), out.done)
+            assertTrue(!presses.altsShown)
+        }
+    }
+
+    @Test
+    fun slidingOffCtrlWritesAMarkWithoutWaiting() {
+        bian()
+        for ((dx, dy, does) in listOf(
+            Triple(0f, -20f, "text ,"), Triple(20f, 0f, "text ."), Triple(18f, -30f, "text ."), Triple(8f, 5f, "ctrl"), Triple(-20f, 0f, "ctrl"),
+        )) {
+            out.done.clear()
+            down(0, ctrl)
+            slideTo(ctrl.centerX + dx, ctrl.centerY + dy)
+            presses.lift(0, ctrl.centerX + dx, ctrl.centerY + dy)
+            assertEquals(does, out.done.last())
+            clock.advance(1000)
+            assertEquals(listOf(does), out.done - "alternates")
+        }
+    }
+
+    @Test
+    fun theNextKeyWritesTheMarkChosenBeforeIt() {
+        bian()
+        down(0, ctrl)
+        slideTo(ctrl.centerX + 20f, ctrl.centerY)
+        down(1, a)
+        up(0, ctrl)
+        assertEquals(listOf("alternates", "text .", "text a"), out.done)
+    }
+
+    @Test
+    fun aGestureTakenBackLeavesCtrlAlone() {
+        bian()
+        down(0, ctrl)
+        presses.cancel()
+        clock.advance(1000)
+        assertEquals(emptyList<String>(), out.done)
+    }
+
+    @Test
+    fun ctrlHeldIntoAnotherFieldWritesNothingThere() {
+        bian()
+        for (hold in listOf(10L, 1000L)) {
+            out.done.clear()
+            down(0, ctrl)
+            clock.advance(hold)
+            presses.fieldChanged()
+            clock.advance(1000)
+            up(0, ctrl)
+            assertEquals(emptyList<String>(), out.done - "alternates")
+            down(0, ctrl)
+            presses.fieldChanged(same = true)
+            up(0, ctrl)
+            assertEquals("ctrl", out.done.last())
+        }
     }
 }

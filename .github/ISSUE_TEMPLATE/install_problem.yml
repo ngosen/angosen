@@ -1,0 +1,66 @@
+name: Lỗi cài đặt hoặc cập nhật
+description: Lỗi khi cài, cập nhật, gỡ hoặc bàn phím không hiện sau khi cài.
+labels: ['cài đặt']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Xem [hướng dẫn cài](https://github.com/ngosen/angosen#tai-va-cai-dat) trước.
+        Nếu gõ ra sai chữ, dùng form "Báo lỗi".
+
+  - type: dropdown
+    id: step
+    attributes:
+      label: Bạn gặp lỗi ở bước nào?
+      options:
+        - Tải hoặc mở tệp APK
+        - Cài lần đầu
+        - Cập nhật
+        - Bật hoặc chọn bàn phím
+        - Sau khi cài, bàn phím không hiện
+        - Gỡ
+    validations:
+      required: true
+
+  - type: textarea
+    id: output
+    attributes:
+      label: Chuyện gì xảy ra?
+      description: Chép nguyên văn thông báo lỗi nếu có, hoặc chụp màn hình.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: source
+    attributes:
+      label: Tệp APK lấy ở đâu?
+      options:
+        - Trang Releases của ngosen/angosen
+        - Bản thử được gửi riêng
+        - Tự build
+        - Nơi khác
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version Ngó Sen
+      description: Ghi version đang cài. Nếu đang cập nhật, ghi cả version cũ.
+      placeholder: 0.9.4 lên 0.9.5
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Máy và version Android
+      placeholder: Samsung Galaxy A55, Android 15
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Thông tin thêm
+      description: Ảnh chụp màn hình và những cách đã thử.

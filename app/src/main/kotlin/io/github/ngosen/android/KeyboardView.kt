@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Rect
@@ -24,12 +25,14 @@ import io.github.ngosen.keyboard.KeyChooser
 import io.github.ngosen.keyboard.KeyHeight
 import io.github.ngosen.keyboard.KeyHint
 import io.github.ngosen.keyboard.KeyKind
+import io.github.ngosen.keyboard.KeyLabels
 import io.github.ngosen.keyboard.KeyboardFit
 import io.github.ngosen.keyboard.LabelSize
 import io.github.ngosen.keyboard.Layout
 import io.github.ngosen.keyboard.Layouts
 import io.github.ngosen.keyboard.MarkBubble
 import io.github.ngosen.keyboard.MarkChange
+import io.github.ngosen.keyboard.Method
 import io.github.ngosen.keyboard.PlacedKey
 import io.github.ngosen.keyboard.Presses
 import io.github.ngosen.keyboard.Shift
@@ -78,6 +81,9 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         /** The Tab key, which only a tablet has. */
         fun onTab() = Unit
 
+        /** The Ctrl key, which only BiAn has. */
+        fun onCtrl() = Unit
+
         /** A character began to wait for its finger (the lift mode): note where it would go. */
         fun onWaitStarted() = Unit
 
@@ -100,12 +106,37 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             invalidate()
         }
 
-    /** Typing VNI rather than Telex; set with the method. */
-    var vni = false
+    /** How the keys type now, and what the tool button switches to. */
+    var method = Method.TELEX
+    var otherMethod = Method.VNI
+
+    /** In BiAn, what each key means now, drawn on the keys; null where they show their letters. */
+    var labels: KeyLabels? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
+
+    /** Whether the word is typed as its keys: Ctrl is lit. */
+    var asTyped = false
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
+
+    /** Whether a held letter offers its marked forms. */
+    var holdMarks: Boolean
+        get() = presses.holdMarks
+        set(value) {
+            presses.holdMarks = value
+        }
 
     /** The letters page: plain QWERTY, or with a digit row for VNI. */
     var letters: Layout = Layouts.LETTERS
         set(value) {
+            if (field === value) return
             val onLetters = layout === field
             field = value
             presses.letters = value
@@ -223,6 +254,8 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         override fun enterHeld() = listener.onEnterHeld()
 
         override fun tab() = listener.onTab()
+
+        override fun ctrl() = listener.onCtrl()
 
         override fun emoji() {
             // Opens what holding Enter opens.
@@ -553,7 +586,18 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         return OpenAlternates(presses.alts, presses.altSelected, grid)
     }
 
-    private fun altGrid(k: PlacedKey) = AltGrid(k.centerX, presses.alts.size, width.toFloat(), density)
+    private fun followAlternates(event: MotionEvent) {
+        val i = event.findPointerIndex(presses.altPointer)
+        val k = presses.altKey ?: return
+        if (!presses.altsShown || i < 0) return
+        val x = event.getX(i)
+        val y = event.getY(i)
+        val fromX = altFromX ?: x.also { altFromX = it }
+        val fromY = altFromY ?: y.also { altFromY = it }
+        presses.select(altGrid(k).indexAt(x - fromX, y - fromY, fromX))
+    }
+
+    private fun altGrid(k: PlacedKey) = AltGrid(k.centerX, presses.alts.size, width.toFloat(), density, oneRow = presses.onCtrl)
 
     /** The lift actually drawn after the height cap, in px. */
     val raisePx: Float get() = raise
@@ -605,6 +649,12 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         }
 
     private val keyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = context.getColor(R.color.key) }
+    // A key that leads to no word in BiAn still types: it stands back rather than looking off.
+    private val restPaint = Paint(keyPaint).apply { alpha = alpha * REST_FACE_PERCENT / 100 }
+    private val tonePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+    }
     private val modPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = context.getColor(R.color.key_mod) }
     private val pressedPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = context.getColor(R.color.key_pressed) }
     private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = context.getColor(R.color.key_shadow) }
@@ -722,7 +772,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
      * would otherwise act ahead of it or on text it no longer belongs to.
      */
     /** Another field took the keyboard: a trackpad held, or about to be, ends. */
-    fun fieldChanged() = presses.fieldChanged()
+    fun fieldChanged(same: Boolean) = presses.fieldChanged(same)
 
     fun resolvePending(commit: Boolean) {
         if (!presses.waiting) return
@@ -1055,6 +1105,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
                 solid -> actionPaint
                 k in pressed -> pressedPaint
                 k.key.kind == KeyKind.SHIFT && shift.active -> shiftOnPaint
+                rests(k) -> restPaint
                 isPlain(k) -> keyPaint
                 else -> modPaint
             }
@@ -1068,7 +1119,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
                 glaze.draw(canvas, rect, ink, cap, k.key.kind, k in pressed, n)
             } else {
                 // A hard 1 dp shadow, not a blur: same look as the mockup, no per-frame blur cost.
-                if (k !in pressed) {
+                if (k !in pressed && paint !== restPaint) {
                     canvas.drawRoundRect(rect.left, rect.top + shadowDrop, rect.right, rect.bottom + shadowDrop, radius, radius, shadowPaint)
                 }
                 canvas.drawRoundRect(rect, radius, radius, paint)
@@ -1076,6 +1127,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             val ink = when {
                 solid -> onAction
                 k.key.kind == KeyKind.SHIFT && shift.active && k !in pressed -> onShiftOn
+                k !in pressed && rests(k) -> rest(keyText)
                 else -> keyText
             }
             textPaint.color = ink
@@ -1099,6 +1151,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         // Where there is a Caps Lock key, it says so instead.
         KeyKind.SHIFT -> shift.mode == Shift.Mode.LOCKED && !onTablet()
         KeyKind.CAPS_LOCK -> shift.mode == Shift.Mode.LOCKED
+        KeyKind.CTRL -> asTyped
         else -> false
     }
 
@@ -1109,11 +1162,13 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             KeyKind.CHAR -> {
                 // A pad's minus is drawn as the wider math sign; it still types the ASCII one fields accept.
                 val shown = if (k.key.side && k.key.text == "-") "\u2212" else shift.apply(k.key.text)
-                if (lotusV && k.key.text == "v") drawMark(canvas, cx, cy) else drawText(canvas, shown, cx, cy, 1f)
+                if (drawMeaning(canvas, k, shown, cx, cy)) return
+                // In BiAn a green key is one that types another sound.
+                if (lotusV && labels == null && k.key.text == "v") drawMark(canvas, cx, cy) else drawText(canvas, shown, cx, cy, 1f)
                 // The digit a long press gives, so the top row's alternates can be found.
                 Alternates.hint(k.key, layout, holdSymbols)?.let { drawHint(canvas, it, shown, cx, cy) }
             }
-            KeyKind.SPACE -> drawSpace(canvas, cx, cy)
+            KeyKind.SPACE -> drawSpace(canvas, cx, cy, rests(k) && k !in presses.held)
             KeyKind.SYMBOLS -> drawText(canvas, "?123", cx, cy, 0.75f)
             KeyKind.LETTERS -> drawText(canvas, "ABC", cx, cy, 0.75f)
             KeyKind.MORE_SYMBOLS -> drawText(canvas, "=\\<", cx, cy, 0.75f)
@@ -1125,6 +1180,10 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             KeyKind.TAB -> drawTab(canvas, cx, cy)
             KeyKind.CAPS_LOCK -> drawCapsLock(canvas, cx, cy)
             KeyKind.EMOJI -> drawSmile(canvas, cx, cy)
+            KeyKind.CTRL -> {
+                drawText(canvas, "Ctrl", cx, cy, 0.75f)
+                if (!asTyped) drawMarks(canvas)
+            }
         }
     }
 
@@ -1155,7 +1214,103 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         textPaint.textSize = size
     }
 
-    private fun spaceName() = context.getString(if (english) R.string.space_english else R.string.app_name)
+    /** The language, or in BiAn the word a Space would end. */
+    private fun spaceName() =
+        labels?.ends?.get(' ') ?: context.getString(
+            when {
+                asTyped -> R.string.space_as_typed
+                english -> R.string.space_english
+                else -> R.string.app_name
+            },
+        )
+
+    private fun rest(color: Int) = Color.argb(Color.alpha(color) * REST_INK_PERCENT / 100, Color.red(color), Color.green(color), Color.blue(color))
+
+    /** Whether the key of [k] leads to no word in BiAn. */
+    private fun rests(k: PlacedKey): Boolean {
+        val l = labels ?: return false
+        val key = if (k.key.kind == KeyKind.SPACE) ' ' else bianKey(k) ?: return false
+        return !l.leads(key)
+    }
+
+    private fun bianKey(k: PlacedKey): Char? =
+        k.key.text.singleOrNull()?.takeIf { k.key.kind == KeyKind.CHAR && it in 'a'..'z' }
+
+    /**
+     * What a letter key stands for in BiAn, its own letter small below; false when it is drawn as
+     * usual, as that letter is what it types.
+     */
+    private fun drawMeaning(canvas: Canvas, k: PlacedKey, letter: String, cx: Float, cy: Float): Boolean {
+        val l = labels ?: return false
+        val key = bianKey(k) ?: return false
+        if (rests(k)) {
+            drawText(canvas, letter, cx, cy, 1f)
+            return true
+        }
+        val end = l.ends[key]
+        val label = end ?: l.sound(key, shift.mode) ?: return false
+        val high = cy - rect.height() * LABEL_RAISE
+        val ink = textPaint.color
+        textPaint.color = nameColor
+        val tone = end != null && key in KeyLabels.TONES
+        if (tone) {
+            drawTone(canvas, key, cx, high)
+        } else {
+            val scale = when (label.length) {
+                1 -> 1f
+                2 -> 0.82f
+                else -> 0.64f
+            }
+            drawText(canvas, label, cx, high, scale)
+            // The corner keeps clear of the label at the size it is drawn.
+            val size = textPaint.textSize
+            textPaint.textSize = size * scale
+            Alternates.hint(k.key, layout, holdSymbols)?.let { drawHint(canvas, it, label, cx, high) }
+            textPaint.textSize = size
+        }
+        textPaint.color = ink
+        if (tone) Alternates.hint(k.key, layout, holdSymbols)?.let { drawHint(canvas, it, "ˊ", cx, high) }
+        val tablet = onTablet()
+        val inset = ((if (glaze != null) GLAZED_LETTER_INSET_DP else HINT_INSET_DP) + if (tablet) TABLET_INSET_DP else 0f) * density
+        hintPaint.textSize = if (tablet) KeyHint.TABLET_DP * density else textPaint.textSize * LETTER_SHARE
+        canvas.drawText(letter, rect.left + inset + hintPaint.measureText(letter), rect.bottom - inset - hintPaint.descent() / 2, hintPaint)
+        return true
+    }
+
+    /** The mark of tone key [key], drawn: a font sets it small and high, for the letter below it. */
+    private fun drawTone(canvas: Canvas, key: Char, cx: Float, cy: Float) {
+        val u = textPaint.textSize / TONE_GRID
+        tonePaint.color = textPaint.color
+        if (key == 'j') {
+            tonePaint.style = Paint.Style.FILL
+            canvas.drawCircle(cx, cy, 6 * u, tonePaint)
+            return
+        }
+        tonePaint.style = Paint.Style.STROKE
+        tonePaint.strokeWidth = 5 * u
+        path.rewind()
+        when (key) {
+            's' -> {
+                path.moveTo(cx - 7 * u, cy + 9 * u)
+                path.lineTo(cx + 8 * u, cy - 9 * u)
+            }
+            'f' -> {
+                path.moveTo(cx - 8 * u, cy - 9 * u)
+                path.lineTo(cx + 7 * u, cy + 9 * u)
+            }
+            'r' -> {
+                path.moveTo(cx - 7 * u, cy - 7 * u)
+                path.cubicTo(cx - 5 * u, cy - 15 * u, cx + 9 * u, cy - 14 * u, cx + 8 * u, cy - 5 * u)
+                path.cubicTo(cx + 7 * u, cy + 1 * u, cx + 1 * u, cy + 1 * u, cx + 1 * u, cy + 8 * u)
+            }
+            else -> {
+                path.moveTo(cx - 14 * u, cy + 4 * u)
+                path.cubicTo(cx - 10 * u, cy - 12 * u, cx - 2 * u, cy - 3 * u, cx + 2 * u, cy + 1 * u)
+                path.cubicTo(cx + 7 * u, cy + 6 * u, cx + 11 * u, cy + 2 * u, cx + 14 * u, cy - 5 * u)
+            }
+        }
+        canvas.drawPath(path, tonePaint)
+    }
 
     /** Draws [s] centred at [cx], [cy], at [scale] of the label size, within the key in [rect]. */
     private fun drawText(canvas: Canvas, s: String, cx: Float, cy: Float, scale: Float) {
@@ -1171,7 +1326,8 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
      * over the letter: it is sized from the letter, not the font setting, and shrinks clear of it.
      */
     private fun drawHint(canvas: Canvas, digit: String, letter: String, cx: Float, cy: Float) {
-        val inset = (if (glaze != null) GLAZED_HINT_INSET_DP else HINT_INSET_DP) * density
+        val tablet = onTablet()
+        val inset = ((if (glaze != null) GLAZED_HINT_INSET_DP else HINT_INSET_DP) + if (tablet) TABLET_INSET_DP else 0f) * density
         // The letter's ink at the size and place drawText gives it, after fitting it to the face.
         val size = textPaint.textSize
         textPaint.textSize = LabelSize.fitWidth(size, textPaint.measureText(letter), rect.width() - 6 * density)
@@ -1184,13 +1340,21 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         hintPaint.textSize = 100f
         val share = hintPaint.measureText(digit) / 100f
         // No room even small: the letter matters more than the reminder of its alternate.
-        hintPaint.textSize = KeyHint.size(letterSize, letterRight, letterTop, rect.width(), share, inset, density) ?: return
+        hintPaint.textSize = KeyHint.size(letterSize, letterRight, letterTop, rect.width(), share, inset, density, tablet) ?: return
         canvas.drawText(digit, rect.right - inset, rect.top + inset + lettering.figures(hintPaint), hintPaint)
     }
 
-    private fun drawSpace(canvas: Canvas, cx: Float, cy: Float) {
+    /** What holding Ctrl gives. Marks are mostly air: at a digit's size they are specks. */
+    private fun drawMarks(canvas: Canvas) {
+        val tablet = onTablet()
+        hintPaint.textSize = minOf((if (tablet) TABLET_MARKS_DP else MARKS_DP) * density, rect.height() * 0.4f)
+        val inset = (HINT_INSET_DP + if (tablet) TABLET_INSET_DP else 0f) * density
+        canvas.drawText(", .", rect.right - inset, rect.top + hintPaint.textSize * 0.6f, hintPaint)
+    }
+
+    private fun drawSpace(canvas: Canvas, cx: Float, cy: Float, resting: Boolean) {
         val ink = textPaint.color
-        textPaint.color = nameColor
+        textPaint.color = if (resting) rest(nameColor) else nameColor
         val name = spaceName()
         drawText(canvas, name, cx, cy, 0.7f)
         textPaint.color = ink
@@ -1349,15 +1513,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
                     }
                 }
                 for (i in 0 until event.pointerCount) presses.move(event.getPointerId(i), event.getX(i), event.getY(i), event.eventTime)
-                val i = event.findPointerIndex(presses.altPointer)
-                val k = presses.altKey
-                if (presses.altsShown && i >= 0 && k != null) {
-                    val x = event.getX(i)
-                    val y = event.getY(i)
-                    val fromX = altFromX ?: x.also { altFromX = it }
-                    val fromY = altFromY ?: y.also { altFromY = it }
-                    presses.select(altGrid(k).indexAt(x - fromX, y - fromY, fromX))
-                }
+                followAlternates(event)
                 return true
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
@@ -1368,6 +1524,11 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
                 ) {
                     presses.drop(event.getPointerId(i))
                 } else {
+                    // A quick slide off Ctrl may have gone far enough only here.
+                    if (presses.holdsCtrl(event.getPointerId(i))) {
+                        presses.move(event.getPointerId(i), event.getX(i), event.getY(i), event.eventTime)
+                        followAlternates(event)
+                    }
                     presses.lift(event.getPointerId(i), event.getX(i), event.getY(i), event.eventTime)
                 }
             }
@@ -1411,13 +1572,19 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         // The keys fading into a trackpad and back: quick, so the caret is free at once.
         const val TRACK_FADE_MS = 150L
 
+        const val MARKS_DP = 17f
+        const val TABLET_MARKS_DP = 24f
         const val HINT_INSET_DP = 3f
+
+        /** How much further in from the edges a corner label stands on a tablet's large keys. */
+        const val TABLET_INSET_DP = 3f
 
         // The chevrons beside the name on the space bar, and a little air.
         const val CHEVRON_REACH_DP = 16f
 
         // Clear of the line painted round a cobalt key, which swallows a colon or a bracket.
         const val GLAZED_HINT_INSET_DP = 4.5f
+        const val GLAZED_LETTER_INSET_DP = 6f
 
 
         /** Height of the lotus V as a share of the letter size: a little above a capital's height. */
@@ -1431,6 +1598,17 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
 
         /** Between split keys and the screen's edges. */
         const val SPLIT_EDGE_DP = 5f
+
+        // How much a key that leads to no word keeps of its face and of its letter.
+        const val REST_FACE_PERCENT = 35
+        const val REST_INK_PERCENT = 45
+
+        // A label stands this much of the face above the middle, for the key's letter under it.
+        const val LABEL_RAISE = 0.086f
+        const val LETTER_SHARE = 0.43f
+
+        // The tone marks are drawn on a letter this many units tall.
+        const val TONE_GRID = 44f
 
         /** Half the blank between two keys side by side; a tablet's large keys stand further apart. */
         const val GAP_DP = 3f

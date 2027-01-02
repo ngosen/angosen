@@ -58,7 +58,7 @@ Bản APK có trên GitHub. Ngó Sen chưa có trên Google Play.
 ### 1. Gõ và sửa lỗi
 
 - **Telex và VNI.** Đổi kiểu gõ ngay từ lưới công cụ. Bàn phím VNI có thêm hàng số.
-- **Sửa chữ gõ sai.** Gõ nhầm `xem phmi` rồi bấm dấu cách, bàn phím sửa thành `xem phim`. Nếu sửa sai ý, bấm xoá lùi ngay để lấy lại chữ đã gõ.
+- **Sửa lỗi trượt phím.** Gõ nhầm `xem phmi` rồi bấm dấu cách, bàn phím sửa thành `xem phim`. Nếu sửa sai ý, bấm xoá lùi ngay để lấy lại chữ đã gõ.
 - **Gõ thừa phím vẫn giữ dấu.** Gõ `dduowcjd` rồi bấm dấu cách sẽ ra `được`.
 - **Tự thêm dấu.** Gõ `toi di hoc` → `tôi đi học`. Tính năng này mặc định tắt, chữ có dấu vẫn hiện trên thanh gợi ý để bạn chọn.
 - **Gõ tắt.** Gõ `đc`, `ko`, `cx` rồi dấu cách sẽ ra `được`, `không`, `cũng`. Mặc định bật. Bạn có thể thêm chữ tắt của mình và tắt từng chữ có sẵn. Đặt `vn` là `Việt Nam` thì gõ `Vn` ra `Việt Nam`, gõ `VN` ra `VIỆT NAM`.
@@ -156,7 +156,7 @@ tools/check.sh
 
 ## 🔍 Báo lỗi
 
-Bạn có thể báo lỗi tại [GitHub Issues](https://github.com/ngosen/angosen/issues).
+Bạn có thể [báo lỗi hoặc đề xuất tính năng](https://github.com/ngosen/angosen/issues/new/choose) trên GitHub. Muốn hỏi cách dùng thì vào phần [Thảo luận](https://github.com/ngosen/angosen/discussions).
 
 Nếu bàn phím bị sập hoặc đứng, mở cài đặt Ngó Sen → **Trợ giúp và giới thiệu** → **Sao chép báo lỗi** rồi dán vào issue. Báo cáo có thông tin phiên bản, loại máy và chỗ hỏng trong mã, không chứa chữ bạn đã gõ.
 

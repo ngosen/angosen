@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:ignore="TooManyViews">
+
+    <LinearLayout
+        android:id="@+id/header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="8dp">
+
+        <ImageButton
+            android:id="@+id/back"
+            style="@style/Settings.Back"
+            android:contentDescription="@string/page_back" />
+
+        <TextView
+            android:id="@+id/title"
+            style="@style/Settings.PageTitle"
+            android:text="@string/page_bian" />
+    </LinearLayout>
+
+    <ScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="32dp">
+
+            <EditText
+                android:id="@+id/try_field"
+                style="@style/Settings.TryField"
+                android:hint="@string/bian_try_hint"
+                android:importantForAutofill="no"
+                android:inputType="textMultiLine|textCapSentences"
+                android:layout_marginTop="8dp" />
+
+            <LinearLayout
+                style="@style/Settings.Card"
+                android:layout_marginTop="16dp">
+
+                <LinearLayout
+                    android:id="@+id/row_bian_learn"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/bian_learn" />
+
+                        <TextView
+                            style="@style/Settings.RowSummary"
+                            android:text="@string/bian_learn_summary" />
+                    </LinearLayout>
+
+                    <ImageView
+                        style="@style/Settings.Chevron"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_chevron_right" />
+                </LinearLayout>
+
+                <LinearLayout
+                    style="@style/Settings.CardBlock">
+
+                    <TextView
+                        style="@style/Settings.RowTitle"
+                        android:text="@string/bian_level" />
+
+                    <LinearLayout
+                        android:id="@+id/group_bian_level"
+                        style="@style/Settings.Cells">
+
+                        <RadioButton
+                            android:id="@+id/bian_level_1"
+                            style="@style/Settings.CardCell" />
+
+                        <RadioButton
+                            android:id="@+id/bian_level_2"
+                            style="@style/Settings.CardCell" />
+
+                        <RadioButton
+                            android:id="@+id/bian_level_3"
+                            style="@style/Settings.CardCell" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/bian_level_summary"
+                        style="@style/Settings.RowSummary" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/row_bian_labels"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/bian_labels" />
+
+                        <TextView
+                            style="@style/Settings.RowSummary"
+                            android:text="@string/bian_labels_summary" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/switch_bian_labels"
+                        style="@style/Settings.RowControl"
+                        android:layout_marginStart="16dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/row_bian_y"
+                    style="@style/Settings.CardRow">
+
+                    <LinearLayout style="@style/Settings.RowText">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:text="@string/bian_y" />
+
+                        <TextView
+                            style="@style/Settings.RowSummary"
+                            android:text="@string/bian_y_summary" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/switch_bian_y"
+                        style="@style/Settings.RowControl"
+                        android:layout_marginStart="16dp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                style="@style/Settings.PageNote"
+                android:layout_marginTop="16dp"
+                android:text="@string/bian_ctrl_note" />
+
+            <TextView
+                style="@style/Settings.PageNote"
+                android:text="@string/bian_telex_note" />
+
+            <TextView
+                style="@style/Settings.PageNote"
+                android:text="@string/bian_off_note" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

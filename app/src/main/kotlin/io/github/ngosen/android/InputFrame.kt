@@ -30,6 +30,7 @@ import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.widget.Button
 import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -40,7 +41,9 @@ import io.github.ngosen.keyboard.EmojiPicks
 import io.github.ngosen.keyboard.EmojiRecents
 import io.github.ngosen.keyboard.EmojiTab
 import io.github.ngosen.keyboard.EmojiWord
+import io.github.ngosen.keyboard.KeyLabels
 import io.github.ngosen.keyboard.KeyboardFit
+import io.github.ngosen.keyboard.Method
 import io.github.ngosen.keyboard.StripFit
 import io.github.ngosen.keyboard.StripShape
 import io.github.ngosen.keyboard.TAKE_BACK
@@ -98,8 +101,11 @@ class InputFrame(
         /** The grid's tools were put in another order, or one was hidden or shown again. */
         fun onToolGrid(grid: ToolGrid)
 
-        /** Telex to VNI, or back. */
+        /** To the typing method used before this one. */
         fun onSwitchMethod()
+
+        /** In BiAn: [word], one the next key would end, was tapped. */
+        fun onEndWord(word: String)
         fun onHide()
 
         /** The microphone button: dictation in the bar, or the phone's voice keyboard. */
@@ -277,8 +283,18 @@ class InputFrame(
     private lateinit var offerChip: TextView
 
     /** The places for words, left to right, as many as the fullest [StripShape] has. */
-    private val cells = List(StripShape.entries.maxOf { it.words(false).size }) { Cell(context) }
+    private val cells = List(StripShape.entries.maxOf { it.words(false).size }) { WordCell(context) }
     private lateinit var wordRow: WordRow
+    private lateinit var endRow: EndRow
+    private var endWords = emptyList<String>()
+
+    /** In BiAn, the words the next key would end, shown where the suggestions are; empty for none. */
+    fun showEnds(words: List<String>) {
+        if (words == endWords) return
+        endWords = words
+        endRow.show(words)
+        showSuggestions(shownSuggestions)
+    }
 
     /** Beside the best word after the keyboard changed one: the word as typed, to take it back. */
     private val takeBack = TakeBack(context)
@@ -359,6 +375,16 @@ class InputFrame(
             }
             // Refused, the picture stays in sight, for the user to see what was not pasted.
             if (paste(clip)) closeClips()
+        }
+
+        override fun onPasteNumber(clip: ClipHistory.Clip, number: String) {
+            val history = clips ?: return
+            if ((history.clips + history.pinned).none { it === clip }) {
+                showClips()
+                return
+            }
+            pasteNumber(clip, number)
+            closeClips()
         }
 
         override fun onSelected(clip: ClipHistory.Clip?) {
@@ -870,7 +896,10 @@ class InputFrame(
         // Over a copy offered too: Android shows them nowhere else once the keyboard takes them.
         val filling = chips.isNotEmpty() && !clipsOpen && (!toolsOpen || toolsBeside) && !emoji && !searching && !voicing
         val offering = !filling && offered != null && !clipsOpen && !toolsOpen && !emoji && !searching && !voicing
-        val suggesting = (words.isNotEmpty() || taking || offeredEmoji != null) && !clipsOpen &&
+        val ending = endWords.isNotEmpty() && words.isEmpty() && !taking
+        endRow.visibility = if (ending) VISIBLE else GONE
+        wordRow.visibility = if (ending) GONE else VISIBLE
+        val suggesting = (words.isNotEmpty() || taking || offeredEmoji != null || ending) && !clipsOpen &&
             // With the grid open the bar is the toolbar, unless its buttons are beside the keys.
             (!toolsOpen || toolsBeside) &&
             !filling && !offering && !emoji && !searching && !voicing
@@ -917,6 +946,9 @@ class InputFrame(
         wordRow.half = if (halves) KeyboardFit.splitHalf(bar, density) else 0f
         wordRow.before = if (toolsButton.visibility == GONE) 0 else dp(48)
         wordRow.after = strip.paddingEnd + if (emojiAllowed) dp(48) else 0
+        endRow.half = wordRow.half
+        endRow.before = wordRow.before
+        endRow.after = wordRow.after
         if (shape == wordRow.shape) return
         wordRow.shape = shape
         fillPlaces()
@@ -1119,7 +1151,6 @@ class InputFrame(
 
     // What a tool looks like in the grid, and in the air while dragged.
     private fun face(tool: Tool, named: Boolean): ToolTile {
-        val vni = keyboard.vni
         val label = when (tool) {
             Tool.CLIPS -> R.string.bar_clips
             Tool.VOICE -> R.string.tool_voice
@@ -1130,7 +1161,7 @@ class InputFrame(
             Tool.FLOAT -> if (floating) R.string.tool_dock else R.string.tool_float
             Tool.SPLIT -> if (keyboard.split) R.string.tool_split_off else R.string.tool_split
             Tool.APPEARANCE -> R.string.tool_appearance
-            Tool.METHOD -> if (vni) R.string.tool_to_telex else R.string.tool_to_vni
+            Tool.METHOD -> keyboard.otherMethod.switchTo
             Tool.SOUND -> R.string.tool_sound
             Tool.VIBRATION -> R.string.tool_vibration
             Tool.SETTINGS -> R.string.bar_settings
@@ -1139,7 +1170,7 @@ class InputFrame(
             Tool.EMOJI -> R.string.bar_emoji
         }
         val glyph = if (tool == Tool.METHOD) {
-            context.getString(if (vni) R.string.tool_vni_glyph else R.string.tool_telex_glyph)
+            context.getString(keyboard.method.glyph)
         } else {
             null
         }
@@ -1473,10 +1504,16 @@ class InputFrame(
         return true
     }
 
+    private fun pasteNumber(clip: ClipHistory.Clip, number: String) {
+        actions.onPaste(number)
+        clips?.numberPasted(clip)
+        say(context.getString(R.string.clips_pasted))
+    }
+
     private fun showClips() {
         val history = clips ?: return
         val note = if (pictureTooBig()) context.getString(R.string.clips_picture_too_big) else null
-        clipPanel.show(history.clips, history.pinned, history::canPin, ::fits, askPictures(), note)
+        clipPanel.show(history.clips, history.pinned, history::canPin, ::fits, keepsNumber, askPictures(), note)
     }
 
     private fun togglePin(clip: ClipHistory.Clip) {
@@ -1509,6 +1546,37 @@ class InputFrame(
     private var pressedOffer: ClipHistory.Clip? = null
     private val offerTimeout = Runnable { refreshOffer() }
 
+    /** Whether the field takes digits alone: only the numbers of a copy are offered there. Set by the service. */
+    var takesNumbers = false
+
+    /** Whether the field keeps a number as it is; set by the service. */
+    var keepsNumber: (String) -> Boolean = { true }
+
+    // The numbers of the copy offered, and the copy and numbers they show now.
+    private lateinit var offerNumbers: LinearLayout
+    private var shownNumbers: Pair<ClipHistory.Clip, List<String>>? = null
+
+    /** New buttons for a new copy only: a finger down on one pastes what that one shows, or nothing. */
+    private fun showOfferNumbers(clip: ClipHistory.Clip?) {
+        val numbers = clip?.numbers.orEmpty().filter(keepsNumber).take(if (takesNumbers) 2 else 1)
+        val now = clip?.takeIf { numbers.isNotEmpty() }?.let { it to numbers }
+        offerChip.visibility = if (now != null && takesNumbers) GONE else VISIBLE
+        (offerNumbers.parent as View).visibility = if (now != null) VISIBLE else GONE
+        if (now?.first === shownNumbers?.first && now?.second == shownNumbers?.second) return
+        shownNumbers = now
+        offerNumbers.removeAllViews()
+        for (number in numbers) {
+            val chip = NumberChip.of(context, number)
+            chip.setOnClickListener {
+                if (clip == null || offered !== clip) return@setOnClickListener
+                if (haptics) KeyFeel.tap(chip)
+                pasteNumber(clip, number)
+                refreshOffer()
+            }
+            offerNumbers.addView(chip, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, dp(36)).apply { marginStart = dp(6) })
+        }
+    }
+
     /** Shows or hides the paste offer from the history's current one. */
     fun refreshOffer() {
         removeCallbacks(offerTimeout)
@@ -1518,6 +1586,7 @@ class InputFrame(
         // pasted when it lifts.
         if (clip !== offered && ::offerChip.isInitialized) cancelTouch(offerChip)
         offered = clip
+        if (::offerNumbers.isInitialized) showOfferNumbers(clip)
         if (clip != null) {
             val label = when {
                 clip.picture != null -> context.getString(R.string.clips_offer_picture)
@@ -1793,7 +1862,7 @@ class InputFrame(
         val rippled = TypedValue().also {
             context.theme.resolveAttribute(android.R.attr.selectableItemBackground, it, true)
         }
-        for (cell in cells) {
+        fun dress(cell: WordCell, onWord: (String) -> Unit) {
             cell.apply {
                 setTextColor(textColor)
                 gravity = Gravity.CENTER
@@ -1804,10 +1873,13 @@ class InputFrame(
                 setBackgroundResource(rippled.resourceId)
                 setOnClickListener {
                     if (haptics) KeyFeel.tap(it)
-                    (it as Cell).takeWord()?.let(actions::onPick)
+                    (it as WordCell).takeWord()?.let(onWord)
                 }
             }
         }
+        for (cell in cells) dress(cell, actions::onPick)
+        val ends = List(KeyLabels.TONES.length) { WordCell(context).also { dress(it, actions::onEndWord) } }
+        endRow = EndRow(context, ends, ::divider).apply { visibility = GONE }
         takeBack.apply {
             visibility = GONE
             setOnClickListener {
@@ -1820,6 +1892,7 @@ class InputFrame(
         // The emoji offered for the word stands just left of the smiley, as in the mockup.
         wordRow = WordRow(context, cells, takeBack, emojiOffer, offerDivider, ::divider) { it.fullWidth() }
         strip.addView(wordRow, LinearLayout.LayoutParams(0, barHeight, 1f))
+        strip.addView(endRow, LinearLayout.LayoutParams(0, barHeight, 1f))
         strip.addView(emojiButton())
         return strip
     }
@@ -1830,11 +1903,11 @@ class InputFrame(
         layoutParams = LinearLayout.LayoutParams(dp(1), dp(20))
     }
 
-    /** The keys now type Telex or VNI: its button shows which. */
+    /** The keys now type by another method: its button shows which. */
     fun methodChanged() {
-        val vni = keyboard.vni
-        methodButton.setText(if (vni) R.string.tool_vni_glyph else R.string.tool_telex_glyph)
-        methodButton.contentDescription = context.getString(if (vni) R.string.tool_to_telex else R.string.tool_to_vni)
+        methodButton.setText(keyboard.method.glyph)
+        methodButton.contentDescription = context.getString(keyboard.otherMethod.switchTo)
+        requestLayout()
     }
 
     private fun bar(): ToolRow {
@@ -2013,6 +2086,14 @@ class InputFrame(
             }
         }
         row.addView(offerChip, LinearLayout.LayoutParams(0, dp(36), 1f))
+        offerNumbers = LinearLayout(context)
+        // A little wider than the copy's own button, for ten digits to show whole beside it on a small phone.
+        row.addView(HorizontalScrollView(context).apply {
+            isHorizontalScrollBarEnabled = false
+            isHorizontalFadingEdgeEnabled = true
+            visibility = GONE
+            addView(offerNumbers)
+        }, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.3f))
         row.addView(emojiButton(), LinearLayout.LayoutParams(dp(48), barHeight).apply { marginStart = dp(4) })
         return row
     }
@@ -2073,7 +2154,7 @@ class InputFrame(
  * A suggestion cell. It picks the word shown when the finger went down: a key typed with
  * another finger may change the list before this one lifts.
  */
-private class Cell(context: Context) : TextView(context) {
+internal class WordCell(context: Context) : TextView(context) {
     private var pressedWord: String? = null
 
     override fun setPressed(pressed: Boolean) {
@@ -2118,7 +2199,7 @@ private const val WORD_SP = 17f
 private const val LEAST_WORD_SP = 12f
 
 /** How wide the text is at full size, padding included: what its cell needs to show it whole. */
-private fun TextView.fullWidth(): Float {
+internal fun TextView.fullWidth(): Float {
     val word = text.toString()
     if (word.isEmpty()) return 0f
     val full = android.text.TextPaint(paint).apply {

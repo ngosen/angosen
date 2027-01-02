@@ -35,6 +35,20 @@ object FieldKind {
         else -> null
     }
 
+    /** A field for digits, as an account number may have; not a PIN, nor a date. */
+    fun takesNumbers(inputType: Int): Boolean =
+        !password(inputType) && pad(inputType).let { it === Layouts.NUMBER || it === Layouts.PHONE }
+
+    /**
+     * Whether the field keeps all of [number]: an editor for digits drops the letter of `711A12345678`,
+     * which leaves another account.
+     */
+    fun keeps(inputType: Int, number: String): Boolean = when (pad(inputType)) {
+        null -> true
+        Layouts.PHONE -> number.all { it in '0'..'9' || it in "+-" }
+        else -> number.all { it in '0'..'9' }
+    }
+
     /**
      * Secret fields: no key preview, no learning, no suggestions. A visible password is still a
      * password. With no class bits only the text password variations count, since 0x10 alone
@@ -59,7 +73,7 @@ object FieldKind {
      */
     fun suggestions(inputType: Int, imeOptions: Int = 0): Boolean =
         vietnamese(inputType) &&
-            (asksForSuggestions(inputType) || address(inputType) || search(imeOptions))
+            (asksForSuggestions(inputType) || address(inputType, imeOptions) || search(imeOptions))
 
     /**
      * Whether Đoán dấu may change words as they end: only where the field asks for suggestions
@@ -67,7 +81,7 @@ object FieldKind {
      * address bar where a word may be part of an address, words stay as typed.
      */
     fun changes(inputType: Int, imeOptions: Int): Boolean =
-        suggestions(inputType, imeOptions) && asksForSuggestions(inputType) && !address(inputType)
+        suggestions(inputType, imeOptions) && asksForSuggestions(inputType) && !address(inputType, imeOptions)
 
     /**
      * Whether a word with hỏi and ngã mixed up may be fixed: wherever suggestions are given,
@@ -89,7 +103,7 @@ object FieldKind {
      * password fields never reach the engine; a user name field cannot be told from text.
      */
     fun countsTypedWords(inputType: Int, imeOptions: Int): Boolean =
-        learns(inputType, imeOptions) && !address(inputType)
+        learns(inputType, imeOptions) && !address(inputType, imeOptions)
 
     /** No `TYPE_TEXT_FLAG_NO_SUGGESTIONS`, or `TYPE_TEXT_FLAG_AUTO_CORRECT` beside it. */
     private fun asksForSuggestions(inputType: Int): Boolean =
@@ -99,16 +113,19 @@ object FieldKind {
     fun search(imeOptions: Int): Boolean = imeOptions and IME_MASK_ACTION == IME_ACTION_SEARCH
 
     private const val IME_MASK_ACTION = 0xff
+    private const val NO_ENTER_ACTION = 0x40000000
+    private const val IME_ACTION_GO = 2
     private const val IME_ACTION_SEARCH = 3
 
     /**
      * Whether typing here may teach the keyboard words: where it offers suggestions, unless the
      * app asks for no learning (`IME_FLAG_NO_PERSONALIZED_LEARNING`: private tabs, some banks).
      * A field without suggestions learns nothing either: a user name typed three times there
-     * would otherwise be kept.
+     * would otherwise be kept; nor does one only taken for an address bar, as it may be one.
      */
     fun learns(inputType: Int, imeOptions: Int): Boolean =
-        suggestions(inputType, imeOptions) && imeOptions and NO_PERSONALIZED_LEARNING == 0
+        suggestions(inputType, imeOptions) && imeOptions and NO_PERSONALIZED_LEARNING == 0 &&
+            !goesPlain(inputType, imeOptions)
 
     /**
      * Whether text copied while this field is being typed in may be kept in the clipboard
@@ -131,10 +148,19 @@ object FieldKind {
                 .none { it == "nm" || it.substringAfterLast('.') == "noMicrophoneKey" }
 
     /** A field for web addresses, such as a browser's address bar, which takes searches too. */
-    fun address(inputType: Int): Boolean {
+    fun address(inputType: Int, imeOptions: Int): Boolean {
         val cls = inputType and MASK_CLASS
-        return inputType != 0 && (cls == CLASS_TEXT || cls == 0) && inputType and MASK_VARIATION == URI
+        return inputType != 0 && (cls == CLASS_TEXT || cls == 0) && inputType and MASK_VARIATION == URI ||
+            goesPlain(inputType, imeOptions)
     }
+
+    /**
+     * An address bar that does not say so (Via's): plain text that asks for no suggestions and
+     * whose Enter key goes there. Fields of web pages have a variation of their own.
+     */
+    private fun goesPlain(inputType: Int, imeOptions: Int): Boolean =
+        inputType and (MASK_CLASS or MASK_VARIATION) == CLASS_TEXT && !asksForSuggestions(inputType) &&
+            imeOptions and (IME_MASK_ACTION or NO_ENTER_ACTION) == IME_ACTION_GO
 
     /**
      * Whether keys go through the Vietnamese engine. Off only where the field says so:
